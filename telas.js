@@ -10,9 +10,18 @@ window.Telas = (() => {
   const pontos = (n) => n + (Math.abs(n) === 1 ? ' ponto' : ' pontos');
 
   // ---------------- peças ----------------
-  const foto = (w, cls) => `<div class="foto ${w} ${cls || ''}"><img src="img/${w}.jpg" alt="" onerror="this.remove()"><span>${NOME[w][0]}</span></div>`;
+  const foto = (w, cls) => `<div class="foto ${w} ${cls || ''}"><img src="img/${w}.jpg" data-base="${w}" alt="" onerror="Telas.alt(this)"><span>${NOME[w][0]}</span></div>`;
+  // aceita a imagem em .jpg, .png, .jpeg ou .webp: tenta uma extensão depois da outra
+  const EXTS = ['jpg', 'png', 'jpeg', 'webp'];
+  function alt(el) {
+    const i = Number(el.dataset.i || 0) + 1;
+    if (i < EXTS.length) { el.dataset.i = i; el.src = 'img/' + el.dataset.base + '.' + EXTS[i]; return; }
+    if (el.dataset.caixa) el.parentNode.classList.add('vazio');
+    el.remove();
+  }
   function imagem(arq, tipo, extra) {
-    return `<div class="imgbox ${tipo}" ${extra || ''}><img src="img/${esc(arq)}" alt="" onerror="this.parentNode.classList.add('vazio');this.remove()"><div class="falta"><b>${tipo === 'poster' ? 'Pôster' : tipo === 'frame' ? 'Frame' : 'Cena'}</b><span>img/${esc(arq)}</span></div></div>`;
+    const base = esc(String(arq).replace(/\.(jpe?g|png|webp)$/i, ''));
+    return `<div class="imgbox ${tipo}" ${extra || ''}><img src="img/${base}.jpg" data-base="${base}" data-caixa="1" alt="" onerror="Telas.alt(this)"><div class="falta"><b>${tipo === 'poster' ? 'Pôster' : tipo === 'frame' ? 'Frame' : 'Cena'}</b><span>img/${base}.jpg ou .png</span></div></div>`;
   }
   const placarTopo = (S) => `<div class="topo-placar"><span class="sola">Sola <b>${num(S.placar.sola)}</b></span><span class="rafa">Rafa <b>${num(S.placar.rafa)}</b></span></div>`;
   function cron(S) {
@@ -222,5 +231,5 @@ window.Telas = (() => {
     if (amp && S.fase === 'pergunta') amp.style.setProperty('--z', (1 + 4 * (r / tot)).toFixed(3));
   }
 
-  return { render, tique, esc, NOME };
+  return { render, tique, esc, NOME, alt };
 })();
