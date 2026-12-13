@@ -1,0 +1,81 @@
+QUIZ DO CLUBE DO FILME 2026
+===========================
+
+Não precisa instalar nada. Funciona em qualquer computador com Chrome ou Edge,
+e não depende do Claude.
+
+
+1. JEITO MAIS SIMPLES: TUDO NO NOTEBOOK (funciona sem internet)
+---------------------------------------------------------------
+1. Copie esta pasta inteira para o computador da festa (pen drive serve).
+2. Dê dois cliques em index.html. Ele abre no navegador.
+3. Escolha "TV". Ligue o notebook na TV pelo HDMI.
+4. Mexa o mouse: aparece uma barra embaixo.
+   - "Tela cheia" deixa a tela da TV limpa.
+   - "Controle neste computador" abre uma segunda janela com os botões
+     do apresentador e as respostas.
+5. Dica: no Windows, aperte Windows+P e escolha "Estender". Arraste a janela
+   da TV para a TV e deixe o controle na tela do notebook, virada para você.
+
+Também dá para controlar só pelo teclado, com a TV em tela cheia:
+  → avançar   ← voltar   espaço: inicia/pausa o tempo
+  A acertou   E errou    T troca a vez   U desfaz
+  Na campainha: 1 Sola, 2 Rafa, 0 ninguém
+
+O placar fica guardado no navegador: se fechar sem querer, abra de novo
+o index.html que ele volta de onde parou.
+
+
+2. CONTROLE E APRESENTADOR NO CELULAR (precisa de internet)
+-----------------------------------------------------------
+São dois modos de celular:
+- Controle: quem comanda. Avança as telas, marca acerto, erro e roubo,
+  usa Palantír, Anel e Nazgûl, e corrige o placar.
+- Apresentador: quem lê as perguntas. Mostra a pergunta, a resposta, a dica
+  e de quem é a vez, em letras grandes e sem botões (não tem como apertar
+  nada sem querer).
+
+O celular não consegue abrir um arquivo do notebook, então o app precisa estar
+publicado num endereço da internet. O jeito gratuito mais fácil é o GitHub Pages:
+
+1. Crie um repositório no GitHub e envie o conteúdo desta pasta.
+2. Em Settings > Pages, escolha a branch principal e salve.
+3. Em um ou dois minutos o app fica num endereço do tipo
+   https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/
+
+Na festa:
+1. No notebook, abra esse endereço e escolha "TV".
+2. Mexa o mouse e clique em "Conectar celular". Aparecem um código de 4 letras
+   e dois QR codes: um para o Controle e outro para o Apresentador.
+3. Cada um aponta a câmera do celular para o seu QR code (ou abre o mesmo
+   endereço, escolhe o modo e digita as 4 letras).
+4. No rodapé do celular deve aparecer "Conectado à TV".
+5. Deixem os celulares no mesmo Wi-Fi do notebook. Pelo 4G também costuma
+   funcionar, mas algumas operadoras bloqueiam esse tipo de conexão direta.
+
+Se a internet cair no meio, o teclado e a janela de controle do notebook
+continuam funcionando.
+
+
+3. LOGO E IMAGENS
+-----------------
+- Logo do clube: na barra da TV, clique em "Logo do clube" e escolha o arquivo.
+  Ele fica guardado só no navegador daquele computador e não é enviado para
+  lugar nenhum. Em outro computador, escolha de novo.
+- Pôsteres, frames e cenas: coloque os arquivos na pasta img/ com os nomes
+  exatos da lista (aba "Imagens" do documento). Fotos opcionais: img/sola.jpg
+  e img/rafa.jpg. Enquanto um arquivo não existir, aparece um espaço marcado
+  com o nome dele.
+
+
+4. TROCAR PERGUNTAS OU CORES
+----------------------------
+- Perguntas e respostas: arquivo conteudo.js.
+- Cores: no começo do index.html, no bloco "CORES DO CLUBE".
+
+
+5. ANTES DA FESTA
+-----------------
+- Teste no computador que vai ser usado, ligado na TV.
+- Para começar do zero depois do ensaio: no controle, abra
+  "Ir para outra tela" e toque em "Começar o quiz do zero" (duas vezes).

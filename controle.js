@@ -1,0 +1,159 @@
+/* =====================================================================
+   CONTROLE — os botões do celular e os atalhos do teclado da TV.
+   ===================================================================== */
+window.Controle = (() => {
+  const J = window.Jogo;
+  const { esc, NOME } = window.Telas;
+
+  const b = (act, txt, cls, off) => `<button type="button" data-act="${act}" class="${cls || ''}" ${off ? 'disabled' : ''}>${txt}</button>`;
+
+  function botoes(S) {
+    const p = J.passo(), q = J.pergunta(), f = S.fase;
+    const out = [];
+    if (!q) {
+      out.push(b('avancar', 'Avançar', 'pri'));
+      return out.join('');
+    }
+    const w = J.vezAtual();
+    if (q.tipo === 'sda' && f === 'preparo') {
+      out.push(b('anel', S.atual.anel ? 'Anel colocado' : `${NOME[w]} usa o Anel`, 'item', S.atual.anel || S.itens[w].anel < 1));
+      out.push(b('nazgul', `Nazgûl da Torcida do ${NOME[J.outro(w)]} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
+      out.push(b('avancar', 'Mostrar a pergunta', 'pri'));
+      return out.join('');
+    }
+    if (q.tipo === 'final' && f === 'apostas') {
+      ['sola', 'rafa'].forEach(x => out.push(`<label class="ap ${x}">Aposta do ${NOME[x]} (máx. ${Math.max(0, S.placar[x])})<input type="number" inputmode="numeric" min="0" max="${Math.max(0, S.placar[x])}" id="ap-${x}" value="${S.apostas[x] == null ? '' : S.apostas[x]}"></label>`));
+      out.push(b('salvar-apostas', 'Salvar apostas', ''));
+      out.push(b('avancar', 'Mostrar a pergunta', 'pri', S.apostas.sola == null || S.apostas.rafa == null));
+      return out.join('');
+    }
+    if (f === 'pergunta' || f === 'roubo') out.push(b('tempo', S.timer.running ? 'Pausar tempo' : 'Iniciar tempo', 'tempo'));
+    if (f === 'pergunta') {
+      if (['texto', 'ampliada', 'sda'].includes(q.tipo)) {
+        out.push(b('acertou', `${NOME[w]} acertou`, 'ok ' + w));
+        out.push(b('errou', `${NOME[w]} errou`, 'err'));
+        if (q.tipo === 'sda') {
+          out.push(b('palantir', `Palantír do ${NOME[w]}`, 'item', !!S.atual.dica || S.itens[w].palantir < 1));
+          out.push(b('comprar', `Torcida do ${NOME[w]} compra Palantír (1 ficha)`, 'item', !J.podeGastar(w, 1)));
+          out.push(b('nazgul', `Nazgûl da Torcida do ${NOME[J.outro(w)]} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
+        }
+        out.push(b('trocar', 'Trocar a vez', 'sec'));
+      } else if (q.tipo === 'campainha') {
+        out.push(b('c-sola', 'Sola acertou', 'ok sola'));
+        out.push(b('c-rafa', 'Rafa acertou', 'ok rafa'));
+        if (q.id === 'nota' || q.id === 'desempate') out.push(b('c-empate', 'Empate (1 para cada)', 'sec'));
+        out.push(b('c-nada', 'Ninguém acertou', 'err'));
+      } else if (q.tipo === 'livre') {
+        const r = (S.res[q.id] && S.res[q.id].livre) || { sola: 0, rafa: 0 };
+        out.push(b('l-sola', `+1 Sola (${r.sola})`, 'ok sola'));
+        out.push(b('l-rafa', `+1 Rafa (${r.rafa})`, 'ok rafa'));
+        out.push(b('avancar', 'Revelar respostas', 'pri'));
+      } else if (q.tipo === 'final') {
+        ['sola', 'rafa'].forEach(x => {
+          const r = S.res[q.id] || {};
+          out.push(b('f-ok-' + x, `${NOME[x]} acertou`, 'ok ' + x, r[x] != null));
+          out.push(b('f-err-' + x, `${NOME[x]} errou`, 'err', r[x] != null));
+        });
+      }
+    }
+    if (f === 'roubo') {
+      const t = J.outro(S.res[q.id].quem);
+      out.push(b('roubo-ok', `Torcida do ${NOME[t]} acertou`, 'ok ' + t));
+      out.push(b('roubo-nao', 'Ninguém acertou', 'err'));
+    }
+    if (f === 'revelacao') out.push(b('avancar', 'Próxima tela', 'pri'));
+    return out.join('');
+  }
+
+  function render(S, el) {
+    const p = J.passo(), q = J.pergunta();
+    const prox = J.R[S.pos + 1];
+    const fases = { inicio: '', preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
+    const resp = q ? `<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">Dica do Palantír: ${esc(q.dica)}</p>` : ''}</div>` : '';
+    el.innerHTML = `
+      <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
+        <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
+      ${q ? `<p class="ctl-q">${esc(q.q || q.kind)}</p>` : ''}${resp}
+      <div class="ctl-acoes">${botoes(S)}</div>
+      <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
+      <p class="ctl-prox">${prox ? 'Depois: ' + esc(prox.titulo) : 'Última tela'}</p>
+      <details class="ctl-mais"><summary>Placar e fichas: ajuste manual</summary>
+        <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', 'Torcida do Sola · pontos'], ['trafa', 'Torcida do Rafa · pontos'], ['fsola', 'Torcida do Sola · fichas'], ['frafa', 'Torcida do Rafa · fichas']].map(([k, n]) => {
+          const v = k === 'sola' || k === 'rafa' ? S.placar[k] : k[0] === 't' ? S.torcida[k.slice(1)].pts : S.torcida[k.slice(1)].fichas;
+          return `<div><span>${n}</span>${b('aj-' + k + '-m', '−1', 'sec')}<b>${v}</b>${b('aj-' + k + '-p', '+1', 'sec')}</div>`;
+        }).join('')}</div>
+        <div class="aj2">${b('tempo-zerar', 'Reiniciar cronômetro', 'sec')}${b('som', S.som ? 'Som: ligado' : 'Som: desligado', 'sec')}</div>
+      </details>
+      <details class="ctl-mais"><summary>Ir para outra tela</summary>
+        <ol class="ir">${J.R.map((r, i) => `<li><button type="button" data-act="ir-${i}" class="${i === S.pos ? 'atual' : ''}">${i + 1}. ${esc(r.titulo)}${r.id && S.res[r.id] ? ' ✓' : ''}</button></li>`).join('')}</ol>
+        ${b('reiniciar', 'Começar o quiz do zero', 'err')}
+      </details>`;
+  }
+
+  function agir(act) {
+    if (act === 'avancar') return J.avancar();
+    if (act === 'voltar') return J.voltar();
+    if (act === 'desfazer') return J.desfazer();
+    if (act === 'tempo') return J.tempo.alternar();
+    if (act === 'tempo-zerar') return J.tempo.zerar();
+    if (act === 'acertou') return J.acertou();
+    if (act === 'errou') return J.errou();
+    if (act === 'roubo-ok') return J.roubo(true);
+    if (act === 'roubo-nao') return J.roubo(false);
+    if (act === 'anel') return J.anel();
+    if (act === 'palantir') return J.palantir();
+    if (act === 'comprar') return J.comprarPalantir();
+    if (act === 'nazgul') return J.nazgul();
+    if (act === 'trocar') return J.trocarVez();
+    if (act === 'som') return J.som();
+    if (act.startsWith('c-')) return J.campainha({ sola: 'sola', rafa: 'rafa', empate: 'empate', nada: null }[act.slice(2)]);
+    if (act.startsWith('l-')) return J.livre(act.slice(2), 1);
+    if (act.startsWith('f-')) { const [, ok, w] = act.split('-'); return J.resultadoFinal(w, ok === 'ok'); }
+    if (act.startsWith('aj-')) { const [, k, s] = act.split('-'); return J.ajuste(k, s === 'p' ? 1 : -1); }
+    if (act.startsWith('ir-')) return J.irPara(Number(act.slice(3)));
+    if (act === 'salvar-apostas') {
+      ['sola', 'rafa'].forEach(x => { const i = document.getElementById('ap-' + x); if (i && i.value !== '') J.aposta(x, i.value); });
+      return;
+    }
+    if (act === 'reiniciar') {
+      const btn = document.querySelector('[data-act="reiniciar"]');
+      if (btn && btn.dataset.certeza) return J.reiniciar();
+      if (btn) { btn.dataset.certeza = '1'; btn.textContent = 'Toque de novo para apagar tudo'; }
+    }
+  }
+
+  // atalhos de teclado (na TV e no notebook)
+  function teclado(e) {
+    if (e.target.closest('input, textarea')) return;
+    const k = e.key.toLowerCase();
+    const mapa = { arrowright: 'avancar', pagedown: 'avancar', arrowleft: 'voltar', pageup: 'voltar', ' ': 'tempo', a: 'acertou', e: 'errou', u: 'desfazer', t: 'trocar' };
+    const q = J.pergunta();
+    if (J.S.fase === 'roubo' && (k === 'a' || k === 'e')) { e.preventDefault(); return agir(k === 'a' ? 'roubo-ok' : 'roubo-nao'); }
+    if (q && q.tipo === 'campainha' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
+    if (mapa[k]) { e.preventDefault(); agir(mapa[k]); }
+  }
+
+  // ---------------- apresentador: só leitura, letras grandes ----------------
+  function renderApresentador(S, el) {
+    const p = J.passo(), q = J.pergunta();
+    const fases = { preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
+    const vez = q ? (q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
+    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Até 3 pontos' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
+    let fala = '';
+    if (q && S.fase === 'roubo') fala = `<p class="ap-fala">A Torcida do ${NOME[J.outro(S.res[q.id].quem)]} pode roubar!</p>`;
+    if (q && q.tipo === 'sda' && S.fase === 'preparo' && !S.atual.anel) fala = `<p class="ap-fala">Pergunte ao ${NOME[J.vezAtual()]} se vai usar O Um Anel.</p>`;
+    if (q && q.tipo === 'final' && S.fase === 'apostas') fala = '<p class="ap-fala">Cada um escreve a aposta em segredo e entrega para quem controla.</p>';
+    el.innerHTML = `
+      <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
+        <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
+      ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
+        ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
+        <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
+           : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
+      ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
+      ${S.atual.nazgul ? `<p class="ap-fala">Nazgûl da Torcida do ${NOME[S.atual.nazgul]}: só 15 segundos.</p>` : ''}
+      <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>`;
+  }
+
+  return { render, renderApresentador, agir, teclado };
+})();

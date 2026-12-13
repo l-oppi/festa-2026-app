@@ -1,0 +1,166 @@
+/* =====================================================================
+   APP — escolhe o modo (TV ou Controle), desenha e liga tudo.
+   ===================================================================== */
+window.App = (() => {
+  const J = window.Jogo, T = window.Telas, C = window.Controle, Y = window.Sincronia;
+  const $ = (s) => document.querySelector(s);
+  const app = { logo: null, modo: null };
+  window.App = app;
+  let ligadoTV = false, ligadoCtl = false;
+
+  // logo do clube: fica só neste navegador, nunca é enviado
+  try { app.logo = localStorage.getItem('quiz2026-logo'); } catch (e) { app.logo = null; }
+
+  // ---------------- sons curtos (Web Audio) ----------------
+  let ac = null;
+  function tom(freqs, dur, tipo) {
+    if (!J.S.som || app.modo !== 'tv') return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * dur * 0.6;
+        o.type = tipo || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      });
+    } catch (e) { /* sem áudio */ }
+  }
+  const sons = { acerto: () => tom([660, 880, 1320], 0.25), erro: () => tom([220, 165], 0.35, 'sawtooth'), fim: () => tom([392, 392, 262], 0.4, 'triangle') };
+
+  // ---------------- TV ----------------
+  let antes = null, fimTocado = false;
+  function desenharTV(S) {
+    const palco = $('#palco'); if (!palco) return;
+    palco.innerHTML = T.render(S);
+    if (antes) {
+      const q = J.pergunta();
+      if (q && S.pos === antes.pos) {
+        if (S.fase === 'roubo' && antes.fase !== 'roubo') sons.erro();
+        const r = S.res[q.id], r0 = antes.res[q.id];
+        if (r && r.ok && (!r0 || !r0.ok) && S.fase === 'revelacao') { sons.acerto(); palco.insertAdjacentHTML('beforeend', '<div class="flash"></div>'); }
+        if (S.placar.sola + S.placar.rafa > antes.placar.sola + antes.placar.rafa && q.tipo === 'livre') sons.acerto();
+      }
+    }
+    fimTocado = false;
+    antes = JSON.parse(JSON.stringify(S));
+  }
+  function escalar() {
+    const p = $('#palco'); if (!p) return;
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    p.style.transform = `translate(-50%,-50%) scale(${k})`;
+  }
+  function loopTV() {
+    const S = J.S;
+    if (S.timer.running) {
+      T.tique(S);
+      if (J.restante() <= 0 && !fimTocado) { fimTocado = true; sons.fim(); }
+    }
+    requestAnimationFrame(loopTV);
+  }
+  function iniciarTV() {
+    document.body.className = 'modo-tv';
+    document.body.innerHTML = `<div id="palco" class="palco"></div>
+      <div class="barra" id="barra"><span class="status" id="status"></span>
+        <button type="button" id="b-cheia">Tela cheia</button>
+        <button type="button" id="b-ctl">Controle neste computador</button>
+        ${Y.podeCelular() ? '<button type="button" id="b-cel">Conectar celular</button>' : ''}
+        <label class="arq">Logo do clube<input type="file" id="b-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+        ${app.logo ? '<button type="button" id="b-semlogo">Tirar logo</button>' : ''}
+        <button type="button" id="b-ajuda">Atalhos</button></div>
+      <div class="painel-cel" id="painel-cel" hidden></div>
+      <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · na campainha: 1 Sola, 2 Rafa, 0 ninguém</p></div>`;
+    escalar(); addEventListener('resize', escalar);
+    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo === 'tv') C.teclado(e); }); }
+    desenharTV(J.S);
+    let parado;
+    addEventListener('mousemove', () => { $('#barra').classList.add('vis'); clearTimeout(parado); parado = setTimeout(() => $('#barra').classList.remove('vis'), 2500); });
+    $('#b-cheia').onclick = () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* sem tela cheia */ } tom([1], 0.01); };
+    $('#b-ajuda').onclick = () => { const a = $('#ajuda'); a.hidden = !a.hidden; };
+    $('#b-ctl').onclick = () => { try { window.open(location.href.split('#')[0] + '#controle', 'controle-quiz', 'width=460,height=860'); } catch (e) { /* bloqueado */ } };
+    const bc = $('#b-cel'); if (bc) bc.onclick = () => { const p = $('#painel-cel'); p.hidden = !p.hidden; if (!p.hidden) painelCelular(); };
+    if (Y.podeCelular()) Y.abrirSalaTV();
+    $('#b-logo').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { app.logo = r.result; try { localStorage.setItem('quiz2026-logo', app.logo); } catch (er) { /* grande demais */ } iniciarTV(); };
+      r.readAsDataURL(f);
+    };
+    const sl = $('#b-semlogo'); if (sl) sl.onclick = () => { app.logo = null; try { localStorage.removeItem('quiz2026-logo'); } catch (e) { /* ok */ } iniciarTV(); };
+    Y.onStatus(s => { const el = $('#status'); if (el) el.textContent = s.texto; const p = $('#painel-cel'); if (p && !p.hidden) painelCelular(); });
+  }
+
+  // painel com o código e o QR para o celular entrar
+  function painelCelular() {
+    const p = $('#painel-cel'); if (!p) return;
+    const cod = Y.codigo();
+    const web = /^https?:/.test(location.protocol);
+    const base = location.href.split('#')[0];
+    const gerar = (u) => { try { const q = qrcode(0, 'M'); q.addData(u); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ''; } };
+    let qr = '';
+    if (web && cod && window.qrcode) qr = `<div class="qrs"><figure><div class="qr">${gerar(base + '#controle-' + cod)}</div><figcaption>Controle</figcaption></figure><figure><div class="qr">${gerar(base + '#apresentador-' + cod)}</div><figcaption>Apresentador</figcaption></figure></div>`;
+    p.innerHTML = `<h2>Conectar o celular</h2>${cod ? `<p class="cod">${cod}</p>` : '<p>Abrindo a conexão… (precisa de internet)</p>'}
+      ${qr ? `${qr}<p>Cada um aponta a câmera para o seu QR. Ou abra o mesmo endereço no celular, escolha o modo e digite as 4 letras. Os celulares precisam de internet; no mesmo Wi-Fi da TV é mais garantido.</p>`
+           : '<p>No celular, abra o endereço onde o app está publicado, escolha Controle ou Apresentador e digite as 4 letras.</p>'}
+      <div class="lin"><button type="button" id="b-novo">Gerar outro código</button><button type="button" id="b-fechar">Fechar</button></div>`;
+    $('#b-novo').onclick = () => { Y.trocarCodigoTV(); setTimeout(painelCelular, 1500); };
+    $('#b-fechar').onclick = () => { p.hidden = true; };
+  }
+
+  // ---------------- Controle ----------------
+  function iniciarControle() {
+    document.body.className = 'modo-ctl';
+    document.body.innerHTML = '<div id="conexao" class="conexao"></div><main id="ctl" class="ctl"></main><p class="ctl-status" id="status"></p>';
+    painelConexao();
+    const el = $('#ctl');
+    const desenhar = (S) => { if (!el.isConnected) return; const ab = [...el.querySelectorAll('details')].map(d => d.open); C.render(S, el); el.querySelectorAll('details').forEach((d, i) => { d.open = !!ab[i]; }); };
+    J.ouvir(desenhar); desenhar(J.S); ligadoCtl = true;
+    el.addEventListener('click', (e) => { const bt = e.target.closest('[data-act]'); if (bt && !bt.disabled) C.agir(bt.dataset.act); });
+    setInterval(() => { const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's'; }, 250);
+    Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
+  }
+
+  // ---------------- Apresentador ----------------
+  function iniciarApresentador() {
+    document.body.className = 'modo-ctl modo-ap';
+    document.body.innerHTML = '<div id="conexao" class="conexao"></div><main id="ctl" class="ctl"></main><p class="ctl-status" id="status"></p>';
+    painelConexao();
+    const el = $('#ctl');
+    const desenhar = (S) => { if (el.isConnected) C.renderApresentador(S, el); };
+    J.ouvir(desenhar); desenhar(J.S);
+    setInterval(() => { const t = $('#ap-tempo'); if (t) t.textContent = (J.S.timer.running ? '⏱ ' : '') + Math.ceil(J.restante() / 1000) + 's'; }, 250);
+    Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
+  }
+
+  // no celular: digitar o código da TV (só fora do Claude)
+  function painelConexao() {
+    const cx = $('#conexao'); if (!cx) return;
+    if (!Y.podeCelular()) { cx.hidden = true; return; }
+    const doLink = (location.hash.match(/^#(?:controle|apresentador)-([A-Za-z]{4})$/) || [])[1];
+    const salvo = doLink || Y.alvoSalvo() || '';
+    cx.innerHTML = `<form id="f-cod"><label for="i-cod">Código da TV</label><div><input id="i-cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="${salvo.replace(/[^A-Za-z]/g, '')}" placeholder="ABCD"><button type="submit">Conectar</button></div>
+      <p>Usando no mesmo computador da TV? Não precisa de código: tudo já está ligado.</p></form>`;
+    $('#f-cod').onsubmit = (e) => { e.preventDefault(); if (!Y.conectarControle($('#i-cod').value)) $('#i-cod').focus(); };
+    if (doLink) Y.conectarControle(doLink);
+  }
+
+  // ---------------- escolha do modo ----------------
+  function escolher() {
+    document.body.className = 'modo-escolha';
+    document.body.innerHTML = `<main class="escolha"><p>Quiz do Clube do Filme 2026</p><h1>Como este aparelho vai ser usado?</h1>
+      <div><a href="#tv" class="op"><b>TV</b><span>Notebook ligado à TV. Mostra as telas para a sala.</span></a>
+      <a href="#controle" class="op"><b>Controle</b><span>Celular de quem comanda: avança, marca acertos e cuida do placar.</span></a>
+      <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta, sem botões.</span></a></div>
+      <p class="dica-esc">Abra o mesmo link nos dois aparelhos, com a mesma conta do Claude. Para convidar o outro organizador como editor: <claude-share></claude-share></p></main>`;
+  }
+  function rota() {
+    const h = location.hash.replace('#', '');
+    app.modo = h === 'tv' ? 'tv' : (h === 'controle' || /^controle-[A-Za-z]{4}$/.test(h)) ? 'controle' : (h === 'apresentador' || /^apresentador-[A-Za-z]{4}$/.test(h)) ? 'apresentador' : null;
+    if (app.modo === 'tv') iniciarTV(); else if (app.modo === 'controle') iniciarControle(); else if (app.modo === 'apresentador') iniciarApresentador(); else escolher();
+  }
+
+  Y.iniciar();
+  addEventListener('hashchange', rota);
+  rota();
+  requestAnimationFrame(loopTV);
+  return app;
+})();
