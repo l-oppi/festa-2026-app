@@ -113,7 +113,7 @@ window.Telas = (() => {
   const STOPS = [
     { n: 'O Condado', x: 439, y: 242, lado: 'b' }, { n: 'Valfenda', x: 783, y: 236, lado: 'd' },
     { n: 'Moria', x: 765, y: 341, lado: 'e' }, { n: 'Abismo de Helm', x: 778, y: 544, lado: 'e' },
-    { n: 'Minas Tirith', x: 1033, y: 624, lado: 'e' }, { n: 'Monte da Perdição', x: 1143, y: 593, lado: 'c', fim: true }
+    { n: 'Minas Tirith', x: 1033, y: 624, lado: 'e' }, { n: 'Monte da Perdição', x: 1143, y: 593, lado: 'b longe', fim: true }
   ];
   const LEGS = [
     [[541, 246], [630, 238], [713, 243], [783, 236]], [[753, 282], [765, 341]],
