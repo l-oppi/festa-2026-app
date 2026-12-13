@@ -42,6 +42,11 @@ window.Controle = (() => {
           out.push(b('nazgul', `Nazgûl de ${esc(torcida(J.outro(w)))} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
         }
         out.push(b('trocar', 'Trocar a vez', 'sec'));
+      } else if (q.tipo === 'publico') {
+        out.push(b('p-sola', `${esc(torcida('sola'))} acertou`, 'ok sola'));
+        out.push(b('p-rafa', `${esc(torcida('rafa'))} acertou`, 'ok rafa'));
+        out.push(b('p-ambas', 'As duas acertaram', 'ok'));
+        out.push(b('p-nada', 'Ninguém acertou', 'err'));
       } else if (q.tipo === 'campainha') {
         out.push(b('c-sola', 'Sola acertou', 'ok sola'));
         out.push(b('c-rafa', 'Rafa acertou', 'ok rafa'));
@@ -112,6 +117,7 @@ window.Controle = (() => {
     if (act === 'trocar') return J.trocarVez();
     if (act === 'som') return J.som();
     if (act.startsWith('c-')) return J.campainha({ sola: 'sola', rafa: 'rafa', empate: 'empate', nada: null }[act.slice(2)]);
+    if (act.startsWith('p-')) return J.publico({ sola: 'sola', rafa: 'rafa', ambas: 'ambas', nada: null }[act.slice(2)]);
     if (act.startsWith('l-')) return J.livre(act.slice(2), 1);
     if (act.startsWith('f-')) { const [, ok, w] = act.split('-'); return J.resultadoFinal(w, ok === 'ok'); }
     if (act.startsWith('aj-')) { const [, k, s] = act.split('-'); return J.ajuste(k, s === 'p' ? 1 : -1); }
@@ -140,6 +146,7 @@ window.Controle = (() => {
     const q = J.pergunta();
     if (J.S.fase === 'roubo' && (k === 'a' || k === 'e')) { e.preventDefault(); return agir(k === 'a' ? 'roubo-ok' : 'roubo-nao'); }
     if (q && q.tipo === 'campainha' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
+    if (q && q.tipo === 'publico' && J.S.fase === 'pergunta' && ['1', '2', '3', '0'].includes(k)) return agir({ 1: 'p-sola', 2: 'p-rafa', 3: 'p-ambas', 0: 'p-nada' }[k]);
     if (mapa[k]) { e.preventDefault(); agir(mapa[k]); }
   }
 
@@ -147,9 +154,10 @@ window.Controle = (() => {
   function renderApresentador(S, el) {
     const p = J.passo(), q = J.pergunta();
     const fases = { preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
-    const vez = q ? (q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
-    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Até 3 pontos' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
+    const vez = q ? (q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
+    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Até 3 pontos' : q.tipo === 'publico' ? '1 ponto e 1 ficha' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
     let fala = '';
+    if (q && q.tipo === 'publico' && S.fase === 'pergunta') fala = '<p class="ap-fala">Só as torcidas: quem levantar a mão primeiro responde (ou as duas escrevem).</p>';
     if (q && S.fase === 'roubo') fala = `<p class="ap-fala">Valendo roubo: ${esc(torcida(J.outro(S.res[q.id].quem)))}!</p>`;
     if (q && q.tipo === 'sda' && S.fase === 'preparo' && !S.atual.anel) fala = `<p class="ap-fala">Pergunte ao ${NOME[J.vezAtual()]} se vai usar O Um Anel.</p>`;
     if (q && q.tipo === 'final' && S.fase === 'apostas') fala = '<p class="ap-fala">Cada um escreve a aposta em segredo e entrega para quem controla.</p>';
@@ -159,11 +167,24 @@ window.Controle = (() => {
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
+           : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'torcidas' ? `<p class="ap-fala">Peça para cada torcida escolher o nome do time e passar para quem está no controle.</p><p class="ap-perg">${esc(torcida('sola'))} × ${esc(torcida('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
       ${S.atual.nazgul ? `<p class="ap-fala">Nazgûl de ${esc(torcida(S.atual.nazgul))}: só 15 segundos.</p>` : ''}
       <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>`;
+  }
+
+  // o que o apresentador pode contar em cada tela da retrospectiva
+  function roteiroRetro(p) {
+    const RT = window.RETRO;
+    const lista = (fs) => `<ul class="ap-itens">${fs.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}</li>`).join('')}</ul>`;
+    if (p.parte === 'mundo') return `<p class="ap-perg">${RT.total} filmes de ${RT.nPaises} países desde 2022. Vamos dar a volta ao mundo pelo que o clube viu.</p>`;
+    if (p.parte === 'parada') { const pa = RT.paradas[p.i]; return `<p class="ap-perg">${esc(pa.nome)}: ${pa.n} ${pa.n === 1 ? 'filme' : 'filmes'}${pa.sub ? '. ' + esc(pa.sub) : ''}</p>${pa.paises ? `<p class="ap-fala">${pa.paises.map(x => esc(x[0]) + ' ' + x[1]).join(' · ')}</p>` : ''}${lista(pa.fatos)}`; }
+    if (p.parte === 'anos') return `<p class="ap-perg">Ano a ano</p>${lista(RT.anos.map(a => [a[0], a[1] + ' filmes, média ' + a[2]]))}`;
+    if (p.parte === 'recordes') return `<p class="ap-perg">Recordes</p>${lista(RT.recordes)}`;
+    if (p.parte === 'livros') return `<p class="ap-perg">${RT.livro.n} livros desde ${esc(RT.livro.desde)}, média ${esc(RT.livro.media)}</p>${lista(RT.livro.fatos)}`;
+    return '';
   }
 
   return { render, renderApresentador, agir, teclado };

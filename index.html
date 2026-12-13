@@ -102,7 +102,7 @@ button{font:inherit;cursor:pointer}
 .divisor .kick{font-size:26px;color:var(--ouro)}
 .sda .div-texto .kick{color:var(--sda-acento)}
 .divisor h1{margin:16px 0 4px;font-size:120px}
-.regras .cats{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;flex:1}
+.regras .cats{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;flex:1}
 .cats li{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}
 .cats b{font:600 56px/1 var(--corpo);font-variant-numeric:tabular-nums;color:var(--texto2)}
 .cats .fim b{color:var(--veludo-claro)}
@@ -307,13 +307,74 @@ button{font:inherit;cursor:pointer}
 .modo-ap .gab b{font-size:28px}
 .ctl-status{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px;text-align:center;font-size:13px;background:#0E0C0A;color:var(--cin-suave)}
 </style>
+<style>
+/* ---------- retrospectiva: globo ---------- */
+.retro{display:grid;grid-template-columns:600px 1fr;column-gap:56px;align-items:center;padding:40px 64px 40px 40px}
+.globo{width:600px;height:600px;display:block}
+.gl-mar{fill:#1B1916}
+.gl-grade{fill:none;stroke:rgba(239,233,222,.07);stroke-width:1}
+.gl-terra path{fill:#2F2A25;stroke:#141210;stroke-width:.6;stroke-linejoin:round}
+.gl-terra .l1,.gl-hk.l1,.ret-legenda .l1{fill:#5C4D31;background:#5C4D31}
+.gl-terra .l2,.gl-hk.l2,.ret-legenda .l2{fill:#7A6640;background:#7A6640}
+.gl-terra .l3,.gl-hk.l3,.ret-legenda .l3{fill:#98804E;background:#98804E}
+.gl-terra .l4,.gl-hk.l4,.ret-legenda .l4{fill:#B69A5B;background:#B69A5B}
+.gl-terra .l5,.gl-hk.l5,.ret-legenda .l5{fill:#D6B76C;background:#D6B76C}
+.gl-terra .foco,.gl-hk.foco{fill:var(--creme);stroke:var(--veludo);stroke-width:1.4}
+.gl-hk{stroke:#141210;stroke-width:1.5}
+.gl-borda{fill:none;stroke:rgba(201,169,98,.45);stroke-width:1.5}
+.ret-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ret-card h1{margin:0;font:600 60px/1.02 var(--serifa);letter-spacing:-.01em}
+.ret-card .sub{margin:0;font-size:22px;line-height:1.35}
+.ret-n{margin:0;display:flex;align-items:baseline;gap:14px}
+.ret-n b{font:600 84px/.9 var(--corpo);font-variant-numeric:tabular-nums;color:var(--ouro);letter-spacing:-.03em}
+.ret-n span{font-size:26px;color:var(--suave)}
+.ret-nums{display:flex;gap:40px;margin:8px 0}
+.ret-nums p{margin:0;display:flex;flex-direction:column}
+.ret-nums b{font:600 88px/.95 var(--corpo);font-variant-numeric:tabular-nums;color:var(--ouro);letter-spacing:-.03em}
+.ret-nums span{font-size:22px;color:var(--suave)}
+.ret-legenda{display:grid;grid-template-columns:repeat(5,40px);gap:4px;align-items:center;font-size:18px;color:var(--suave)}
+.ret-legenda i{height:14px;border-radius:3px}
+.ret-legenda span{grid-row:2;grid-column:1/3}.ret-legenda span+span{grid-column:4/6;text-align:right;white-space:nowrap}
+.ret-paises{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ret-paises li{padding:4px 12px;border-radius:99px;background:var(--cartao);border:1px solid var(--linha);font-size:20px}
+.ret-paises b{color:var(--ouro);font-variant-numeric:tabular-nums}
+.ret-fatos{margin:2px 0 0;display:flex;flex-direction:column;gap:8px}
+.ret-fatos div{border-top:1px solid var(--linha);padding-top:8px}
+.ret-fatos dt{font-size:18px;color:var(--suave)}
+.ret-fatos dd{margin:2px 0 0;font-size:23px;line-height:1.25;font-weight:500}
+.ret-rota{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:17px;color:#6E675E}
+.ret-rota li{display:flex;align-items:center;gap:6px}
+.ret-rota li::before{content:"";width:8px;height:8px;border-radius:50%;background:#4A443D}
+.ret-rota .ok{color:var(--suave)}.ret-rota .ok::before{background:var(--ouro)}
+.ret-rota .atual{color:var(--creme);font-weight:600}.ret-rota .atual::before{background:var(--creme);box-shadow:0 0 0 3px rgba(239,230,210,.2)}
+/* ano a ano */
+.retro-anos h2,.retro-rec h2{margin:8px 0 0}
+.ret-barras{width:1152px;height:400px;margin-top:28px;display:block}
+.ret-barras line{stroke:var(--linha);stroke-width:2}
+.ret-barras rect{fill:#98804E}.ret-barras rect.top{fill:var(--ouro)}
+.ret-barras text{text-anchor:middle;fill:var(--texto)}
+.ret-barras .v{font:600 48px var(--corpo)}
+.ret-barras .a{font:600 30px var(--corpo)}
+.ret-barras .m{font:400 22px var(--corpo);fill:var(--texto2)}.ret-barras .m.top{fill:var(--creme);font-weight:600}
+/* recordes */
+.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px;flex:1}
+.rec div{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+.rec span{font-size:21px;color:var(--suave)}
+.rec strong{font:600 36px/1.15 var(--serifa)}
+</style>
 </head>
 <body>
 <noscript>Este quiz precisa de JavaScript.</noscript>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/mundo-110m.js"></script>
 <script src="conteudo.js"></script>
+<script src="retrospectiva.js"></script>
 <script src="estado.js"></script>
+<script src="globo.js"></script>
 <script src="telas.js"></script>
 <script src="controle.js"></script>
 <script src="sincronia.js"></script>

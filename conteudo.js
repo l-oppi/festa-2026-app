@@ -142,6 +142,25 @@ window.QUIZ = (() => {
     frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', tempo: 30
   }));
 
+  // Prêmio do Público: só as torcidas jogam. Filmes conhecidos, a cena vai abrindo como na Melhor fotografia.
+  // [filme, nota do envelope, foco do zoom]. Imagem: img/frame-publico-<nome-do-filme>.jpg (ou .png)
+  const publico = [
+    ['Titanic', 'James Cameron, 1997', '50% 45%'],
+    ['Shrek', 'Andrew Adamson e Vicky Jenson, 2001', '50% 45%'],
+    ['Jurassic Park', 'Steven Spielberg, 1993', '50% 45%'],
+    ['De Volta para o Futuro', 'Robert Zemeckis, 1985', '50% 45%'],
+    ['Matrix', 'Lana e Lilly Wachowski, 1999', '50% 45%'],
+    ['Forrest Gump', 'Robert Zemeckis, 1994', '50% 45%'],
+    ['O Iluminado', 'Stanley Kubrick, 1980', '50% 45%'],
+    ['O Poderoso Chefão', 'Francis Ford Coppola, 1972', '50% 45%']
+  ];
+  const rp = publico.map((c, i) => add({
+    id: 'pub' + (i + 1), round: 'publico', tipo: 'publico', mundo: 'cin', vez: 'ambos',
+    rotulo: 'Prêmio do Público', kind: 'De que filme é esta cena?',
+    q: '', a: c[0], nota: c[1] + '.', pts: 1, foco: c[2],
+    frame: 'frame-publico-' + slug(c[0]) + '.jpg', rodape: 'Mão levantada ou no papel', tempo: 30
+  }));
+
   const r4 = jornada.map((e, ei) => ({
     etapa: ei, t: e.t, pts: e.pts,
     ids: e.qs.map((c, j) => add({
@@ -164,5 +183,5 @@ window.QUIZ = (() => {
     q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000. Conferir antes da noite.', pts: 1, rodape: 'Só se houver empate', tempo: 45
   });
 
-  return { perguntas: Q, r1, r2, rh, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
+  return { perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
 })();

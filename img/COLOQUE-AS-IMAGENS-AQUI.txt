@@ -1,2 +1,13 @@
 Coloque aqui os pôsteres, frames e cenas com os nomes exatos da aba "Imagens" do documento.
 Fotos opcionais dos competidores: sola.jpg e rafa.jpg
+
+Prêmio do Público (rodada só das torcidas), uma cena de cada filme, em .jpg ou .png:
+frame-publico-titanic
+frame-publico-shrek
+frame-publico-jurassic-park
+frame-publico-de-volta-para-o-futuro
+frame-publico-matrix
+frame-publico-forrest-gump
+frame-publico-o-iluminado
+frame-publico-o-poderoso-chefao
+Para trocar um filme, edite a lista "publico" no conteudo.js; o nome do arquivo segue o nome do filme.

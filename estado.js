@@ -19,10 +19,12 @@ window.Jogo = (() => {
   R.push({ tipo: 'divisor', titulo: 'Categoria · Sinopse ruim', round: 2, nome: 'Sinopse ruim', sub: 'Cada sinopse é verdadeira, só que contada do jeito errado', mundo: 'cin' });
   Z.r2.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
-  R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes de quatro anos de clube, valendo 1 ponto na campainha', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022, valendo 1 ponto na campainha', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
-  R.push({ tipo: 'placar', titulo: 'Placar · depois do Hall da Fama' });
+  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Sola e Rafa descansam. A cena vai abrindo e cada acerto vale ponto e ficha para o Senhor dos Anéis', mundo: 'cin' });
+  Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
+  R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
   R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
@@ -33,6 +35,13 @@ window.Jogo = (() => {
     e.ids.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   });
   R.push({ tipo: 'placar', titulo: 'Placar · depois de O Senhor dos Anéis' });
+  // retrospectiva: volta ao mundo, ano a ano, recordes e livros (sem pontos)
+  R.push({ tipo: 'divisor', titulo: 'Retrospectiva', nome: 'Retrospectiva', cat: 'Clube do Filme Sofinha', sub: 'Desde 2022: 181 filmes, 18 livros e uma volta ao mundo', mundo: 'cin' });
+  R.push({ tipo: 'retro', parte: 'mundo', titulo: 'Retrospectiva · A volta ao mundo' });
+  window.RETRO.paradas.forEach((p, i) => R.push({ tipo: 'retro', parte: 'parada', i, titulo: 'Retrospectiva · ' + p.nome }));
+  R.push({ tipo: 'retro', parte: 'anos', titulo: 'Retrospectiva · Ano a ano' });
+  R.push({ tipo: 'retro', parte: 'recordes', titulo: 'Retrospectiva · Recordes' });
+  R.push({ tipo: 'retro', parte: 'livros', titulo: 'Retrospectiva · Livros do clube' });
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Round 5 · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.des, titulo: 'Desempate (só se empatar)' });
@@ -168,6 +177,15 @@ window.Jogo = (() => {
       s.fase = 'revelacao'; s.timer.running = false;
     });
   }
+  function publico(quem) { // Prêmio do Público: 'sola' | 'rafa' | 'ambas' | null (torcida, não jogador)
+    const q = pergunta(); if (!q || q.tipo !== 'publico') return;
+    mudar(s => {
+      const ts = quem === 'ambas' ? ['sola', 'rafa'] : quem ? [quem] : [];
+      ts.forEach(t => { s.torcida[t].pts += 1; s.torcida[t].fichas += 1; });
+      s.res[q.id] = { quem: quem || null, ok: !!quem, publico: true };
+      s.fase = 'revelacao'; s.timer.running = false;
+    });
+  }
   function livre(w, d) { // pontos soltos (Duelo dos Testículos)
     const q = pergunta(); if (!q) return;
     mudar(s => { s.placar[w] += d; const r = s.res[q.id] || { livre: { sola: 0, rafa: 0 } }; r.livre = r.livre || { sola: 0, rafa: 0 }; r.livre[w] += d; s.res[q.id] = r; });
@@ -246,7 +264,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante, podeGastar: (t, n) => podeGastar(S, t, n),
-    irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, livre,
+    irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, publico, livre,
     anel, palantir, comprarPalantir, nazgul, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

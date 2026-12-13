@@ -60,13 +60,13 @@ window.Telas = (() => {
         <div class="lamp lado e">${lampadas(7)}</div><div class="lamp lado d">${lampadas(7)}</div>
         <div class="let-texto"><p>Clube do Filme Sofinha apresenta</p><h1>Quiz de<br>fim de ano</h1></div></div>
       <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
-      <p class="data">19 de dezembro de 2026 · cinco categorias, um campeão</p></section>`;
+      <p class="data">19 de dezembro de 2026 · seis categorias, um campeão</p></section>`;
   }
   function regras() {
-    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['4', 'O Senhor dos Anéis', 'Itens, fichas e a jornada'], ['5', 'Monte da Perdição', 'Aposta final']];
-    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, a torcida do outro tenta. Roubo certo vale 1 ficha'], ['Fichas', 'No Senhor dos Anéis compram um Palantír ou soltam um Nazgûl no rival']];
-    return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Cinco categorias até o campeão</h2>
-      <ol class="cats">${cs.map((c, i) => `<li class="${i === 4 ? 'fim' : ''}"><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></li>`).join('')}</ol>
+    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['5', 'O Senhor dos Anéis', 'Itens, fichas e a jornada'], ['6', 'Monte da Perdição', 'Aposta final']];
+    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, a torcida do outro tenta. Roubo certo vale 1 ficha'], ['Torcidas', 'O Prêmio do Público é só delas. As fichas compram um Palantír ou soltam um Nazgûl no Senhor dos Anéis']];
+    return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
+      <ol class="cats">${cs.map((c, i) => `<li class="${i === cs.length - 1 ? 'fim' : ''}"><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></li>`).join('')}</ol>
       <div class="rg">${rg.map(r => `<div><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
   }
   function divisor(p) {
@@ -139,6 +139,8 @@ window.Telas = (() => {
   // ---------------- perguntas ----------------
   function selo(S, q) {
     const r = S.res[q.id]; if (!r || q.tipo === 'final') return '';
+    if (r.publico) return r.quem === 'ambas' ? '<p class="selo">As duas torcidas acertaram · ponto e ficha para cada</p>'
+      : r.quem ? `<p class="selo ${r.quem}">Ponto e ficha para ${esc(torcida(r.quem))}</p>` : '<p class="selo nada">Nenhuma torcida acertou</p>';
     if (r.livre) return `<p class="selo">Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}</p>`;
     if (r.quem === 'empate') return '<p class="selo">Empate</p>';
     if (!r.quem) return '<p class="selo nada">Ninguém acertou</p>';
@@ -147,7 +149,7 @@ window.Telas = (() => {
   }
   function rodape(S, q) {
     const w = J.vezAtual();
-    const vez = q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
+    const vez = q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
     return `<footer><p><span class="vez ${q.vez === 'ambos' ? '' : w}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${cordao(q)}</footer>`;
   }
   function itensJogador(S, w) {
@@ -163,8 +165,9 @@ window.Telas = (() => {
     // revelação: o envelope
     if (f === 'revelacao' && q.tipo !== 'final') {
       const lista = q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : `<h2 class="resp">${esc(q.a)}</h2>`;
-      const img = q.tipo === 'ampliada' ? imagem(q.frame, 'frame', 'style="--z:1"') : q.img ? imagem(q.img.arq, q.img.tipo) : '';
-      const formato = img ? (q.tipo === 'ampliada' ? 'frame' : q.img.tipo) : 'sem';
+      const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
+      const img = zoom ? imagem(q.frame, 'frame', 'style="--z:1"') : q.img ? imagem(q.img.arq, q.img.tipo) : '';
+      const formato = img ? (zoom ? 'frame' : q.img.tipo) : 'sem';
       return `<section class="tela ${mundoCls(q)} revela ${formato}">${head}
         <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${img}</div>
         <footer>${selo(S, q)}</footer></section>`;
@@ -195,7 +198,7 @@ window.Telas = (() => {
 
     // pergunta (e roubo)
     let miolo;
-    if (q.tipo === 'ampliada') {
+    if (q.tipo === 'ampliada' || q.tipo === 'publico') {
       const tot = S.timer.total, r = J.restante();
       const z = f === 'roubo' ? 2 : (S.timer.running || r < tot ? 1 + 4 * (r / tot) : 5);
       miolo = `<div class="amp">${imagem(q.frame, 'frame', `style="--z:${z.toFixed(3)};--foco:${esc(q.foco || '50% 50%')}" id="amp"`)}</div>`;
@@ -211,6 +214,58 @@ window.Telas = (() => {
     return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${roubo}${rodape(S, q)}</section>`;
   }
 
+  // ---------------- retrospectiva ----------------
+  const RT = window.RETRO;
+  const globo = (o) => `<svg class="globo" viewBox="0 0 640 640" role="img" aria-label="Globo com os países dos filmes do clube"
+    data-luz="${esc(JSON.stringify(o.luz || {}))}" data-foco="${esc(JSON.stringify(o.foco || []))}"${o.alvo ? ` data-alvo="${o.alvo.join(',')}"` : ''}${o.giro ? ' data-giro="1"' : ''}></svg>`;
+  const fatos = (fs) => `<dl class="ret-fatos">${fs.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`;
+  function rotaRetro(i) {
+    return `<ol class="ret-rota">${RT.paradas.map((p, k) => `<li class="${k < i ? 'ok' : k === i ? 'atual' : ''}">${esc(p.curto)}</li>`).join('')}</ol>`;
+  }
+  function retro(S, p) {
+    if (p.parte === 'mundo') {
+      return `<section class="tela gala retro">${globo({ luz: RT.filmes, giro: true })}
+        <div class="ret-card"><p class="kick">Retrospectiva</p><h1>A volta ao mundo</h1>
+          <div class="ret-nums"><p><b>${RT.total}</b><span>filmes</span></p><p><b>${RT.nPaises}</b><span>países</span></p><p><b>5</b><span>anos</span></p></div>
+          <p class="sub">Desde 2022. Cada país aceso deu pelo menos um filme ao clube; quanto mais claro, mais filmes.</p>
+          <div class="ret-legenda"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>1 filme</span><span>115 filmes</span></div>
+          ${rotaRetro(-1)}</div></section>`;
+    }
+    if (p.parte === 'parada') {
+      const pa = RT.paradas[p.i];
+      const lista = pa.paises ? `<ul class="ret-paises">${pa.paises.map(x => `<li>${esc(x[0])} <b>${x[1]}</b></li>`).join('')}</ul>` : '';
+      return `<section class="tela gala retro">${globo({ luz: RT.filmes, foco: pa.foco, alvo: pa.alvo })}
+        <div class="ret-card"><p class="kick">${esc(pa.regiao)}</p><h1>${esc(pa.nome)}</h1>
+          <p class="ret-n"><b>${pa.n}</b><span>${pa.n === 1 ? 'filme' : 'filmes'}</span></p>
+          ${pa.sub ? `<p class="sub">${esc(pa.sub)}</p>` : ''}${lista}${fatos(pa.fatos)}${rotaRetro(p.i)}</div></section>`;
+    }
+    if (p.parte === 'livros') {
+      const L = RT.livro;
+      return `<section class="tela gala retro">${globo({ luz: RT.livros, alvo: [-25, 18], giro: true })}
+        <div class="ret-card"><p class="kick">Retrospectiva · o clube também lê</p><h1>Livros do clube</h1>
+          <p class="ret-n"><b>${L.n}</b><span>livros</span></p>
+          <p class="sub">Desde ${esc(L.desde)}, de autores de ${L.paises} países. Média ${esc(L.media)}.</p>${fatos(L.fatos)}</div></section>`;
+    }
+    if (p.parte === 'anos') {
+      const max = Math.max(...RT.anos.map(a => a[1])), W = 1152, H = 400, base = 300, bw = 150;
+      const passo = W / RT.anos.length;
+      const barras = RT.anos.map((a, k) => {
+        const h = Math.round(a[1] / max * 240), x = Math.round(k * passo + (passo - bw) / 2), cx = x + bw / 2;
+        return `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="6" class="${a[0] === 2025 ? 'top' : ''}"/>
+          <text x="${cx}" y="${base - h - 16}" class="v">${a[1]}</text><text x="${cx}" y="${base + 44}" class="a">${a[0]}</text>
+          <text x="${cx}" y="${base + 80}" class="m ${a[0] === 2026 ? 'top' : ''}">média ${a[2]}</text>`;
+      }).join('');
+      return `<section class="tela gala retro-anos"><p class="kick">Retrospectiva · ano a ano</p><h2>2025 teve mais filmes; 2026, as notas mais altas</h2>
+        <svg class="ret-barras" viewBox="0 0 ${W} ${H}" role="img" aria-label="Filmes por ano: ${RT.anos.map(a => a[0] + ', ' + a[1]).join('; ')}"><line x1="0" x2="${W}" y1="${base}" y2="${base}"/>${barras}</svg>
+        <p class="pe">Filmes vistos em cada ano e a média das notas daquele ano. 2026 conta até novembro.</p></section>`;
+    }
+    if (p.parte === 'recordes') {
+      return `<section class="tela gala retro-rec"><p class="kick">Retrospectiva · recordes</p><h2>Os recordes do clube</h2>
+        <div class="rec">${RT.recordes.map(r => `<div><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}</div></section>`;
+    }
+    return '';
+  }
+
   // ---------------- despachante ----------------
   function render(S) {
     const p = J.R[S.pos];
@@ -224,6 +279,7 @@ window.Telas = (() => {
       case 'itens': return itens();
       case 'mapa': return mapa(S, p);
       case 'coroacao': return coroacao(S);
+      case 'retro': return retro(S, p);
       case 'pergunta': return telaPergunta(S, J.P[p.id]);
     }
     return '';

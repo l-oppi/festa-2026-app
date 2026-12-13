@@ -32,6 +32,7 @@ window.App = (() => {
   function desenharTV(S) {
     const palco = $('#palco'); if (!palco) return;
     palco.innerHTML = T.render(S);
+    if (window.Globo) Globo.montar(palco); // a retrospectiva gira o globo; nas outras telas só para a animação
     if (antes) {
       const q = J.pergunta();
       if (q && S.pos === antes.pos) {

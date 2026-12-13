@@ -62,6 +62,8 @@ continuam funcionando.
 - Logo do clube: na barra da TV, clique em "Logo do clube" e escolha o arquivo.
   Ele fica guardado só no navegador daquele computador e não é enviado para
   lugar nenhum. Em outro computador, escolha de novo.
+- Retrospectiva: os números estão em retrospectiva.js, tirados da planilha.
+  O globo funciona sem internet (lib/d3-geo, lib/mundo-110m.js).
 - Pôsteres, frames e cenas: coloque os arquivos na pasta img/ com os nomes
   exatos da lista (aba "Imagens" do documento). Fotos opcionais: img/sola.jpg
   e img/rafa.jpg. Enquanto um arquivo não existir, aparece um espaço marcado
