@@ -364,6 +364,33 @@ button{font:inherit;cursor:pointer}
 .rec span{font-size:21px;color:var(--suave)}
 .rec strong{font:600 36px/1.15 var(--serifa)}
 </style>
+<style>
+/* ---------- modo claro (só na TV): papel marfim, tinta escura; o letreiro, as cortinas e o globo continuam noturnos ---------- */
+html.claro{
+  --fundo:#F4EFE6; --cartao:#FFFCF6; --elev:#EAE3D6; --linha:rgba(31,27,22,.13);
+  --texto:#1F1B16; --texto2:#655B4F; --mudo:#9A9084;
+  --ouro:#94742A; --veludo-claro:#A3273A; --alerta:#B83242; --alerta-claro:#B4442E;
+  --sola:#A87A00; --rafa:#1F6EA7;
+  --sda-fundo:#EFE6D2; --sda-cartao:#E5D9BF; --sda-texto:#2B2116; --sda-suave:#6B5A43; --sda-acento:#87621C;
+  --monte-fundo:#F3E8E2; --monte-cartao:#EADBD3; --monte-texto:#2A1712; --monte-suave:#77574B;
+}
+html.claro body{background:#D9D2C5}
+html.claro .tela.gala{--acento:var(--veludo)}
+html.claro .envelope{background:#FFFDF8;border:1px solid rgba(31,27,22,.08);box-shadow:0 14px 36px rgba(70,50,25,.18)}
+html.claro .sda .envelope{background:#FBF4E4}
+html.claro .cordao rect,html.claro .cordao circle{fill:#CFC6B8}
+html.claro .cordao circle.atual{stroke:var(--texto)}
+html.claro .ret-rota{color:#9A9084}
+html.claro .ret-rota li::before{background:#CFC6B8}
+html.claro .ret-rota .ok{color:var(--texto2)}
+html.claro .ret-rota .atual{color:var(--texto)}
+html.claro .ret-rota .atual::before{background:var(--texto)}
+html.claro .ret-barras .m.top{fill:var(--texto)}
+html.claro .ret-barras rect{fill:#C9AE73}html.claro .ret-barras rect.top{fill:var(--ouro)}
+html.claro .aposta .ok{color:#2E7D32}
+html.claro .flash{background:#FFFFFF}
+html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
+</style>
 </head>
 <body>
 <noscript>Este quiz precisa de JavaScript.</noscript>
@@ -373,13 +400,13 @@ button{font:inherit;cursor:pointer}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612131544"></script>
-<script src="retrospectiva.js?v=202612131544"></script>
-<script src="estado.js?v=202612131544"></script>
-<script src="globo.js?v=202612131544"></script>
-<script src="telas.js?v=202612131544"></script>
-<script src="controle.js?v=202612131544"></script>
-<script src="sincronia.js?v=202612131544"></script>
-<script src="app.js?v=202612131544"></script>
+<script src="conteudo.js?v=202612131627"></script>
+<script src="retrospectiva.js?v=202612131627"></script>
+<script src="estado.js?v=202612131627"></script>
+<script src="globo.js?v=202612131627"></script>
+<script src="telas.js?v=202612131627"></script>
+<script src="controle.js?v=202612131627"></script>
+<script src="sincronia.js?v=202612131627"></script>
+<script src="app.js?v=202612131627"></script>
 </body>
 </html>

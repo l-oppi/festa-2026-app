@@ -10,6 +10,14 @@ window.App = (() => {
 
   // logo do clube: fica só neste navegador, nunca é enviado
   try { app.logo = localStorage.getItem('quiz2026-logo'); } catch (e) { app.logo = null; }
+  // tema da TV: escuro (padrão) ou claro. Guardado neste navegador; ?tema=claro na URL também liga
+  try { app.tema = /tema=claro/.test(location.search) ? 'claro' : (localStorage.getItem('quiz2026-tema') || 'escuro'); } catch (e) { app.tema = 'escuro'; }
+  const aplicarTema = () => document.documentElement.classList.toggle('claro', app.tema === 'claro');
+  function trocarTema() {
+    app.tema = app.tema === 'claro' ? 'escuro' : 'claro';
+    try { localStorage.setItem('quiz2026-tema', app.tema); } catch (e) { /* sem armazenamento */ }
+    aplicarTema(); const b = $('#b-tema'); if (b) b.textContent = app.tema === 'claro' ? 'Modo escuro' : 'Modo claro';
+  }
 
   // ---------------- sons curtos (Web Audio) ----------------
   let ac = null;
@@ -68,15 +76,17 @@ window.App = (() => {
         ${Y.podeCelular() ? '<button type="button" id="b-cel">Conectar celular</button>' : ''}
         <label class="arq">Logo do clube<input type="file" id="b-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
         ${app.logo ? '<button type="button" id="b-semlogo">Tirar logo</button>' : ''}
+        <button type="button" id="b-tema">${app.tema === 'claro' ? 'Modo escuro' : 'Modo claro'}</button>
         <button type="button" id="b-ajuda">Atalhos</button></div>
       <div class="painel-cel" id="painel-cel" hidden></div>
-      <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · na campainha: 1 Sola, 2 Rafa, 0 ninguém</p></div>`;
-    escalar(); addEventListener('resize', escalar);
-    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo === 'tv') C.teclado(e); }); }
+      <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém</p></div>`;
+    aplicarTema(); escalar(); addEventListener('resize', escalar);
+    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); C.teclado(e); }); }
     desenharTV(J.S);
     let parado;
     addEventListener('mousemove', () => { $('#barra').classList.add('vis'); clearTimeout(parado); parado = setTimeout(() => $('#barra').classList.remove('vis'), 2500); });
     $('#b-cheia').onclick = () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* sem tela cheia */ } tom([1], 0.01); };
+    $('#b-tema').onclick = trocarTema;
     $('#b-ajuda').onclick = () => { const a = $('#ajuda'); a.hidden = !a.hidden; };
     $('#b-ctl').onclick = () => { try { window.open(location.href.split('#')[0] + '#controle', 'controle-quiz', 'width=460,height=860'); } catch (e) { /* bloqueado */ } };
     const bc = $('#b-cel'); if (bc) bc.onclick = () => { const p = $('#painel-cel'); p.hidden = !p.hidden; if (!p.hidden) painelCelular(); };
