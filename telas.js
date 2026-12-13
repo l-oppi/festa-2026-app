@@ -43,9 +43,8 @@ window.Telas = (() => {
     const ids = J.R.filter(r => r.tipo === 'pergunta' && J.P[r.id].round === q.round && J.P[r.id].etapa === q.etapa).map(r => r.id);
     const i = ids.indexOf(q.id), n = ids.length;
     if (n < 2 || i < 0) return '';
-    const nn = (k) => String(k + 1).padStart(2, '0');
     return `<ol class="ingressos" aria-label="Pergunta ${i + 1} de ${n}">${ids.map((_, k) =>
-      `<li class="${k < i ? 'usado' : k === i ? 'atual' : ''}"><span>${k === i ? 'Nº ' : ''}${nn(k)}</span></li>`).join('')}</ol>`;
+      `<li class="${k < i ? 'usado' : k === i ? 'atual' : ''}"></li>`).join('')}</ol>`;
   }
   // desenhos dos itens do Senhor dos Anéis, em traço fino
   const GLIFO = {
