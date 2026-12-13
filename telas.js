@@ -1,5 +1,5 @@
 /* =====================================================================
-   TELAS DA TV — noite de premiação: tapete vermelho, cordão de veludo,
+   TELAS DA TV — noite de premiação: letreiro, ingressos de cinema,
    envelope lacrado. Um desenho por tipo de tela, todos lendo o mesmo estado.
    ===================================================================== */
 window.Telas = (() => {
@@ -23,33 +23,35 @@ window.Telas = (() => {
   }
   function imagem(arq, tipo, extra) {
     const base = esc(String(arq).replace(/\.(jpe?g|png|webp)$/i, ''));
-    return `<div class="imgbox ${tipo}" ${extra || ''}><img src="img/${base}.jpg" data-base="${base}" data-caixa="1" alt="" onerror="Telas.alt(this)"><div class="falta"><b>${tipo === 'poster' ? 'Pôster' : tipo === 'frame' ? 'Frame' : 'Cena'}</b><span>img/${base}.jpg ou .png</span></div></div>`;
+    // se o arquivo não existir, a TV mostra só uma moldura discreta (o nome do arquivo fica no title, para quem prepara)
+    return `<div class="imgbox ${tipo}" ${extra || ''} title="img/${base}.jpg ou .png"><img src="img/${base}.jpg" data-base="${base}" data-caixa="1" alt="" onerror="Telas.alt(this)"><div class="falta">Imagem não encontrada</div></div>`;
   }
-  const placarTopo = (S) => `<div class="topo-placar"><span class="sola">Sola <b>${num(S.placar.sola)}</b></span><span class="rafa">Rafa <b>${num(S.placar.rafa)}</b></span></div>`;
   function cron(S, q) {
     const tot = S.timer.total, r = J.restante();
     const fr = tot ? r / tot : 0, C = 2 * Math.PI * 88;
     // o arco fica na cor de quem está respondendo: amarelo do Sola, azul do Rafa, dourado quando são os dois
     const cor = S.fase === 'roubo' ? J.outro(S.res[q.id].quem) : q.vez === 'ambos' ? 'ouro' : J.vezAtual();
-    const alerta = !!S.atual.nazgul;
-    return `<div class="cron ${cor} ${alerta ? 'alerta' : ''} ${r <= 5000 && S.timer.running ? 'acabando' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="trilho"/><circle id="cron-arco" cx="100" cy="100" r="88" class="arco" stroke-dasharray="${(C * fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/></svg><div><b id="cron-num">${Math.ceil(r / 1000)}</b><span>segundos</span></div></div>`;
+    return `<div class="cron ${cor} ${r <= 5000 && S.timer.running ? 'acabando' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="trilho"/><circle id="cron-arco" cx="100" cy="100" r="88" class="arco" stroke-dasharray="${(C * fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/></svg><div><b id="cron-num">${Math.ceil(r / 1000)}</b><span>segundos</span></div></div>`;
   }
   const logo = () => (window.App && App.logo ? `<img class="logo" src="${App.logo}" alt="">` : '');
 
   // estatueta simples, dourada
   const estatueta = `<svg class="estatueta" viewBox="0 0 60 150" aria-hidden="true"><circle cx="30" cy="14" r="9"/><path d="M22 26h16l-3 44 5 4-4 34h-12l-4-34 5-4z"/><rect x="14" y="112" width="32" height="10" rx="2"/><rect x="8" y="124" width="44" height="22" rx="3"/></svg>`;
 
-  // cordão de veludo: o progresso dentro da categoria
-  function cordao(q) {
+  // ingressos de cinema: o progresso dentro da categoria. Os usados viram canhoto, o da vez fica inteiro e dourado
+  function ingressos(q) {
     const ids = J.R.filter(r => r.tipo === 'pergunta' && J.P[r.id].round === q.round && J.P[r.id].etapa === q.etapa).map(r => r.id);
     const i = ids.indexOf(q.id), n = ids.length;
     if (n < 2 || i < 0) return '';
-    const W = 1152, pad = 10, passo = (W - 2 * pad) / (n - 1);
-    const xs = ids.map((_, k) => pad + k * passo);
-    const cordas = xs.slice(0, -1).map((x, k) => `<path d="M${x.toFixed(1)} 14 Q${(x + passo / 2).toFixed(1)} 34 ${(x + passo).toFixed(1)} 14" class="${k < i ? 'feita' : ''}"/>`).join('');
-    const postes = xs.map((x, k) => `<rect x="${(x - 2).toFixed(1)}" y="12" width="4" height="26" class="${k <= i ? 'ok' : ''}"/><circle cx="${x.toFixed(1)}" cy="11" r="${k === i ? 7 : 5}" class="${k <= i ? 'ok' : ''} ${k === i ? 'atual' : ''}"/>`).join('');
-    return `<svg class="cordao" viewBox="0 0 1152 44" aria-label="Pergunta ${i + 1} de ${n}">${cordas}${postes}</svg>`;
+    const nn = (k) => String(k + 1).padStart(2, '0');
+    return `<ol class="ingressos" aria-label="Pergunta ${i + 1} de ${n}">${ids.map((_, k) =>
+      `<li class="${k < i ? 'usado' : k === i ? 'atual' : ''}"><span>${k === i ? 'Nº ' : ''}${nn(k)}</span></li>`).join('')}</ol>`;
   }
+  // desenhos dos itens do Senhor dos Anéis, em traço fino
+  const GLIFO = {
+    palantir: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="19"/><path d="M20 24c5-9 17-11 24-3M25 31c5 4 12 4 16-1"/><path d="M22 45h20l4 11H18z"/></svg>',
+    anel: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="22" ry="13"/><ellipse cx="32" cy="31" rx="14" ry="7"/></svg>'
+  };
 
   // ---------------- telas fixas ----------------
   // capa: o letreiro do cinema, com lâmpadas acesas em volta
@@ -63,8 +65,8 @@ window.Telas = (() => {
       <p class="data">19 de dezembro de 2026 · seis categorias, um campeão</p></section>`;
   }
   function regras() {
-    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['5', 'O Senhor dos Anéis', 'Itens, fichas e a jornada'], ['6', 'Monte da Perdição', 'Aposta final']];
-    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, a torcida do outro tenta. Roubo certo vale 1 ficha'], ['Torcidas', 'O Prêmio do Público é só delas. As fichas compram um Palantír ou soltam um Nazgûl no Senhor dos Anéis']];
+    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada'], ['6', 'Monte da Perdição', 'Aposta final']];
+    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, a torcida do outro escolhe entre 4 alternativas. Acertou, 1 ponto para o seu jogador'], ['Torcidas', 'Roubos e o Prêmio do Público, a rodada só delas, decidem a torcida campeã']];
     return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
       <ol class="cats">${cs.map((c, i) => `<li class="${i === cs.length - 1 ? 'fim' : ''}"><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></li>`).join('')}</ol>
       <div class="rg">${rg.map(r => `<div><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
@@ -75,19 +77,19 @@ window.Telas = (() => {
   }
   function placar(S, titulo) {
     const card = (w) => `<div class="pc ${w}"><h3>${NOME[w]}</h3><b class="grande">${num(S.placar[w])}</b>
-      <p>${esc(torcida(w))}<span>${S.torcida[w].pts} ${S.torcida[w].pts === 1 ? 'ponto' : 'pontos'} · ${S.torcida[w].fichas} ${S.torcida[w].fichas === 1 ? 'ficha' : 'fichas'}</span></p></div>`;
+      <p>${esc(torcida(w))}<span>${S.torcida[w].pts} ${S.torcida[w].pts === 1 ? 'ponto' : 'pontos'} da torcida</span></p></div>`;
     return `<section class="tela gala placar">${logo()}<p class="kick">${esc((s => s.charAt(0).toUpperCase() + s.slice(1))(titulo.replace('Placar · ', '')))}</p><h2>Placar</h2><div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
   function revelacaoHall() {
     const c = (w, m, rest) => `<div class="pc ${w}"><h3>Filmes do ${NOME[w]} em 2026</h3><b class="grande">${m}</b><p>${rest}</p></div>`;
     return `<section class="tela gala placar"><p class="kick">Hall da Fama · a revelação</p><h2>Quem escolhe filmes melhores</h2>
       <div class="pcs">${c('sola', '8,46', 'Média de 19 filmes. Desde 2022: 7,51')}${c('rafa', '7,92', 'Média de 18 filmes. Desde 2022: 7,83')}</div>
-      <p class="pe">Antes de mostrar, cada torcida aposta 1 ficha. Quem acertar recebe a ficha de volta em dobro</p></section>`;
+      <p class="pe">Antes de mostrar, cada torcida dá um palpite. Quem acertar ganha 1 ponto da torcida</p></section>`;
   }
   function itens() {
-    const it = [['Palantír', 'Pede uma dica. Uma vez por jogador; a torcida pode comprar outro por 1 ficha'], ['O Um Anel', 'Anuncie antes de ver a pergunta. Acerto vale o dobro, erro tira o valor da pergunta'], ['Nazgûl', 'A torcida do rival gasta 2 fichas e o tempo cai de 30 para 15 segundos']];
-    return `<section class="tela sda itens"><p class="kick">O Senhor dos Anéis · itens da jornada</p><h2>Dois itens para a viagem, e um perigo</h2>
-      <div class="rg">${it.map((r, i) => `<div class="${i === 2 ? 'perigo' : ''}"><i></i><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
+    const it = [['palantir', 'Palantír', 'Pede uma dica na hora da pergunta. Um para cada jogador'], ['anel', 'O Um Anel', 'Anuncie antes de ver a pergunta. Acerto vale o dobro; erro tira os pontos da pergunta']];
+    return `<section class="tela sda itens"><p class="kick">O Senhor dos Anéis · itens da jornada</p><h2>Dois itens para a viagem</h2>
+      <div class="it2">${it.map(r => `<div>${GLIFO[r[0]]}<strong>${r[1]}</strong><span>${r[2]}</span></div>`).join('')}</div></section>`;
   }
   // as torcidas escolhem o nome do time
   function batismo(S) {
@@ -161,24 +163,27 @@ window.Telas = (() => {
   }
 
   // ---------------- perguntas ----------------
+  // o resultado, escrito na base do envelope, com um ponto na cor de quem levou
   function selo(S, q) {
     const r = S.res[q.id]; if (!r || q.tipo === 'final') return '';
-    if (r.publico) return r.quem === 'ambas' ? '<p class="selo">As duas torcidas acertaram · ponto e ficha para cada</p>'
-      : r.quem ? `<p class="selo ${r.quem}">Ponto e ficha para ${esc(torcida(r.quem))}</p>` : '<p class="selo nada">Nenhuma torcida acertou</p>';
-    if (r.livre) return `<p class="selo">Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}</p>`;
-    if (r.quem === 'empate') return '<p class="selo">Empate</p>';
-    if (!r.quem) return '<p class="selo nada">Ninguém acertou</p>';
-    if (r.ok) return `<p class="selo ${r.quem}">${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}</p>`;
-    return `<p class="selo nada">${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''}${r.roubo ? ' · roubo certo de ' + esc(torcida(r.roubo)) : ''}</p>`;
+    const linha = (cor, txt) => `<p class="env-res">${cor ? `<i class="${cor}"></i>` : '<i></i>'}${txt}</p>`;
+    if (r.publico) return r.quem === 'ambas' ? linha('ambas', 'As duas torcidas acertaram') : r.quem ? linha(r.quem, 'Ponto para ' + esc(torcida(r.quem))) : linha('', 'Nenhuma torcida acertou');
+    if (r.livre) return linha('', `Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}`);
+    if (r.quem === 'empate') return linha('ambas', 'Empate');
+    if (!r.quem) return linha('', 'Ninguém acertou');
+    if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
+    if (r.roubo) return linha(r.roubo, `${NOME[r.quem]} errou · ${esc(torcida(r.roubo))} roubou`);
+    return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''} · ninguém roubou`);
   }
   function rodape(S, q) {
     const w = J.vezAtual();
-    const vez = q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
-    return `<footer><p><span class="vez ${q.vez === 'ambos' ? '' : w}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${cordao(q)}</footer>`;
+    const errou = S.fase === 'roubo' && S.res[q.id] ? S.res[q.id].quem : null;
+    const vez = errou ? NOME[errou] + ' errou' : q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
+    return `<footer><p><span class="vez ${errou || q.vez === 'ambos' ? '' : w}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${ingressos(q)}</footer>`;
   }
   function itensJogador(S, w) {
     const i = S.itens[w];
-    return `<div class="inv ${w}"><b>${NOME[w]}</b><span class="${i.palantir ? '' : 'usado'}">Palantír${i.palantir > 1 ? ' ×' + i.palantir : ''}</span><span class="${i.anel ? '' : 'usado'}">Anel</span></div>`;
+    return `<div class="inv ${w}"><b>${NOME[w]}</b><span class="${i.palantir ? '' : 'usado'}">Palantír</span><span class="${i.anel ? '' : 'usado'}">Anel</span></div>`;
   }
   const mundoCls = (q) => (q.mundo === 'cin' ? 'gala' : q.mundo);
 
@@ -193,8 +198,8 @@ window.Telas = (() => {
       const img = zoom ? imagem(q.frame, 'frame', 'style="--z:1"') : q.img ? imagem(q.img.arq, q.img.tipo) : '';
       const formato = img ? (zoom ? 'frame' : q.img.tipo) : 'sem';
       return `<section class="tela ${mundoCls(q)} revela ${formato}">${head}
-        <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${img}</div>
-        <footer>${selo(S, q)}</footer></section>`;
+        <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}${selo(S, q)}</div>${img}</div>
+        <footer>${ingressos(q)}</footer></section>`;
     }
 
     // final: apostas e revelação
@@ -214,28 +219,39 @@ window.Telas = (() => {
     if (f === 'preparo') {
       const w = J.vezAtual();
       return `<section class="tela sda preparo">${head}<div class="corpo-centro">${foto(w, 'g')}
-        <h1>Vez do ${NOME[w]}</h1><p class="sub">${esc(J.Z.etapas[q.etapa].t)}${S.atual.anel ? ' · <b class="anel">com O Um Anel</b>' : ''}</p>
-        <p class="pe">${S.atual.anel ? 'O Anel foi colocado. Acerto vale o dobro; erro tira os pontos da pergunta' : 'Vai usar O Um Anel antes de ver a pergunta?'}</p>
-        ${S.atual.nazgul ? `<p class="aviso">Nazgûl solto por ${esc(torcida(S.atual.nazgul))}: 15 segundos</p>` : ''}
+        <h1>Vez do ${NOME[w]}</h1><p class="sub">${esc(J.Z.etapas[q.etapa].t)}</p>
+        ${S.atual.anel ? `<p class="selo-anel">${GLIFO.anel}Com O Um Anel</p>` : ''}
+        <p class="pe">${S.atual.anel ? 'Acerto vale o dobro; erro tira os pontos da pergunta' : 'Vai usar O Um Anel antes de ver a pergunta?'}</p>
         <div class="invs">${itensJogador(S, 'sola')}${itensJogador(S, 'rafa')}</div></div></section>`;
     }
 
     // pergunta (e roubo)
+    const roubando = f === 'roubo' && q.opcoes;
+    const kind = q.kind ? `<p class="kind">${esc(q.kind)}</p>` : '';
+    // citação: as aspas grandes em dourado fazem parte do desenho, então saem do texto
+    const cit = q.round === 1 && q.tipo === 'texto';
+    const texto = cit ? String(q.q).replace(/^[“"]\s*/, '').replace(/\s*[”"]$/, '') : q.q;
+    const tam = (s) => { const n = (s || '').length; return roubando ? (n > 90 ? 'p4' : n > 50 ? 'p3' : 'p2') : (n > 110 ? 'p3' : n > 60 ? 'p2' : ''); };
     let miolo;
     if (q.tipo === 'ampliada' || q.tipo === 'publico') {
       const tot = S.timer.total, r = J.restante();
       const z = f === 'roubo' ? 2 : (S.timer.running || r < tot ? 1 + 4 * (r / tot) : 5);
-      miolo = `<div class="amp">${imagem(q.frame, 'frame', `style="--z:${z.toFixed(3)};--foco:${esc(q.foco || '50% 50%')}" id="amp"`)}</div>`;
+      miolo = `<div class="amp ${roubando ? 'mini' : ''}">${imagem(q.frame, 'frame', `style="--z:${z.toFixed(3)};--foco:${esc(q.foco || '50% 50%')}" id="amp"`)}</div>`;
     } else if (q.tipo === 'livre') {
-      miolo = `<div class="txt"><p class="kind">${esc(q.kind)}</p><p class="perg-livre">${esc(q.q)}</p><ol class="lista">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol></div>`;
+      miolo = `<div class="txt">${kind}<p class="perg-livre">${esc(q.q)}</p><ol class="lista">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol></div>`;
     } else {
-      const len = (q.q || '').length;
-      miolo = `<div class="txt">${q.kind ? `<p class="kind">${esc(q.kind)}</p>` : ''}<p class="perg-g ${len > 110 ? 'p3' : len > 60 ? 'p2' : ''}">${esc(q.q)}</p>
+      miolo = `<div class="txt">${kind}<p class="perg-g ${cit ? 'cit' : ''} ${tam(texto)}">${esc(texto)}</p>
         ${S.atual.dica ? `<p class="dica">Palantír: ${esc(q.dica)}</p>` : ''}</div>`;
     }
-    const roubo = f === 'roubo' ? `<div class="faixa">${NOME[S.res[q.id].quem]} errou. Valendo roubo: ${esc(torcida(J.outro(S.res[q.id].quem)))}</div>` : '';
-    const efeitos = q.tipo === 'sda' && (S.atual.anel || S.atual.nazgul) ? `<div class="efeitos">${S.atual.anel ? '<span class="anel">O Um Anel · vale o dobro</span>' : ''}${S.atual.nazgul ? `<span class="naz">Nazgûl de ${esc(torcida(S.atual.nazgul))}</span>` : ''}</div>` : '';
-    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${roubo}${rodape(S, q)}</section>`;
+    const efeitos = q.tipo === 'sda' && S.atual.anel && !roubando ? `<div class="efeitos"><span class="anel">${GLIFO.anel}O Um Anel · vale o dobro</span></div>` : '';
+    if (roubando) {
+      // a torcida rival escolhe entre 4 alternativas
+      const time = J.outro(S.res[q.id].quem);
+      const ops = `<ol class="opcoes">${q.opcoes.map((o, k) => `<li><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>`;
+      return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}"><header><p class="kick">${esc(q.rotulo)}</p><p class="roubo-chip ${time}"><i></i>Valendo roubo · ${esc(torcida(time))}</p></header>
+        <div class="corpo">${miolo}${cron(S, q)}</div>${ops}${rodape(S, q)}</section>`;
+    }
+    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${rodape(S, q)}</section>`;
   }
 
   // ---------------- retrospectiva ----------------

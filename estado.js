@@ -22,7 +22,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022, valendo 1 ponto na campainha', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
-  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Sola e Rafa descansam. A cena vai abrindo e cada acerto vale ponto e ficha para o Senhor dos Anéis', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Sola e Rafa descansam. A cena vai abrindo e cada acerto vale 1 ponto para a torcida', mundo: 'cin' });
   Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
   R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
@@ -52,13 +52,12 @@ window.Jogo = (() => {
   const novo = () => ({
     v: 1, rev: 0, pos: 0, fase: 'inicio',
     placar: { sola: 0, rafa: 0 },
-    torcida: { sola: { pts: 0, fichas: 0 }, rafa: { pts: 0, fichas: 0 } },
+    torcida: { sola: { pts: 0 }, rafa: { pts: 0 } },   // pontos que cada torcida conquistou (roubos e Prêmio do Público)
     nomes: { sola: '', rafa: '' },   // nome que cada torcida escolheu; vazio = "Torcida do Sola"
     itens: { sola: { palantir: 1, anel: 1 }, rafa: { palantir: 1, anel: 1 } },
-    gastoEtapa: {},           // "sola-2": fichas gastas pela torcida do Sola na etapa 2
     jornada: { sola: -1, rafa: -1 }, // etapa mais alta em que cada um pontuou
     res: {},                  // resultado de cada pergunta
-    atual: {},                // efeitos da pergunta aberta: anel, nazgul, dica, vez
+    atual: {},                // efeitos da pergunta aberta: anel, dica, vez
     apostas: { sola: null, rafa: null },
     timer: { running: false, remaining: 30000, total: 30000 },
     som: true
@@ -163,7 +162,8 @@ window.Jogo = (() => {
     const q = pergunta(); if (!q || S.fase !== 'roubo') return;
     mudar(s => {
       const time = outro(s.res[q.id].quem);
-      if (ok) { s.torcida[time].pts += 1; s.torcida[time].fichas += 1; s.res[q.id].roubo = time; }
+      // roubo certo: 1 ponto para o jogador daquela torcida, e a torcida guarda o ponto na conta dela
+      if (ok) { s.placar[time] += 1; s.torcida[time].pts += 1; s.res[q.id].roubo = time; }
       s.fase = 'revelacao'; s.timer.running = false;
     });
   }
@@ -181,7 +181,7 @@ window.Jogo = (() => {
     const q = pergunta(); if (!q || q.tipo !== 'publico') return;
     mudar(s => {
       const ts = quem === 'ambas' ? ['sola', 'rafa'] : quem ? [quem] : [];
-      ts.forEach(t => { s.torcida[t].pts += 1; s.torcida[t].fichas += 1; });
+      ts.forEach(t => { s.torcida[t].pts += 1; });
       s.res[q.id] = { quem: quem || null, ok: !!quem, publico: true };
       s.fase = 'revelacao'; s.timer.running = false;
     });
@@ -192,15 +192,6 @@ window.Jogo = (() => {
   }
 
   // ---------------- itens do Senhor dos Anéis ----------------
-  function podeGastar(s, time, n) {
-    const q = pergunta(); const et = q && q.etapa != null ? q.etapa : 'x';
-    const k = time + '-' + et;
-    return s.torcida[time].fichas >= n && (s.gastoEtapa[k] || 0) + n <= 3;
-  }
-  function gastar(s, time, n) {
-    const q = pergunta(); const k = time + '-' + (q && q.etapa != null ? q.etapa : 'x');
-    s.torcida[time].fichas -= n; s.gastoEtapa[k] = (s.gastoEtapa[k] || 0) + n;
-  }
   function anel() {
     const q = pergunta(); if (!q || q.tipo !== 'sda' || S.fase !== 'preparo') return;
     const w = vezAtual(); if (S.itens[w].anel < 1 || S.atual.anel) return;
@@ -210,15 +201,6 @@ window.Jogo = (() => {
     const q = pergunta(); if (!q || q.tipo !== 'sda' || S.atual.dica) return;
     const w = vezAtual(); if (S.itens[w].palantir < 1) return;
     mudar(s => { s.itens[w].palantir -= 1; s.atual.dica = true; });
-  }
-  function comprarPalantir() { // a torcida do jogador da vez gasta 1 ficha
-    const w = vezAtual(); if (!w || !podeGastar(S, w, 1)) return;
-    mudar(s => { gastar(s, w, 1); s.itens[w].palantir += 1; });
-  }
-  function nazgul() { // a torcida do adversário gasta 2 fichas
-    const q = pergunta(); if (!q || q.tipo !== 'sda' || S.atual.nazgul || S.fase === 'revelacao') return;
-    const rival = outro(vezAtual()); if (!podeGastar(S, rival, 2)) return;
-    mudar(s => { gastar(s, rival, 2); s.atual.nazgul = rival; s.timer = { running: false, remaining: 15000, total: 15000 }; });
   }
 
   // ---------------- aposta final ----------------
@@ -237,11 +219,10 @@ window.Jogo = (() => {
   }
 
   // ---------------- correções ----------------
-  function ajuste(alvo, d) { // alvo: sola | rafa | tsola | trafa | fsola | frafa
+  function ajuste(alvo, d) { // alvo: sola | rafa | tsola | trafa
     mudar(s => {
       if (alvo === 'sola' || alvo === 'rafa') s.placar[alvo] += d;
       else if (alvo[0] === 't') s.torcida[alvo.slice(1)].pts += d;
-      else if (alvo[0] === 'f') s.torcida[alvo.slice(1)].fichas = Math.max(0, s.torcida[alvo.slice(1)].fichas + d);
     });
   }
   function batizar(nomes) { // { sola: 'Os Hobbits', rafa: '...' }
@@ -263,9 +244,9 @@ window.Jogo = (() => {
   }
 
   return {
-    R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante, podeGastar: (t, n) => podeGastar(S, t, n),
+    R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
     irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, publico, livre,
-    anel, palantir, comprarPalantir, nazgul, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
+    anel, palantir, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },
     ouvir: (f) => ouvintes.push(f),

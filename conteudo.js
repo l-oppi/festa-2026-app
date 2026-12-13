@@ -183,5 +183,77 @@ window.QUIZ = (() => {
     q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000. Conferir antes da noite.', pts: 1, rodape: 'Só se houver empate', tempo: 45
   });
 
+  // ---------------- múltipla escolha do roubo ----------------
+  // Quando o jogador erra, a torcida rival responde escolhendo entre 4 alternativas.
+  // e: as 3 erradas. c (opcional): o texto curto da certa, quando a resposta da pergunta é longa.
+  const ALT = {
+    cit1: { e: ['Rounders', 'The Whale', 'Scent of a Woman'] },
+    cit2: { e: ['The Phantom of the Opera', 'Longlegs', 'Prisoners'] },
+    cit3: { e: ['From Dusk Till Dawn', 'Snatch', 'Die Hard'] },
+    cit4: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
+    cit5: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
+    cit6: { e: ['A.I. Artificial Intelligence', 'The Man From Earth', 'Watchmen'] },
+    cit7: { e: ['The Mission', 'A Paixão de Cristo', 'Conclave'] },
+    cit8: { e: ['Lethal Weapon', 'Scent of a Woman', 'Rounders'] },
+    cit9: { e: ['Snatch', 'Rounders', 'The Founder'] },
+    cit10: { e: ['Prisoners', 'Rounders', 'Point Break'] },
+    cit11: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
+    cit12: { e: ['A Bridge Too Far', 'Joyeux Noel', 'Platoon'] },
+    cit13: { e: ['A Bridge Too Far', 'Lawrence of Arabia', 'Tora! Tora! Tora!'] },
+    cit14: { e: ['Prisoners', 'Gran Torino', 'The Usual Suspects'] },
+    sin1: { e: ['The Usual Suspects', 'The Man From Earth', 'Conclave'] },
+    sin2: { e: ['Lawrence of Arabia', 'Krull', 'Master and Commander'] },
+    sin3: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
+    sin4: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
+    sin5: { e: ['A.I. Artificial Intelligence', 'The Man From Earth', 'Old'] },
+    sin6: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
+    linha: { e: ['Full Metal Jacket → Sangue Negro → Nightcrawler → Pulp Fiction', 'Sangue Negro → Nightcrawler → Full Metal Jacket → Pulp Fiction', 'Pulp Fiction → Nightcrawler → Full Metal Jacket → Sangue Negro'] },
+    sin7: { e: ['The Seventh Seal', 'Brat 2', 'Lawrence of Arabia'] },
+    sin8: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
+    sin9: { e: ['A Bridge Too Far', 'Lawrence of Arabia', 'Patton'] },
+    sin10: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
+    sin11: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
+    sin12: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
+    amp1: { e: ['A.I. Artificial Intelligence', 'Sin City', 'Watchmen'] },
+    amp2: { e: ['Die Hard', 'Rounders', 'Lethal Weapon'] },
+    amp3: { e: ['From Dusk Till Dawn', 'Snatch', 'Era uma vez em Hollywood'] },
+    amp4: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
+    amp5: { e: ['To Kill a Mockingbird', 'The Usual Suspects', 'Conclave'] },
+    amp6: { e: ['Tropa de Elite', 'Central do Brasil', 'O Agente Secreto'] },
+    amp7: { e: ['The Phantom of the Opera', 'Longlegs', 'Prisoners'] },
+    amp8: { e: ['Ben-Hur', 'Krull', 'The Mission'] },
+    amp9: { e: ['Rounders', 'The Father', 'Scent of a Woman'] },
+    amp10: { e: ['Snatch', 'The Founder', 'Rounders'] },
+    // O Senhor dos Anéis: refazer quando chegarem as perguntas revisadas pelo especialista
+    'sda0-0': { c: '“You shall not pass!”', e: ['“Keep it secret, keep it safe”', '“A wizard is never late”', '“Run, Frodo!”'] },
+    'sda0-1': { e: ['Os Trolls de pedra', 'As Águias', 'Os Wargs'] },
+    'sda0-2': { e: ['Denethor', 'Elendil', 'Isildur'] },
+    'sda0-3': { e: ['19', '16', '9'] },
+    'sda1-0': { c: '“Mellon”: amigo', e: ['“Edro”: abra', '“Elbereth”: estrela', '“Namárië”: adeus'] },
+    'sda1-1': { c: 'Lurtz', e: ['Uglúk', 'Gothmog', 'Azog'] },
+    'sda1-2': { c: 'Éowyn, com Merry', e: ['Aragorn', 'Gandalf', 'Faramir'] },
+    'sda1-3': { e: ['Ungoliant', 'Thuringwethil', 'Caradhras'] },
+    'sda2-0': { e: ['Glorfindel', 'Elrond', 'Aragorn'] },
+    'sda2-1': { c: 'Nenhum: ele não aparece', e: ['Ian Holm', 'Bernard Hill', 'Billy Connolly'] },
+    'sda2-2': { e: ['Óin', 'Durin', 'Thorin'] },
+    'sda2-3': { e: ['Um elmo', 'Uma pedra', 'Um machado de anão'] },
+    'sda3-0': { e: ['42', '41', '35'] },
+    'sda3-1': { e: ['77', '60', '120'] },
+    'sda3-2': { e: ['Gothmog', 'Grishnákh', 'O Rei-Bruxo'] },
+    'sda3-3': { e: ['O Abismo de Helm', 'Edoras', 'Osgiliath'] },
+    'sda4-0': { e: ['O tornozelo', 'O nariz', 'A mão'] },
+    'sda4-1': { c: 'A filha de Sean Astin', e: ['A filha de Peter Jackson', 'A filha de Elijah Wood', 'A filha de Viggo Mortensen'] },
+    'sda4-2': { c: 'O número 9 em élfico', e: ['O Um Anel', 'Uma folha de Lórien', 'A Árvore Branca de Gondor'] },
+    'sda4-3': { e: ['Russell Crowe', 'Daniel Day-Lewis', 'Nicolas Cage'] }
+  };
+  // a posição da certa varia de pergunta para pergunta, mas é sempre a mesma para a mesma pergunta
+  const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  Object.keys(ALT).forEach(id => {
+    const q = Q[id]; if (!q) return;
+    const certa = ALT[id].c || q.a, ops = ALT[id].e.slice(), k = hash(id) % 4;
+    ops.splice(k, 0, certa);
+    q.opcoes = ops; q.certa = k;
+  });
+
   return { perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
 })();
