@@ -29,7 +29,7 @@ window.Jogo = (() => {
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
   R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
-  R.push({ tipo: 'itens', titulo: 'Round 4 · Itens da jornada' });
+  R.push({ tipo: 'itens', titulo: 'O Senhor dos Anéis · Itens da jornada' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });
     e.ids.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
@@ -43,7 +43,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'retro', parte: 'recordes', titulo: 'Retrospectiva · Recordes' });
   R.push({ tipo: 'retro', parte: 'livros', titulo: 'Retrospectiva · Livros do clube' });
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
-  R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Round 5 · Monte da Perdição' });
+  R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Monte da Perdição · pergunta final' });
   R.push({ tipo: 'pergunta', id: Z.des, titulo: 'Desempate (só se empatar)' });
   R.push({ tipo: 'placar', titulo: 'Placar final' });
   R.push({ tipo: 'coroacao', titulo: 'Coroação' });
@@ -114,7 +114,10 @@ window.Jogo = (() => {
       if (q && s.fase === 'preparo') { s.fase = 'pergunta'; return; }
       if (q && s.fase === 'apostas') { s.fase = 'pergunta'; return; }
       if (q && (s.fase === 'pergunta' || s.fase === 'roubo')) { s.fase = 'revelacao'; s.timer.running = false; return; }
-      abrirPasso(s, s.pos + 1);
+      // o desempate só entra na noite se o placar estiver empatado
+      const prox = R[s.pos + 1];
+      const pula = prox && prox.id === Z.des && s.placar.sola !== s.placar.rafa;
+      abrirPasso(s, s.pos + (pula ? 2 : 1));
     });
   }
 

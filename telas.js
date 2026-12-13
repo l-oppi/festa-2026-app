@@ -217,7 +217,7 @@ window.Telas = (() => {
       const card = (w) => {
         const a = S.apostas[w];
         const mostra = f === 'revelacao' || r[w] != null;
-        return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? 'Aposta: ?' : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou, +' : 'Errou, −'}${a || 0}</em>` : ''}</div></div>`;
+        return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? 'Aposta: ?' : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
       };
       return `<section class="tela monte final"><p class="kick ac">O prêmio final · aposta</p><h1>Monte da Perdição</h1>
         ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde</p>'}

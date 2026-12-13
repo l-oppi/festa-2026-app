@@ -25,6 +25,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{font:16px/1.5 var(--corpo);background:#000;color:var(--texto)}
+/* algarismos alinhados também na serifa (a Cormorant usa os antigos por padrão: 1939 com o 9 descendo, 0 parecendo "o").
+   !important porque o atalho font, usado em muitos textos, zera font-feature-settings */
+*,*::before,*::after{font-feature-settings:"lnum" 1!important}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -460,15 +463,15 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612131912"></script>
-<script src="ampliacoes.js?v=202612131912"></script>
-<script src="retrospectiva.js?v=202612131912"></script>
-<script src="estado.js?v=202612131912"></script>
-<script src="globo.js?v=202612131912"></script>
-<script src="telas.js?v=202612131912"></script>
-<script src="controle.js?v=202612131912"></script>
-<script src="editor.js?v=202612131912"></script>
-<script src="sincronia.js?v=202612131912"></script>
-<script src="app.js?v=202612131912"></script>
+<script src="conteudo.js?v=202612131932"></script>
+<script src="ampliacoes.js?v=202612131932"></script>
+<script src="retrospectiva.js?v=202612131932"></script>
+<script src="estado.js?v=202612131932"></script>
+<script src="globo.js?v=202612131932"></script>
+<script src="telas.js?v=202612131932"></script>
+<script src="controle.js?v=202612131932"></script>
+<script src="editor.js?v=202612131932"></script>
+<script src="sincronia.js?v=202612131932"></script>
+<script src="app.js?v=202612131932"></script>
 </body>
 </html>

@@ -15,6 +15,8 @@ window.Controle = (() => {
     const out = [];
     if (!q) {
       if (p.tipo === 'torcidas') out.push(nomesForm(S, 'nm'));
+      // revelação do Hall da Fama: o palpite certo vale 1 ponto para a torcida
+      if (p.tipo === 'revelacao') ['sola', 'rafa'].forEach(x => out.push(b('aj-t' + x + '-p', `+1 para ${esc(torcida(x))} (${S.torcida[x].pts})`, 'ok ' + x)));
       out.push(b('avancar', 'Avançar', 'pri'));
       return out.join('');
     }
@@ -173,6 +175,7 @@ window.Controle = (() => {
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
+           : p.tipo === 'revelacao' ? '<p class="ap-fala">Antes de mostrar: cada torcida dá um palpite. Quem escolhe filmes melhores em 2026, Sola ou Rafa? Quem acertar ganha 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'torcidas' ? `<p class="ap-fala">Peça para cada torcida escolher o nome do time e passar para quem está no controle.</p><p class="ap-perg">${esc(torcida('sola'))} × ${esc(torcida('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
