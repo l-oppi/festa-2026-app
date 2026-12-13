@@ -33,6 +33,7 @@ window.App = (() => {
     const palco = $('#palco'); if (!palco) return;
     palco.innerHTML = T.render(S);
     if (window.Globo) Globo.montar(palco); // a retrospectiva gira o globo; nas outras telas só para a animação
+    T.animarMapa(palco);                    // no mapa da jornada, a linha anda e leva as fotos junto
     if (antes) {
       const q = J.pergunta();
       if (q && S.pos === antes.pos) {

@@ -125,16 +125,39 @@ window.Telas = (() => {
   const rota = (n) => { let d = `M${STOPS[0].x} ${STOPS[0].y}`; for (let i = 0; i < n; i++) d += LEGS[i].map(p => ` L${p[0]} ${p[1]}`).join(''); return d; };
   function mapa(S, p) {
     const et = p.etapa;
-    const posS = Math.max(0, S.jornada.sola), posR = Math.max(0, S.jornada.rafa);
     const stops = STOPS.map((s, i) => `<div class="st ${s.fim ? 'fim' : i <= et ? 'ok' : ''} ${i === et ? 'atual' : ''}" style="left:${s.x}px;top:${s.y}px"><b>${i + 1}</b></div>
         <div class="rot ${s.lado} ${s.fim ? 'fim' : ''}" style="left:${s.x}px;top:${s.y}px"><strong>${s.n}</strong></div>`).join('');
-    const marc = (w, pos, dx) => `<div class="marc ${w}" style="left:${STOPS[pos].x + dx}px;top:${STOPS[pos].y - 62}px">${foto(w)}</div>`;
-    const junto = posS === posR;
+    // Sola e Rafa viajam juntos: começam na parada anterior e andam na ponta da linha (animarMapa)
+    const ini = STOPS[Math.max(0, et - 1)];
+    const marc = (w, dx) => `<div class="marc ${w}" style="left:${ini.x + dx}px;top:${ini.y - 62}px">${foto(w)}</div>`;
     const tit = STOPS[et];
     return `<section class="tela sda mapa"><img class="fundo" src="mapa.jpg" alt="Mapa da Terra-média">
-      <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/>${et > 0 ? `<path d="${rota(et - 1)}" class="feita"/><path d="${trecho(et)}" class="nova" pathLength="1"/>` : ''}</svg>
-      ${stops}${marc('sola', posS, junto ? -30 : 0)}${marc('rafa', posR, junto ? 30 : 0)}
+      <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/>${et > 0 ? `<path d="${rota(et - 1)}" class="feita"/><path d="${trecho(et)}" class="nova" id="trilha-nova" style="stroke-dasharray:0 99999"/>` : ''}</svg>
+      ${stops}${marc('sola', -30)}${marc('rafa', 30)}
       <div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">A Jornada</p><h2>${tit.n}</h2></div></section>`;
+  }
+
+  // anima o trecho novo e leva as fotos junto com a ponta da linha.
+  // Se a tela for redesenhada no meio (sincronia), continua de onde estava em vez de recomeçar.
+  let viagem = { pos: -1, t0: 0, raf: 0 };
+  const DUR_VIAGEM = 5000;
+  function animarMapa(raiz) {
+    cancelAnimationFrame(viagem.raf);
+    const tr = raiz.querySelector('#trilha-nova');
+    const ms = [...raiz.querySelectorAll('.mapa .marc')];
+    if (!tr || !ms.length) return;
+    if (viagem.pos !== J.S.pos) viagem = { pos: J.S.pos, t0: performance.now() + 150, raf: 0 };
+    const L = tr.getTotalLength();
+    tr.style.strokeDasharray = L + ' ' + L;
+    const passo = (agora) => {
+      const k = Math.max(0, Math.min(1, (agora - viagem.t0) / DUR_VIAGEM));
+      const e = 0.7 * k + 0.3 * (1 - Math.cos(Math.PI * k)) / 2;   // quase constante, suaviza só nas pontas
+      tr.style.strokeDashoffset = L * (1 - e);
+      const pt = tr.getPointAtLength(L * e);
+      ms.forEach((m, i) => { m.style.left = (pt.x + (i ? 30 : -30)) + 'px'; m.style.top = (pt.y - 62) + 'px'; });
+      if (k < 1) viagem.raf = requestAnimationFrame(passo);
+    };
+    passo(performance.now());
   }
 
   // ---------------- perguntas ----------------
@@ -299,5 +322,5 @@ window.Telas = (() => {
     if (amp && S.fase === 'pergunta') amp.style.setProperty('--z', (1 + 4 * (r / tot)).toFixed(3));
   }
 
-  return { render, tique, esc, NOME, alt, torcida };
+  return { render, tique, esc, NOME, alt, torcida, animarMapa };
 })();

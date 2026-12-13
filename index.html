@@ -220,8 +220,6 @@ button{font:inherit;cursor:pointer}
 .mapa .pont{stroke:#3A2A1A;stroke-width:3;stroke-dasharray:1 9}
 /* o caminho já feito aparece pronto; só o trecho novo é desenhado, devagar */
 .mapa .feita,.mapa .nova{stroke:#A3271A;stroke-width:5}
-.mapa .nova{stroke-dasharray:1 1;stroke-dashoffset:1;animation:traca 5s cubic-bezier(.45,0,.55,1) .8s forwards}
-@keyframes traca{to{stroke-dashoffset:0}}
 .st{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:3px solid var(--sda-suave);background:var(--sda-fundo);display:grid;place-items:center;color:var(--sda-suave);font-size:15px;font-weight:600}
 .st.ok{border-color:var(--sda-acento);color:var(--sda-acento)}
 .st.fim{border-color:var(--alerta);color:var(--alerta);width:40px;height:40px;margin:-20px 0 0 -20px}
@@ -232,8 +230,8 @@ button{font:inherit;cursor:pointer}
 .rot.d{transform:translate(26px,-50%)}.rot.e{transform:translate(calc(-100% - 26px),-50%);text-align:right}
 .rot.b{transform:translate(-50%,26px);text-align:center}
 .rot.fim strong{color:var(--alerta-claro)}
-.marc{position:absolute;transform:translate(-50%,-50%);transition:left 1.2s var(--curva),top 1.2s var(--curva);z-index:2;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
-.marc .foto{width:56px;height:56px}
+.marc{position:absolute;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+.marc .foto{width:68px;height:68px}
 .cartao{position:absolute;left:36px;bottom:36px;width:420px;padding:24px 28px;background:rgba(21,18,14,.94);border:1px solid rgba(233,220,192,.3);border-radius:16px}
 .cartao h2{margin:4px 0!important;font-size:52px!important}
 .cartao span{color:var(--sda-suave);font-size:22px}
