@@ -123,6 +123,10 @@ button{font:inherit;cursor:pointer}
 .pc .grande{font:600 200px/1 var(--corpo);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .pc p{margin:0;font-size:22px;font-weight:600}
 .pc p span{display:block;font-weight:400;opacity:.85}
+.pc.batismo{justify-content:center;gap:16px}
+.pc.batismo p{font-size:24px;opacity:.85}
+.nome-t{font:600 72px/1.05 var(--serifa)!important;overflow-wrap:anywhere}
+.nome-t.vazio{opacity:.55;font-style:italic}
 </style>
 <style>
 /* ---------- perguntas ---------- */
@@ -140,8 +144,13 @@ button{font:inherit;cursor:pointer}
 .cron{width:200px;height:200px;position:relative;flex:none}
 .cron svg{width:200px;height:200px}
 .cron circle{fill:none;stroke-width:10;stroke-linecap:round}
-.cron .trilho{stroke:var(--linha)}
-.cron .arco{stroke:var(--acento);transition:stroke .3s var(--curva)}
+/* o cronômetro fica na cor de quem responde: amarelo do Sola, azul do Rafa, dourado para os dois */
+.cron{--cor:var(--ouro);--trilho:rgba(201,169,98,.18)}
+.cron.sola{--cor:var(--sola);--trilho:rgba(247,203,36,.16)}
+.cron.rafa{--cor:var(--rafa);--trilho:rgba(91,160,220,.2)}
+.cron .trilho{stroke:var(--trilho)}
+.cron .arco{stroke:var(--cor);transition:stroke .3s var(--curva)}
+.cron b{color:var(--cor)}
 .cron.alerta .arco,.cron.acabando .arco{stroke:var(--alerta)}
 .cron div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cron b{font:600 80px/.9 var(--corpo);font-variant-numeric:tabular-nums}
@@ -273,7 +282,7 @@ button{font:inherit;cursor:pointer}
 .ctl button:focus-visible{outline:3px solid var(--cin-acento);outline-offset:2px}
 .ctl button:disabled{opacity:.35;cursor:default}
 .ctl .pri{grid-column:1/-1;background:var(--cin-acento);color:#14110F;font-size:18px}
-.ctl .tempo{grid-column:1/-1;border-color:var(--cin-suave)}
+.ctl .tempo,.ctl .nomes{grid-column:1/-1;border-color:var(--cin-suave)}
 .ctl .ok{background:#1E2A1A;border-color:#8BD17C}.ctl .ok.sola{border-color:var(--sola)}.ctl .ok.rafa{border-color:var(--rafa)}
 .ctl .err{background:#2E1714;border-color:var(--alerta)}
 .ctl .item{border-color:var(--sda-acento)}.ctl .perigo{border-color:var(--alerta)}

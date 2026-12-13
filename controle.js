@@ -3,7 +3,10 @@
    ===================================================================== */
 window.Controle = (() => {
   const J = window.Jogo;
-  const { esc, NOME } = window.Telas;
+  const { esc, NOME, torcida } = window.Telas;
+  // campos para o nome das torcidas (aparecem na tela do batismo e no menu de ajustes)
+  const nomesForm = (S, p) => ['sola', 'rafa'].map(w => `<label class="ap ${w}">Nome da Torcida do ${NOME[w]}<input type="text" maxlength="32" autocomplete="off" id="${p}-${w}" placeholder="Torcida do ${NOME[w]}" value="${esc((S.nomes && S.nomes[w]) || '')}"></label>`).join('')
+    + b('nomes-' + p, 'Salvar nomes', 'nomes');
 
   const b = (act, txt, cls, off) => `<button type="button" data-act="${act}" class="${cls || ''}" ${off ? 'disabled' : ''}>${txt}</button>`;
 
@@ -11,13 +14,14 @@ window.Controle = (() => {
     const p = J.passo(), q = J.pergunta(), f = S.fase;
     const out = [];
     if (!q) {
+      if (p.tipo === 'torcidas') out.push(nomesForm(S, 'nm'));
       out.push(b('avancar', 'Avançar', 'pri'));
       return out.join('');
     }
     const w = J.vezAtual();
     if (q.tipo === 'sda' && f === 'preparo') {
       out.push(b('anel', S.atual.anel ? 'Anel colocado' : `${NOME[w]} usa o Anel`, 'item', S.atual.anel || S.itens[w].anel < 1));
-      out.push(b('nazgul', `Nazgûl da Torcida do ${NOME[J.outro(w)]} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
+      out.push(b('nazgul', `Nazgûl de ${esc(torcida(J.outro(w)))} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
       out.push(b('avancar', 'Mostrar a pergunta', 'pri'));
       return out.join('');
     }
@@ -34,8 +38,8 @@ window.Controle = (() => {
         out.push(b('errou', `${NOME[w]} errou`, 'err'));
         if (q.tipo === 'sda') {
           out.push(b('palantir', `Palantír do ${NOME[w]}`, 'item', !!S.atual.dica || S.itens[w].palantir < 1));
-          out.push(b('comprar', `Torcida do ${NOME[w]} compra Palantír (1 ficha)`, 'item', !J.podeGastar(w, 1)));
-          out.push(b('nazgul', `Nazgûl da Torcida do ${NOME[J.outro(w)]} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
+          out.push(b('comprar', `${esc(torcida(w))} compra Palantír (1 ficha)`, 'item', !J.podeGastar(w, 1)));
+          out.push(b('nazgul', `Nazgûl de ${esc(torcida(J.outro(w)))} (2 fichas)`, 'perigo', !!S.atual.nazgul || !J.podeGastar(J.outro(w), 2)));
         }
         out.push(b('trocar', 'Trocar a vez', 'sec'));
       } else if (q.tipo === 'campainha') {
@@ -58,7 +62,7 @@ window.Controle = (() => {
     }
     if (f === 'roubo') {
       const t = J.outro(S.res[q.id].quem);
-      out.push(b('roubo-ok', `Torcida do ${NOME[t]} acertou`, 'ok ' + t));
+      out.push(b('roubo-ok', `${esc(torcida(t))} acertou`, 'ok ' + t));
       out.push(b('roubo-nao', 'Ninguém acertou', 'err'));
     }
     if (f === 'revelacao') out.push(b('avancar', 'Próxima tela', 'pri'));
@@ -78,12 +82,13 @@ window.Controle = (() => {
       <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
       <p class="ctl-prox">${prox ? 'Depois: ' + esc(prox.titulo) : 'Última tela'}</p>
       <details class="ctl-mais"><summary>Placar e fichas: ajuste manual</summary>
-        <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', 'Torcida do Sola · pontos'], ['trafa', 'Torcida do Rafa · pontos'], ['fsola', 'Torcida do Sola · fichas'], ['frafa', 'Torcida do Rafa · fichas']].map(([k, n]) => {
+        <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', esc(torcida('sola')) + ' · pontos'], ['trafa', esc(torcida('rafa')) + ' · pontos'], ['fsola', esc(torcida('sola')) + ' · fichas'], ['frafa', esc(torcida('rafa')) + ' · fichas']].map(([k, n]) => {
           const v = k === 'sola' || k === 'rafa' ? S.placar[k] : k[0] === 't' ? S.torcida[k.slice(1)].pts : S.torcida[k.slice(1)].fichas;
           return `<div><span>${n}</span>${b('aj-' + k + '-m', '−1', 'sec')}<b>${v}</b>${b('aj-' + k + '-p', '+1', 'sec')}</div>`;
         }).join('')}</div>
         <div class="aj2">${b('tempo-zerar', 'Reiniciar cronômetro', 'sec')}${b('som', S.som ? 'Som: ligado' : 'Som: desligado', 'sec')}</div>
       </details>
+      ${p.tipo === 'torcidas' ? '' : `<details class="ctl-mais"><summary>Nomes das torcidas</summary><div class="ctl-acoes">${nomesForm(S, 'nm2')}</div></details>`}
       <details class="ctl-mais"><summary>Ir para outra tela</summary>
         <ol class="ir">${J.R.map((r, i) => `<li><button type="button" data-act="ir-${i}" class="${i === S.pos ? 'atual' : ''}">${i + 1}. ${esc(r.titulo)}${r.id && S.res[r.id] ? ' ✓' : ''}</button></li>`).join('')}</ol>
         ${b('reiniciar', 'Começar o quiz do zero', 'err')}
@@ -111,6 +116,11 @@ window.Controle = (() => {
     if (act.startsWith('f-')) { const [, ok, w] = act.split('-'); return J.resultadoFinal(w, ok === 'ok'); }
     if (act.startsWith('aj-')) { const [, k, s] = act.split('-'); return J.ajuste(k, s === 'p' ? 1 : -1); }
     if (act.startsWith('ir-')) return J.irPara(Number(act.slice(3)));
+    if (act.startsWith('nomes-')) {
+      const p = act.slice(6), n = {};
+      ['sola', 'rafa'].forEach(x => { const i = document.getElementById(p + '-' + x); if (i) n[x] = i.value; });
+      return J.batizar(n);
+    }
     if (act === 'salvar-apostas') {
       ['sola', 'rafa'].forEach(x => { const i = document.getElementById('ap-' + x); if (i && i.value !== '') J.aposta(x, i.value); });
       return;
@@ -140,7 +150,7 @@ window.Controle = (() => {
     const vez = q ? (q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
     const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Até 3 pontos' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
     let fala = '';
-    if (q && S.fase === 'roubo') fala = `<p class="ap-fala">A Torcida do ${NOME[J.outro(S.res[q.id].quem)]} pode roubar!</p>`;
+    if (q && S.fase === 'roubo') fala = `<p class="ap-fala">Valendo roubo: ${esc(torcida(J.outro(S.res[q.id].quem)))}!</p>`;
     if (q && q.tipo === 'sda' && S.fase === 'preparo' && !S.atual.anel) fala = `<p class="ap-fala">Pergunte ao ${NOME[J.vezAtual()]} se vai usar O Um Anel.</p>`;
     if (q && q.tipo === 'final' && S.fase === 'apostas') fala = '<p class="ap-fala">Cada um escreve a aposta em segredo e entrega para quem controla.</p>';
     el.innerHTML = `
@@ -149,9 +159,10 @@ window.Controle = (() => {
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
+           : p.tipo === 'torcidas' ? `<p class="ap-fala">Peça para cada torcida escolher o nome do time e passar para quem está no controle.</p><p class="ap-perg">${esc(torcida('sola'))} × ${esc(torcida('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
-      ${S.atual.nazgul ? `<p class="ap-fala">Nazgûl da Torcida do ${NOME[S.atual.nazgul]}: só 15 segundos.</p>` : ''}
+      ${S.atual.nazgul ? `<p class="ap-fala">Nazgûl de ${esc(torcida(S.atual.nazgul))}: só 15 segundos.</p>` : ''}
       <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>`;
   }
 

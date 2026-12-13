@@ -10,24 +10,27 @@ window.Jogo = (() => {
   const R = [];
   R.push({ tipo: 'abertura', titulo: 'Abertura' });
   R.push({ tipo: 'regras', titulo: 'Regras da noite' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor citação', round: 1, cat: 'Categoria 1 de 5', nome: 'Melhor citação', sub: 'As frases que vocês mesmos escreveram na planilha, do aquecimento ao arquivo morto', mundo: 'cin' });
-  Z.r1.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
+  R.push({ tipo: 'torcidas', titulo: 'As torcidas escolhem o nome' });
+  // título no controle: a categoria e a posição da pergunta dentro dela
+  const tit = (id, k, a) => P[id].rotulo + ' · ' + (k + 1) + ' de ' + a.length;
+  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor citação', round: 1, nome: 'Melhor citação', sub: 'As frases que vocês mesmos escreveram na planilha', mundo: 'cin' });
+  Z.r1.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor citação' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria · Pior sinopse', round: 2, cat: 'Categoria 2 de 5', nome: 'Pior sinopse', sub: 'Cada sinopse é verdadeira, só que contada do jeito errado', mundo: 'cin' });
-  Z.r2.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
-  R.push({ tipo: 'placar', titulo: 'Placar · depois de Pior sinopse' });
+  R.push({ tipo: 'divisor', titulo: 'Categoria · Sinopse ruim', round: 2, nome: 'Sinopse ruim', sub: 'Cada sinopse é verdadeira, só que contada do jeito errado', mundo: 'cin' });
+  Z.r2.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
+  R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes de quatro anos de clube, valendo 1 ponto na campainha', mundo: 'cin' });
-  Z.rh.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
+  Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
   R.push({ tipo: 'placar', titulo: 'Placar · depois do Hall da Fama' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, cat: 'Categoria 3 de 5', nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
-  Z.r3.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
+  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
+  Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, cat: 'Categoria 4 de 5 · especial', nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
+  R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
   R.push({ tipo: 'itens', titulo: 'Round 4 · Itens da jornada' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });
-    e.ids.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
+    e.ids.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   });
   R.push({ tipo: 'placar', titulo: 'Placar · depois de O Senhor dos Anéis' });
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
@@ -41,6 +44,7 @@ window.Jogo = (() => {
     v: 1, rev: 0, pos: 0, fase: 'inicio',
     placar: { sola: 0, rafa: 0 },
     torcida: { sola: { pts: 0, fichas: 0 }, rafa: { pts: 0, fichas: 0 } },
+    nomes: { sola: '', rafa: '' },   // nome que cada torcida escolheu; vazio = "Torcida do Sola"
     itens: { sola: { palantir: 1, anel: 1 }, rafa: { palantir: 1, anel: 1 } },
     gastoEtapa: {},           // "sola-2": fichas gastas pela torcida do Sola na etapa 2
     jornada: { sola: -1, rafa: -1 }, // etapa mais alta em que cada um pontuou
@@ -222,6 +226,12 @@ window.Jogo = (() => {
       else if (alvo[0] === 'f') s.torcida[alvo.slice(1)].fichas = Math.max(0, s.torcida[alvo.slice(1)].fichas + d);
     });
   }
+  function batizar(nomes) { // { sola: 'Os Hobbits', rafa: '...' }
+    mudar(s => {
+      s.nomes = Object.assign({ sola: '', rafa: '' }, s.nomes);
+      ['sola', 'rafa'].forEach(w => { if (nomes[w] != null) s.nomes[w] = String(nomes[w]).replace(/\s+/g, ' ').trim().slice(0, 32); });
+    });
+  }
   const trocarVez = () => { const q = pergunta(); if (!q || ['ambos'].includes(q.vez)) return; mudar(s => { s.atual.vez = outro(s.atual.vez || q.vez); }); };
   const som = () => mudar(s => { s.som = !s.som; }, true);
   function desfazer() { const h = hist.pop(); if (!h) return; h.rev = (S.rev || 0) + 1; aplicar(h, 'local'); }
@@ -237,7 +247,7 @@ window.Jogo = (() => {
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante, podeGastar: (t, n) => podeGastar(S, t, n),
     irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, livre,
-    anel, palantir, comprarPalantir, nazgul, aposta, resultadoFinal, ajuste, trocarVez, som, desfazer, reiniciar, campeao,
+    anel, palantir, comprarPalantir, nazgul, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },
     ouvir: (f) => ouvintes.push(f),

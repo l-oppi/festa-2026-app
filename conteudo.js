@@ -97,8 +97,8 @@ window.QUIZ = (() => {
 
   const r1 = citacoes.map((c, i) => add({
     id: 'cit' + (i + 1), round: 1, tipo: 'texto', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
-    rotulo: 'Melhor citação · ' + (i + 1) + ' de ' + citacoes.length, kind: 'De que filme é esta frase?',
-    q: c[2], a: c[3], nota: c[4], pts: c[1], rodape: nivelCit[c[0]], img: { tipo: 'poster', arq: poster(c[3]) }, tempo: 30
+    rotulo: 'Melhor citação', kind: 'De que filme é esta frase?',
+    q: c[2], a: c[3], nota: c[4], pts: c[1], img: { tipo: 'poster', arq: poster(c[3]) }, tempo: 30
   }));
   r1.push(add({
     id: 'testiculos', round: 1, tipo: 'livre', mundo: 'cin', vez: 'ambos',
@@ -106,48 +106,48 @@ window.QUIZ = (() => {
     q: 'Quatro frases da planilha falam de testículos. De que filme é cada uma?',
     itens: ['“I once fought two days with an arrow on my testicle.”', '“What we’ve got here is one of them testicular stand offs.”', '“Where were you two when they were distribuiting testicles ?”', '“At the age of 14, a Zoroastrian named Vilma ritualistically shaved my testicles.”'],
     a: 'Kingdom of Heaven · Tammy and the T-Rex · The Judge · Austin Powers', respostaItens: ['Kingdom of Heaven', 'Tammy and the T-Rex', 'The Judge', 'Austin Powers'],
-    nota: 'Campainha: cada filme certo vale 1 ponto.', pts: 1, rodape: 'Campainha · 1 ponto por filme', tempo: 60
+    nota: 'Campainha: cada filme certo vale 1 ponto.', pts: 1, rodape: 'Na campainha', tempo: 60
   }));
 
   const r2 = [];
   sinopses.forEach((c, i) => {
     if (i === 6) r2.push(add({
       id: 'linha', round: 2, tipo: 'texto', mundo: 'cin', vez: 'sola',
-      rotulo: 'Pior sinopse · Linha do tempo', kind: 'Coloque em ordem: qual o clube viu primeiro?',
+      rotulo: 'Sinopse ruim · Linha do tempo', kind: 'Coloque em ordem: qual o clube viu primeiro?',
       q: 'Pulp Fiction · Sangue Negro · Nightcrawler · Full Metal Jacket', a: 'Sangue Negro → Full Metal Jacket → Nightcrawler → Pulp Fiction',
       nota: '04/01 · 29/03 · 28/06 · 25/10', pts: 2, rodape: 'Ordem exata', tempo: 45
     }));
     if (i === 10) r2.push(add({
       id: 'nota', round: 2, tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-      rotulo: 'Pior sinopse · A nota do colega', kind: 'Os dois escrevem ao mesmo tempo',
+      rotulo: 'Sinopse ruim · A nota do colega', kind: 'Os dois escrevem ao mesmo tempo',
       q: 'Taxi Driver: o Sola escreve a nota que o Rafa deu, e o Rafa escreve a nota que o Sola deu.',
       a: 'Rafa 9,67 · Sola 9,33', nota: 'Rafa: 10, 10 e 9. Sola: 10, 8 e 10. Quem chegar mais perto leva.', pts: 2, rodape: 'Quem chegar mais perto da nota real leva', tempo: 45
     }));
     r2.push(add({
       id: 'sin' + (i + 1), round: 2, tipo: 'texto', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
-      rotulo: 'Pior sinopse · ' + (i + 1) + ' de ' + sinopses.length, kind: 'Que filme é este?',
-      q: c[2], a: c[3], nota: c[4], pts: c[1], rodape: nivelSin[c[0]], img: { tipo: 'poster', arq: poster(c[5] || c[3]) }, tempo: 30
+      rotulo: 'Sinopse ruim', kind: 'Que filme é este?',
+      q: c[2], a: c[3], nota: c[4], pts: c[1], img: { tipo: 'poster', arq: poster(c[5] || c[3]) }, tempo: 30
     }));
   });
 
   const rh = hall.map((h, i) => add({
     id: 'hall' + (i + 1), round: 'hall', tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-    rotulo: 'Hall da Fama · ' + (i + 1) + ' de ' + hall.length, kind: h[0], q: h[1], a: h[2], nota: h[3], pts: 1, rodape: 'Sola e Rafa na campainha', tempo: 30
+    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], pts: 1, rodape: 'Sola e Rafa na campainha', tempo: 30
   }));
 
   const r3 = ampliada.map((c, i) => add({
     id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
-    rotulo: 'Melhor fotografia · ' + (i + 1) + ' de ' + ampliada.length, kind: 'De que filme é este detalhe?',
+    rotulo: 'Melhor fotografia', kind: 'De que filme é este detalhe?',
     q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 3, foco: c[2],
-    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', rodape: 'Mais cedo vale mais: 3, 2 ou 1 ponto', tempo: 30
+    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', tempo: 30
   }));
 
   const r4 = jornada.map((e, ei) => ({
     etapa: ei, t: e.t, pts: e.pts,
     ids: e.qs.map((c, j) => add({
       id: 'sda' + ei + '-' + j, round: 4, tipo: 'sda', mundo: 'sda', etapa: ei, vez: j % 2 ? 'rafa' : 'sola',
-      rotulo: 'O Senhor dos Anéis · ' + e.t + ' · ' + (j + 1) + ' de 4', kind: e.kind, q: c[0], a: c[1], nota: c[2], dica: c[3], pts: e.pts,
-      img: c[4] ? { tipo: 'cena', arq: 'cena-sda-' + c[4] + '.jpg' } : null, rodape: 'Palantír e Anel · torcida pode soltar um Nazgûl', tempo: 30
+      rotulo: 'O Senhor dos Anéis · ' + e.t, kind: '', q: c[0], a: c[1], nota: c[2], dica: c[3], pts: e.pts,
+      img: c[4] ? { tipo: 'cena', arq: 'cena-sda-' + c[4] + '.jpg' } : null, tempo: 30
     }))
   }));
 
