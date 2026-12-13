@@ -111,29 +111,30 @@ window.Telas = (() => {
 
   // ---------------- mapa da jornada ----------------
   const STOPS = [
-    { n: 'O Condado', p: '1 ponto', x: 439, y: 242, lado: 'b' }, { n: 'Valfenda', p: '2 pontos', x: 783, y: 236, lado: 'd' },
-    { n: 'Moria', p: '3 pontos', x: 765, y: 341, lado: 'e' }, { n: 'Abismo de Helm', p: '5 pontos', x: 778, y: 544, lado: 'e' },
-    { n: 'Minas Tirith', p: '8 pontos', x: 1033, y: 624, lado: 'e' }, { n: 'Monte da Perdição', p: 'Aposta final', x: 1143, y: 593, lado: 'b', fim: true }
+    { n: 'O Condado', x: 439, y: 242, lado: 'b' }, { n: 'Valfenda', x: 783, y: 236, lado: 'd' },
+    { n: 'Moria', x: 765, y: 341, lado: 'e' }, { n: 'Abismo de Helm', x: 778, y: 544, lado: 'e' },
+    { n: 'Minas Tirith', x: 1033, y: 624, lado: 'e' }, { n: 'Monte da Perdição', x: 1143, y: 593, lado: 'b', fim: true }
   ];
   const LEGS = [
     [[541, 246], [630, 238], [713, 243], [783, 236]], [[753, 282], [765, 341]],
     [[802, 343], [836, 384], [917, 427], [939, 533], [870, 525], [778, 544]],
     [[825, 571], [887, 589], [973, 606], [1033, 624]], [[1046, 625], [1084, 616], [1143, 593]]
   ];
+  // só o trecho novo da viagem: da parada anterior até a atual
+  const trecho = (et) => `M${STOPS[et - 1].x} ${STOPS[et - 1].y}` + LEGS[et - 1].map(p => ` L${p[0]} ${p[1]}`).join('');
   const rota = (n) => { let d = `M${STOPS[0].x} ${STOPS[0].y}`; for (let i = 0; i < n; i++) d += LEGS[i].map(p => ` L${p[0]} ${p[1]}`).join(''); return d; };
   function mapa(S, p) {
     const et = p.etapa;
     const posS = Math.max(0, S.jornada.sola), posR = Math.max(0, S.jornada.rafa);
     const stops = STOPS.map((s, i) => `<div class="st ${s.fim ? 'fim' : i <= et ? 'ok' : ''} ${i === et ? 'atual' : ''}" style="left:${s.x}px;top:${s.y}px"><b>${i + 1}</b></div>
-        <div class="rot ${s.lado} ${s.fim ? 'fim' : ''}" style="left:${s.x}px;top:${s.y}px"><strong>${s.n}</strong><span>${s.p}</span></div>`).join('');
+        <div class="rot ${s.lado} ${s.fim ? 'fim' : ''}" style="left:${s.x}px;top:${s.y}px"><strong>${s.n}</strong></div>`).join('');
     const marc = (w, pos, dx) => `<div class="marc ${w}" style="left:${STOPS[pos].x + dx}px;top:${STOPS[pos].y - 62}px">${foto(w)}</div>`;
     const junto = posS === posR;
     const tit = STOPS[et];
-    const sub = tit.fim ? 'Aposta final' : pontos(J.Z.etapas[et].pts) + ' por acerto';
     return `<section class="tela sda mapa"><img class="fundo" src="mapa.jpg" alt="Mapa da Terra-média">
-      <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/><path d="${rota(et)}" class="feita"/></svg>
+      <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/>${et > 0 ? `<path d="${rota(et - 1)}" class="feita"/><path d="${trecho(et)}" class="nova" pathLength="1"/>` : ''}</svg>
       ${stops}${marc('sola', posS, junto ? -30 : 0)}${marc('rafa', posR, junto ? 30 : 0)}
-      <div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">A Jornada</p><h2>${tit.n}</h2><span>${sub}</span></div></section>`;
+      <div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">A Jornada</p><h2>${tit.n}</h2></div></section>`;
   }
 
   // ---------------- perguntas ----------------

@@ -218,8 +218,10 @@ button{font:inherit;cursor:pointer}
 .mapa path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mapa .toda{stroke:#F4EBD6;stroke-opacity:.85;stroke-width:8}
 .mapa .pont{stroke:#3A2A1A;stroke-width:3;stroke-dasharray:1 9}
-.mapa .feita{stroke:#A3271A;stroke-width:5;stroke-dasharray:2000;animation:traca 2.5s var(--curva)}
-@keyframes traca{from{stroke-dashoffset:2000}}
+/* o caminho já feito aparece pronto; só o trecho novo é desenhado, devagar */
+.mapa .feita,.mapa .nova{stroke:#A3271A;stroke-width:5}
+.mapa .nova{stroke-dasharray:1 1;stroke-dashoffset:1;animation:traca 5s cubic-bezier(.45,0,.55,1) .8s forwards}
+@keyframes traca{to{stroke-dashoffset:0}}
 .st{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:3px solid var(--sda-suave);background:var(--sda-fundo);display:grid;place-items:center;color:var(--sda-suave);font-size:15px;font-weight:600}
 .st.ok{border-color:var(--sda-acento);color:var(--sda-acento)}
 .st.fim{border-color:var(--alerta);color:var(--alerta);width:40px;height:40px;margin:-20px 0 0 -20px}
