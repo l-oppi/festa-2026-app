@@ -195,7 +195,12 @@ button{font:inherit;cursor:pointer}
 .imgbox{position:relative;overflow:hidden;border-radius:16px;background:var(--cartao)}
 .imgbox img{width:100%;height:100%;object-fit:cover;display:block}
 .amp .imgbox{width:100%;aspect-ratio:16/9}
-.amp .imgbox img{transform:scale(var(--z,1));transform-origin:var(--foco,50% 50%);transition:transform .25s linear}
+.amp .imgbox img{transform:scale(var(--z,1));transform-origin:var(--foco,50% 50%);transition:transform .2s linear}
+.lado-amp{display:flex;flex-direction:column;align-items:center;gap:20px}
+.fases{display:flex;gap:8px}
+.fases i{width:36px;height:8px;border-radius:4px;background:var(--elev);transition:background-color .4s var(--curva)}
+.fases i.on{background:var(--ouro)}
+html.claro .fases i{background:#E3DCCF}html.claro .fases i.on{background:var(--ouro)}
 .imgbox .falta{display:none}
 .imgbox.vazio{border:1px solid var(--linha)}
 .imgbox.vazio .falta{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;color:var(--mudo);font-size:20px}
@@ -314,6 +319,7 @@ button{font:inherit;cursor:pointer}
 .ap input{min-height:52px;border-radius:10px;border:2px solid #3A322A;background:#0E0C0A;color:var(--cin-texto);font-size:20px;padding:8px 12px}
 .ctl-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .ctl-prox{margin:0;color:var(--cin-suave);font-size:14px}
+.am-valor{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;background:var(--cin-cartao);font-weight:600;font-size:18px;text-align:center;color:var(--ouro)}
 .ctl-mais{border-top:1px solid #3A322A;padding-top:10px}
 .ctl-mais summary{cursor:pointer;font-weight:600;padding:8px 0}
 .aj div{display:grid;grid-template-columns:1fr 56px 44px 56px;align-items:center;gap:8px;margin:6px 0}
@@ -415,6 +421,36 @@ html.claro .aposta .ok{color:#2E7D32}
 html.claro .flash{background:#FFFFFF}
 html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 </style>
+<style>
+/* ---------- editor de ampliação ---------- */
+.modo-editor{background:var(--fundo);color:var(--texto);min-height:100vh}
+.ed{max-width:1400px;margin:0 auto;padding:24px 32px 48px}
+.ed-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px}
+.ed-top p{margin:0;color:var(--texto2);font-size:15px}
+.ed-top h1{margin:4px 0 0;font:600 40px/1.1 var(--serifa)}
+.ed-acoes{display:flex;gap:8px;align-items:center}
+.ed button,.ed-acoes a{font:500 15px var(--corpo);padding:10px 16px;border-radius:10px;border:1px solid var(--linha);background:var(--cartao);color:var(--texto);text-decoration:none;transition:background-color .2s var(--curva),border-color .2s var(--curva)}
+.ed button:hover,.ed-acoes a:hover{border-color:var(--creme)}
+.ed button.pri{background:var(--creme);color:var(--tinta);border-color:var(--creme)}
+.ed-corpo{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start}
+.ed-lista{display:flex;flex-direction:column;gap:2px}
+.ed-grupo{margin:16px 0 6px;color:var(--texto2);font-size:14px}.ed-grupo:first-child{margin-top:0}
+.ed-lista button{display:flex;align-items:center;gap:10px;text-align:left;border-color:transparent;background:transparent;padding:8px 12px}
+.ed-lista button.atual{background:var(--cartao);border-color:var(--linha)}
+.ed-lista i{width:8px;height:8px;border-radius:50%;background:var(--elev);flex:none}.ed-lista i.ok{background:var(--ouro)}
+.ed-nome{margin:0 0 12px;font:600 28px var(--serifa)}.ed-nome span{font:400 14px var(--corpo);color:var(--texto2);margin-left:8px}
+.ed-quadro{position:relative;aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;background:var(--cartao);cursor:crosshair;touch-action:none;user-select:none}
+.ed-quadro img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ed-ret{position:absolute;border:2px solid var(--creme);border-radius:4px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+.ed-vazio[hidden]{display:none}
+.ed-vazio{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--texto2)}
+.ed-ctrl{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.ed-ctrl label{color:var(--texto2);font-size:15px}
+.ed-ctrl input{width:240px;accent-color:var(--ouro)}
+.ed-ctrl output{font-variant-numeric:tabular-nums;width:48px}
+.ed-dica{margin:16px 0 0;color:var(--texto2);font-size:15px;line-height:1.5;max-width:860px}
+.dica-esc a{color:var(--creme)}
+</style>
 </head>
 <body>
 <noscript>Este quiz precisa de JavaScript.</noscript>
@@ -424,13 +460,15 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612131746"></script>
-<script src="retrospectiva.js?v=202612131746"></script>
-<script src="estado.js?v=202612131746"></script>
-<script src="globo.js?v=202612131746"></script>
-<script src="telas.js?v=202612131746"></script>
-<script src="controle.js?v=202612131746"></script>
-<script src="sincronia.js?v=202612131746"></script>
-<script src="app.js?v=202612131746"></script>
+<script src="conteudo.js?v=202612131754"></script>
+<script src="ampliacoes.js?v=202612131754"></script>
+<script src="retrospectiva.js?v=202612131754"></script>
+<script src="estado.js?v=202612131754"></script>
+<script src="globo.js?v=202612131754"></script>
+<script src="telas.js?v=202612131754"></script>
+<script src="controle.js?v=202612131754"></script>
+<script src="editor.js?v=202612131754"></script>
+<script src="sincronia.js?v=202612131754"></script>
+<script src="app.js?v=202612131754"></script>
 </body>
 </html>

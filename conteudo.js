@@ -136,10 +136,11 @@ window.QUIZ = (() => {
   }));
 
   const r3 = ampliada.map((c, i) => add({
-    id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
-    rotulo: 'Melhor fotografia', kind: 'De que filme é este detalhe?',
-    q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 3, foco: c[2],
-    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', tempo: 30
+    // a imagem abre sozinha em 40 s; os dois respondem; vale 4, 3, 2 ou 1 conforme o tempo (estado.js)
+    id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: 'ambos',
+    rotulo: 'Melhor fotografia', kind: 'De que filme é esta cena?',
+    q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 4, foco: c[2],
+    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', rodape: 'Quem souber primeiro responde', tempo: 40
   }));
 
   // Prêmio do Público: só as torcidas jogam. Filmes conhecidos, a cena vai abrindo como na Melhor fotografia.
@@ -214,16 +215,6 @@ window.QUIZ = (() => {
     sin10: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
     sin11: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
     sin12: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
-    amp1: { e: ['A.I. Artificial Intelligence', 'Sin City', 'Watchmen'] },
-    amp2: { e: ['Die Hard', 'Rounders', 'Lethal Weapon'] },
-    amp3: { e: ['From Dusk Till Dawn', 'Snatch', 'Era uma vez em Hollywood'] },
-    amp4: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
-    amp5: { e: ['To Kill a Mockingbird', 'The Usual Suspects', 'Conclave'] },
-    amp6: { e: ['Tropa de Elite', 'Central do Brasil', 'O Agente Secreto'] },
-    amp7: { e: ['The Phantom of the Opera', 'Longlegs', 'Prisoners'] },
-    amp8: { e: ['Ben-Hur', 'Krull', 'The Mission'] },
-    amp9: { e: ['Rounders', 'The Father', 'Scent of a Woman'] },
-    amp10: { e: ['Snatch', 'The Founder', 'Rounders'] },
     // O Senhor dos Anéis: refazer quando chegarem as perguntas revisadas pelo especialista
     'sda0-0': { c: '“You shall not pass!”', e: ['“Keep it secret, keep it safe”', '“A wizard is never late”', '“Run, Frodo!”'] },
     'sda0-1': { e: ['Os Trolls de pedra', 'As Águias', 'Os Wargs'] },

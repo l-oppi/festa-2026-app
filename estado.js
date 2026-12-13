@@ -129,17 +129,34 @@ window.Jogo = (() => {
   // ---------------- pontuação ----------------
   function valorAcerto(q, s) {
     let v = q.pts || 0;
-    if (q.tipo === 'ampliada') {
-      const r = s.timer.remaining, t = s.timer.total;
-      v = r > t * 2 / 3 ? 3 : r > t / 3 ? 2 : 1;
-    }
     if (s.atual.anel) v *= 2;
     return v;
+  }
+  // Melhor fotografia: vale 4 no primeiro quarto do tempo, depois 3, 2 e 1
+  function valorAmp(s) {
+    const t = s.timer.total, r = s.timer.remaining;
+    return 4 - Math.min(3, Math.floor((t - r) / (t / 4)));
+  }
+  function ampAcertou(w) {
+    const q = pergunta(); if (!q || q.tipo !== 'ampliada' || S.fase !== 'pergunta' || (S.atual.fora || {})[w]) return;
+    mudar(s => {
+      const v = valorAmp(s);
+      s.placar[w] += v; s.res[q.id] = { quem: w, ok: true, pts: v };
+      s.fase = 'revelacao'; s.timer.running = false;
+    });
+  }
+  function ampErrou(w) { // quem erra sai desta imagem; a animação segue para o outro
+    const q = pergunta(); if (!q || q.tipo !== 'ampliada' || S.fase !== 'pergunta' || (S.atual.fora || {})[w]) return;
+    mudar(s => {
+      s.atual.fora = Object.assign({}, s.atual.fora, { [w]: true });
+      if (s.atual.fora.sola && s.atual.fora.rafa) { s.res[q.id] = { quem: null, ok: false, fora: true }; s.fase = 'revelacao'; s.timer.running = false; }
+      else if (s.timer.remaining > 0) s.timer.running = true;
+    });
   }
   function marcarJornada(s, q, w) { if (q.tipo === 'sda') s.jornada[w] = Math.max(s.jornada[w], q.etapa); }
 
   function acertou() {
-    const q = pergunta(); if (!q || !['texto', 'ampliada', 'sda'].includes(q.tipo)) return;
+    const q = pergunta(); if (!q || !['texto', 'sda'].includes(q.tipo)) return;
     mudar(s => {
       const w = s.atual.vez || q.vez, v = valorAcerto(q, s);
       s.placar[w] += v; marcarJornada(s, q, w);
@@ -148,7 +165,7 @@ window.Jogo = (() => {
     });
   }
   function errou() {
-    const q = pergunta(); if (!q || !['texto', 'ampliada', 'sda'].includes(q.tipo)) return;
+    const q = pergunta(); if (!q || !['texto', 'sda'].includes(q.tipo)) return;
     mudar(s => {
       const w = s.atual.vez || q.vez;
       const perda = s.atual.anel ? q.pts : 0;
@@ -245,7 +262,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
-    irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, publico, livre,
+    irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, publico, livre, ampAcertou, ampErrou, valorAmp: () => valorAmp(snapshot()),
     anel, palantir, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

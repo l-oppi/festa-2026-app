@@ -33,6 +33,17 @@ window.Telas = (() => {
     const cor = S.fase === 'roubo' ? J.outro(S.res[q.id].quem) : q.vez === 'ambos' ? 'ouro' : J.vezAtual();
     return `<div class="cron ${cor} ${r <= 5000 && S.timer.running ? 'acabando' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="trilho"/><circle id="cron-arco" cx="100" cy="100" r="88" class="arco" stroke-dasharray="${(C * fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/></svg><div><b id="cron-num">${Math.ceil(r / 1000)}</b><span>segundos</span></div></div>`;
   }
+  // ampliação de cada imagem: a do Editor (neste navegador), senão a do arquivo ampliacoes.js, senão 5× no centro
+  function ampCfg(q) {
+    const c = (window.AMP_LOCAL && AMP_LOCAL[q.id]) || (window.AMPLIACOES && AMPLIACOES[q.id]);
+    return c && c.z > 1 ? c : { z: 5, ox: 50, oy: 50 };
+  }
+  // a imagem abre de z até 1 ao longo do tempo; parada, fica onde estava
+  function zoomAgora(q, S) {
+    const c = ampCfg(q), tot = S.timer.total, r = J.restante();
+    const p = tot ? Math.min(1, Math.max(0, 1 - r / tot)) : 0;
+    return Math.pow(c.z, 1 - p);
+  }
   const logo = () => (window.App && App.logo ? `<img class="logo" src="${App.logo}" alt="">` : '');
 
   // estatueta simples, dourada
@@ -169,6 +180,7 @@ window.Telas = (() => {
     if (r.publico) return r.quem === 'ambas' ? linha('ambas', 'As duas torcidas acertaram') : r.quem ? linha(r.quem, 'Ponto para ' + esc(torcida(r.quem))) : linha('', 'Nenhuma torcida acertou');
     if (r.livre) return linha('', `Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}`);
     if (r.quem === 'empate') return linha('ambas', 'Empate');
+    if (r.fora) return linha('', 'Os dois erraram');
     if (!r.quem) return linha('', 'Ninguém acertou');
     if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
     if (r.roubo) return linha(r.roubo, `${NOME[r.quem]} errou · ${esc(torcida(r.roubo))} roubou`);
@@ -177,8 +189,10 @@ window.Telas = (() => {
   function rodape(S, q) {
     const w = J.vezAtual();
     const errou = S.fase === 'roubo' && S.res[q.id] ? S.res[q.id].quem : null;
-    const vez = errou ? NOME[errou] + ' errou' : q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
-    return `<footer><p><span class="vez ${errou || q.vez === 'ambos' ? '' : w}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${ingressos(q)}</footer>`;
+    const fora = S.atual.fora || {};
+    const so = q.tipo === 'ampliada' && (fora.sola || fora.rafa) ? (fora.sola ? 'rafa' : 'sola') : null;
+    const vez = so ? `${NOME[J.outro(so)]} errou · só o ${NOME[so]} responde` : errou ? NOME[errou] + ' errou' : q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
+    return `<footer><p><span class="vez ${so || (errou || q.vez === 'ambos' ? '' : w)}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${ingressos(q)}</footer>`;
   }
   function itensJogador(S, w) {
     const i = S.itens[w];
@@ -233,9 +247,8 @@ window.Telas = (() => {
     const tam = (s) => { const n = (s || '').length; return roubando ? (n > 90 ? 'p4' : n > 50 ? 'p3' : 'p2') : (n > 110 ? 'p3' : n > 60 ? 'p2' : ''); };
     let miolo;
     if (q.tipo === 'ampliada' || q.tipo === 'publico') {
-      const tot = S.timer.total, r = J.restante();
-      const z = f === 'roubo' ? 2 : (S.timer.running || r < tot ? 1 + 4 * (r / tot) : 5);
-      miolo = `<div class="amp ${roubando ? 'mini' : ''}">${imagem(q.frame, 'frame', `style="--z:${z.toFixed(3)};--foco:${esc(q.foco || '50% 50%')}" id="amp"`)}</div>`;
+      const c = ampCfg(q), z = zoomAgora(q, S);
+      miolo = `<div class="amp ${roubando ? 'mini' : ''}">${imagem(q.frame, 'frame', `style="--z:${z.toFixed(3)};--foco:${c.ox}% ${c.oy}%" id="amp"`)}</div>`;
     } else if (q.tipo === 'livre') {
       miolo = `<div class="txt">${kind}<p class="perg-livre">${esc(q.q)}</p><ol class="lista">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol></div>`;
     } else {
@@ -250,7 +263,9 @@ window.Telas = (() => {
       return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}"><header><p class="kick">${esc(q.rotulo)}</p><p class="roubo-chip ${time}"><i></i>Valendo roubo · ${esc(torcida(time))}</p></header>
         <div class="corpo">${miolo}${cron(S, q)}</div>${ops}${rodape(S, q)}</section>`;
     }
-    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${rodape(S, q)}</section>`;
+    // na Melhor fotografia, quatro marcas ao lado do relógio mostram quanto ainda vale (somem a cada quarto do tempo)
+    const lado = q.tipo === 'ampliada' ? `<div class="lado-amp">${cron(S, q)}<div class="fases" id="fases" aria-hidden="true">${[0, 1, 2, 3].map(k => `<i class="${k < J.valorAmp() ? 'on' : ''}"></i>`).join('')}</div></div>` : cron(S, q);
+    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${lado}</div>${efeitos}${rodape(S, q)}</section>`;
   }
 
   // ---------------- retrospectiva ----------------
@@ -333,9 +348,12 @@ window.Telas = (() => {
     const C = 2 * Math.PI * 88;
     if (a) a.setAttribute('stroke-dasharray', `${(C * (tot ? r / tot : 0)).toFixed(1)} ${C.toFixed(1)}`);
     n.closest('.cron').classList.toggle('acabando', S.timer.running && r <= 5000);
+    const q = J.pergunta();
     const amp = document.getElementById('amp');
-    if (amp && S.fase === 'pergunta') amp.style.setProperty('--z', (1 + 4 * (r / tot)).toFixed(3));
+    if (amp && q && S.fase === 'pergunta') amp.style.setProperty('--z', zoomAgora(q, S).toFixed(3));
+    const fs = document.getElementById('fases');
+    if (fs) { const v = J.valorAmp(); fs.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k < v)); }
   }
 
-  return { render, tique, esc, NOME, alt, torcida, animarMapa };
+  return { render, tique, esc, NOME, alt, torcida, animarMapa, ampCfg };
 })();

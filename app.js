@@ -10,6 +10,8 @@ window.App = (() => {
 
   // logo do clube: fica só neste navegador, nunca é enviado
   try { app.logo = localStorage.getItem('quiz2026-logo'); } catch (e) { app.logo = null; }
+  // ampliações escolhidas no Editor neste navegador valem antes das do arquivo ampliacoes.js
+  try { window.AMP_LOCAL = JSON.parse(localStorage.getItem('quiz2026-ampliacoes') || 'null'); } catch (e) { window.AMP_LOCAL = null; }
   // tema da TV: escuro (padrão) ou claro. Guardado neste navegador; ?tema=claro na URL também liga
   try { app.tema = /tema=claro/.test(location.search) ? 'claro' : (localStorage.getItem('quiz2026-tema') || 'escuro'); } catch (e) { app.tema = 'escuro'; }
   const aplicarTema = () => document.documentElement.classList.toggle('claro', app.tema === 'claro');
@@ -127,7 +129,10 @@ window.App = (() => {
     const desenhar = (S) => { if (!el.isConnected) return; const ab = [...el.querySelectorAll('details')].map(d => d.open); C.render(S, el); el.querySelectorAll('details').forEach((d, i) => { d.open = !!ab[i]; }); };
     J.ouvir(desenhar); desenhar(J.S); ligadoCtl = true;
     el.addEventListener('click', (e) => { const bt = e.target.closest('[data-act]'); if (bt && !bt.disabled) C.agir(bt.dataset.act); });
-    setInterval(() => { const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's'; }, 250);
+    setInterval(() => {
+      const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's';
+      const v = el.querySelector('#am-valor'); if (v) v.textContent = 'Valendo agora: ' + J.valorAmp() + ' pontos';
+    }, 250);
     Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
   }
 
@@ -162,10 +167,12 @@ window.App = (() => {
       <div><a href="#tv" class="op"><b>TV</b><span>Notebook ligado à TV. Mostra as telas para a sala.</span></a>
       <a href="#controle" class="op"><b>Controle</b><span>Celular de quem comanda: avança, marca acertos e cuida do placar.</span></a>
       <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta, sem botões.</span></a></div>
-      <p class="dica-esc">Abra este mesmo endereço em cada aparelho e escolha o papel dele. Na TV, o botão Conectar celular mostra o código e os QR codes para o Controle e o Apresentador.</p></main>`;
+      <p class="dica-esc">Abra este mesmo endereço em cada aparelho e escolha o papel dele. Na TV, o botão Conectar celular mostra o código e os QR codes para o Controle e o Apresentador.</p>
+      <p class="dica-esc">Preparando a noite? <a href="#ampliacao">Editor de ampliação</a>: escolha a parte de cada imagem que aparece primeiro.</p></main>`;
   }
   function rota() {
     const h = location.hash.replace('#', '');
+    if (h === 'ampliacao' || h.startsWith('ampliacao-')) { app.modo = 'editor'; return Editor.iniciar(); }
     app.modo = h === 'tv' ? 'tv' : (h === 'controle' || /^controle-[A-Za-z]{4}$/.test(h)) ? 'controle' : (h === 'apresentador' || /^apresentador-[A-Za-z]{4}$/.test(h)) ? 'apresentador' : null;
     if (app.modo === 'tv') iniciarTV(); else if (app.modo === 'controle') iniciarControle(); else if (app.modo === 'apresentador') iniciarApresentador(); else escolher();
   }

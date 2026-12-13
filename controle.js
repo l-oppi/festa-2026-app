@@ -32,7 +32,14 @@ window.Controle = (() => {
     }
     if (f === 'pergunta' || f === 'roubo') out.push(b('tempo', S.timer.running ? 'Pausar tempo' : 'Iniciar tempo', 'tempo'));
     if (f === 'pergunta') {
-      if (['texto', 'ampliada', 'sda'].includes(q.tipo)) {
+      if (q.tipo === 'ampliada') {
+        // os dois respondem: pause quando alguém falar, marque, e a imagem segue para o outro se errar
+        const fora = S.atual.fora || {};
+        out.push(`<p class="am-valor" id="am-valor">Valendo agora: ${J.valorAmp()} pontos</p>`);
+        ['sola', 'rafa'].forEach(x => out.push(b('am-ok-' + x, `${NOME[x]} acertou`, 'ok ' + x, !!fora[x])));
+        ['sola', 'rafa'].forEach(x => out.push(b('am-err-' + x, `${NOME[x]} errou`, 'err', !!fora[x])));
+        out.push(b('c-nada', 'Ninguém acertou', 'sec'));
+      } else if (['texto', 'sda'].includes(q.tipo)) {
         out.push(b('acertou', `${NOME[w]} acertou`, 'ok ' + w));
         out.push(b('errou', `${NOME[w]} errou`, 'err'));
         if (q.tipo === 'sda') {
@@ -112,6 +119,7 @@ window.Controle = (() => {
     if (act === 'trocar') return J.trocarVez();
     if (act === 'som') return J.som();
     if (act.startsWith('c-')) return J.campainha({ sola: 'sola', rafa: 'rafa', empate: 'empate', nada: null }[act.slice(2)]);
+    if (act.startsWith('am-')) { const [, r, w] = act.split('-'); return r === 'ok' ? J.ampAcertou(w) : J.ampErrou(w); }
     if (act.startsWith('p-')) return J.publico({ sola: 'sola', rafa: 'rafa', ambas: 'ambas', nada: null }[act.slice(2)]);
     if (act.startsWith('l-')) return J.livre(act.slice(2), 1);
     if (act.startsWith('f-')) { const [, ok, w] = act.split('-'); return J.resultadoFinal(w, ok === 'ok'); }
@@ -141,6 +149,7 @@ window.Controle = (() => {
     const q = J.pergunta();
     if (J.S.fase === 'roubo' && (k === 'a' || k === 'e')) { e.preventDefault(); return agir(k === 'a' ? 'roubo-ok' : 'roubo-nao'); }
     if (q && q.tipo === 'campainha' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
+    if (q && q.tipo === 'ampliada' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'am-ok-sola', 2: 'am-ok-rafa', 0: 'c-nada' }[k]);
     if (q && q.tipo === 'publico' && J.S.fase === 'pergunta' && ['1', '2', '3', '0'].includes(k)) return agir({ 1: 'p-sola', 2: 'p-rafa', 3: 'p-ambas', 0: 'p-nada' }[k]);
     if (mapa[k]) { e.preventDefault(); agir(mapa[k]); }
   }
@@ -150,7 +159,7 @@ window.Controle = (() => {
     const p = J.passo(), q = J.pergunta();
     const fases = { preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
     const vez = q ? (q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
-    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Até 3 pontos' : q.tipo === 'publico' ? '1 ponto para a torcida' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
+    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Vale ' + J.valorAmp() + ' agora (4, 3, 2, 1)' : q.tipo === 'publico' ? '1 ponto para a torcida' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
     let fala = '';
     if (q && q.tipo === 'publico' && S.fase === 'pergunta') fala = '<p class="ap-fala">Só as torcidas: quem levantar a mão primeiro responde (ou as duas escrevem).</p>';
     if (q && S.fase === 'roubo') fala = `<p class="ap-fala">Valendo roubo: ${esc(torcida(J.outro(S.res[q.id].quem)))}. Leia as alternativas</p>`
