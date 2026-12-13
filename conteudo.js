@@ -8,20 +8,20 @@ window.QUIZ = (() => {
   const poster = (film) => 'poster-' + slug(film) + '.jpg';
 
   const citacoes = [
-    [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', 'Escolha do Sola, visto em 08/02/2026.'],
-    [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', 'Escolha do Sola, visto em 26/04/2026.'],
-    [1, 1, '“If Marsellus knew about this incident, I’d be in as much truble as you. I seriously doubt that...”', 'Pulp Fiction', 'Escolha do Sola, visto em 25/10/2026.'],
-    [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', 'Escolha do Rafa, visto em 05/04/2026.'],
-    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Escolha do Sola, visto em 20/09/2026. Um dos quatro filmes com 10 nas seis notas.'],
-    [2, 2, '“Tortoise? What’s that? You know whata turtle is? Of Course! Same thing.”', 'Blade Runner', 'Escolha do Rafa, visto em 04/10/2026.'],
-    [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'Escolha do Sola, visto em 04/01/2026: o primeiro filme do ano.'],
-    [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', 'Escolha do Sola, visto em 11/10/2026.'],
-    [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', 'Escolha do Sola, visto em 13/09/2026.'],
-    [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', 'Escolha do Sola, visto em 28/06/2026.'],
-    [3, 3, '“My ma will be so glad.”', 'Come and See', 'Escolha do Sola, visto em 14/06/2026.'],
-    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', 'Escolha do Sola, visto em 27/11/2022.'],
-    [4, 5, '“Tell him, word for word.”', 'Patton', 'Escolha do Sola, visto em 20/11/2023.'],
-    [4, 5, '“Doesn’t happen once most times.”', 'Mystic River', 'Escolha do Rafa, visto em 23/06/2024.']
+    [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', 'Visto em 08/02/2026.'],
+    [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', 'Visto em 26/04/2026.'],
+    [1, 1, '“If Marsellus knew about this incident, I’d be in as much truble as you. I seriously doubt that...”', 'Pulp Fiction', 'Visto em 25/10/2026.'],
+    [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', 'Visto em 05/04/2026.'],
+    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Visto em 20/09/2026. Um dos quatro filmes com 10 nas seis notas.'],
+    [2, 2, '“Tortoise? What’s that? You know whata turtle is? Of Course! Same thing.”', 'Blade Runner', 'Visto em 04/10/2026.'],
+    [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'Visto em 04/01/2026: o primeiro filme do ano.'],
+    [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', 'Visto em 11/10/2026.'],
+    [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', 'Visto em 13/09/2026.'],
+    [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', 'Visto em 28/06/2026.'],
+    [3, 3, '“My ma will be so glad.”', 'Come and See', 'Visto em 14/06/2026.'],
+    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', 'Visto em 27/11/2022.'],
+    [4, 5, '“Tell him, word for word.”', 'Patton', 'Visto em 20/11/2023.'],
+    [4, 5, '“Doesn’t happen once most times.”', 'Mystic River', 'Visto em 23/06/2024.']
   ];
   const nivelCit = { 1: 'Nível 1 · aquecimento', 2: 'Nível 2 · lembrar da cena', 3: 'Nível 3 · podia ser de qualquer filme', 4: 'Nível 4 · arquivo morto' };
 
