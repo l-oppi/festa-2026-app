@@ -29,8 +29,8 @@ window.Telas = (() => {
   function cron(S, q) {
     const tot = S.timer.total, r = J.restante();
     const fr = tot ? r / tot : 0, C = 2 * Math.PI * 88;
-    // o arco fica na cor de quem está respondendo: amarelo do Sola, azul do Rafa, dourado quando são os dois
-    const cor = S.fase === 'roubo' ? J.outro(S.res[q.id].quem) : q.vez === 'ambos' ? 'ouro' : J.vezAtual();
+    // dourado; no roubo, na cor da torcida que responde (a vez dos jogadores fica só com o apresentador)
+    const cor = S.fase === 'roubo' ? J.outro(S.res[q.id].quem) : 'ouro';
     return `<div class="cron ${cor} ${r <= 5000 && S.timer.running ? 'acabando' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="trilho"/><circle id="cron-arco" cx="100" cy="100" r="88" class="arco" stroke-dasharray="${(C * fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/></svg><div><b id="cron-num">${Math.ceil(r / 1000)}</b><span>segundos</span></div></div>`;
   }
   // ampliação de cada imagem: a do Editor (neste navegador), senão a do arquivo ampliacoes.js, senão 5× no centro
@@ -186,13 +186,9 @@ window.Telas = (() => {
     if (r.roubo) return linha(r.roubo, `${NOME[r.quem]} errou · ${esc(torcida(r.roubo))} roubou`);
     return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''} · ninguém roubou`);
   }
+  // de quem é a vez fica só com o apresentador; a TV mostra como responder e os ingressos
   function rodape(S, q) {
-    const w = J.vezAtual();
-    const errou = S.fase === 'roubo' && S.res[q.id] ? S.res[q.id].quem : null;
-    const fora = S.atual.fora || {};
-    const so = q.tipo === 'ampliada' && (fora.sola || fora.rafa) ? (fora.sola ? 'rafa' : 'sola') : null;
-    const vez = so ? `${NOME[J.outro(so)]} errou · só o ${NOME[so]} responde` : errou ? NOME[errou] + ' errou' : q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[w];
-    return `<footer><p><span class="vez ${so || (errou || q.vez === 'ambos' ? '' : w)}">${esc(vez)}</span>${q.rodape ? `<span class="rod">${esc(q.rodape)}</span>` : ''}</p>${ingressos(q)}</footer>`;
+    return `<footer>${q.rodape ? `<p><span class="rod">${esc(q.rodape)}</span></p>` : ''}${ingressos(q)}</footer>`;
   }
   function itensJogador(S, w) {
     const i = S.itens[w];
