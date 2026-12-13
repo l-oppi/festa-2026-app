@@ -26,29 +26,6 @@ window.Telas = (() => {
   // estatueta simples, dourada
   const estatueta = `<svg class="estatueta" viewBox="0 0 60 150" aria-hidden="true"><circle cx="30" cy="14" r="9"/><path d="M22 26h16l-3 44 5 4-4 34h-12l-4-34 5-4z"/><rect x="14" y="112" width="32" height="10" rx="2"/><rect x="8" y="124" width="44" height="22" rx="3"/></svg>`;
 
-  // tapete vermelho em perspectiva, com balizas e cordões de veludo
-  function tapete() {
-    const H = 400, B = 720, topoE = 596, topoD = 684, baseE = 250, baseD = 1030;
-    const ts = [0.12, 0.3, 0.52, 0.78, 1.04];
-    const lado = (x0, x1, dir) => ts.map(t => {
-      const y = H + (B - H) * t, x = x0 + (x1 - x0) * t + dir * (14 + 70 * t);
-      return { x, y, h: 18 + 96 * t, w: 2 + 6 * t };
-    });
-    const E = lado(topoE, baseE, -1), D = lado(topoD, baseD, 1);
-    const postes = (L) => L.map(p => `<rect x="${(p.x - p.w / 2).toFixed(1)}" y="${(p.y - p.h).toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" class="poste"/><circle cx="${p.x.toFixed(1)}" cy="${(p.y - p.h).toFixed(1)}" r="${(p.w * 1.1).toFixed(1)}" class="poste"/><ellipse cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${(p.w * 2.4).toFixed(1)}" ry="${(p.w * 0.7).toFixed(1)}" class="poste"/>`).join('');
-    const cordas = (L) => L.slice(0, -1).map((p, i) => {
-      const q = L[i + 1], ax = p.x, ay = p.y - p.h * 0.82, bx = q.x, by = q.y - q.h * 0.82;
-      return `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${((ax + bx) / 2).toFixed(1)} ${(Math.max(ay, by) + 10 + 40 * i / 4).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" class="corda" style="stroke-width:${(2 + i * 1.6).toFixed(1)}"/>`;
-    }).join('');
-    return `<svg class="cena-tapete" viewBox="0 0 1280 720" aria-hidden="true">
-      <defs><linearGradient id="veludo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A0C14"/><stop offset="1" stop-color="#8E1B26"/></linearGradient>
-      <radialGradient id="luz" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".16"/><stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/></radialGradient></defs>
-      <path d="M120 0 L420 0 L720 720 L80 720 Z" fill="url(#luz)"/><path d="M860 0 L1160 0 L1200 720 L560 720 Z" fill="url(#luz)"/>
-      <path d="M${topoE} ${H} L${topoD} ${H} L${baseD} ${B} L${baseE} ${B} Z" fill="url(#veludo)"/>
-      <path d="M${topoE} ${H} L${baseE} ${B}M${topoD} ${H} L${baseD} ${B}" class="borda-tapete"/>
-      ${cordas(E)}${cordas(D)}${postes(E)}${postes(D)}</svg>`;
-  }
-
   // cordão de veludo: o progresso dentro da categoria
   function cordao(q) {
     const ids = J.R.filter(r => r.tipo === 'pergunta' && J.P[r.id].round === q.round && J.P[r.id].etapa === q.etapa).map(r => r.id);
@@ -62,11 +39,15 @@ window.Telas = (() => {
   }
 
   // ---------------- telas fixas ----------------
+  // capa: o letreiro do cinema, com lâmpadas acesas em volta
+  function lampadas(n) { return '<i></i>'.repeat(n); }
   function abertura() {
-    return `<section class="tela gala tapete-cena">${tapete()}${logo()}
-      <div class="ab-texto"><p class="kick">O Clube do Filme apresenta</p><h1>Quiz de fim de ano</h1>
-      <p class="data">19 de dezembro de 2026 · cinco categorias, um campeão</p></div>
-      <p class="chegada"><span class="sola">Sola</span><em>e</em><span class="rafa">Rafa</span></p></section>`;
+    return `<section class="tela gala capa"><div class="cortina e"></div><div class="cortina d"></div>${logo()}
+      <div class="letreiro"><div class="lamp topo">${lampadas(22)}</div><div class="lamp base">${lampadas(22)}</div>
+        <div class="lamp lado e">${lampadas(7)}</div><div class="lamp lado d">${lampadas(7)}</div>
+        <div class="let-texto"><p>O Clube do Filme apresenta</p><h1>Quiz de<br>fim de ano</h1></div></div>
+      <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
+      <p class="data">19 de dezembro de 2026 · cinco categorias, um campeão</p></section>`;
   }
   function regras() {
     const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Pior sinopse', 'Duelo, a torcida pode roubar'], ['3', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['4', 'O Senhor dos Anéis', 'Categoria especial'], ['5', 'Monte da Perdição', 'Aposta final']];
@@ -95,13 +76,16 @@ window.Telas = (() => {
     return `<section class="tela sda itens"><p class="kick">O Senhor dos Anéis · itens da jornada</p><h2>Dois itens para a viagem, e um perigo</h2>
       <div class="rg">${it.map((r, i) => `<div class="${i === 2 ? 'perigo' : ''}"><i></i><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
   }
+  // coroação: o envelope final
   function coroacao(S) {
     const c = J.campeao();
     const nome = c.duelo ? NOME[c.duelo] : 'Empate';
     const tor = c.torcida ? 'Torcida campeã: Torcida do ' + NOME[c.torcida] : 'As torcidas empataram';
-    return `<section class="tela gala tapete-cena coroa">${tapete()}${logo()}
-      <div class="co-texto">${estatueta}<p class="kick">E o campeão do Clube do Filme 2026 é</p><h1 class="${c.duelo || ''}">${nome}</h1>
-      <p class="data">${num(S.placar.sola)} a ${num(S.placar.rafa)} · ${tor}</p></div></section>`;
+    return `<section class="tela gala coroa"><div class="cortina e"></div><div class="cortina d"></div>${logo()}
+      <div class="lamp topo solta">${lampadas(22)}</div>
+      <div class="envelope grande"><i class="lacre" aria-hidden="true"></i>${estatueta}
+        <p class="env-k">E o campeão do Clube do Filme 2026 é</p><h1 class="${c.duelo || ''}">${nome}</h1>
+        <p class="nota">${num(S.placar.sola)} a ${num(S.placar.rafa)} · ${tor}</p></div></section>`;
   }
 
   // ---------------- mapa da jornada ----------------
@@ -128,7 +112,7 @@ window.Telas = (() => {
     return `<section class="tela sda mapa"><img class="fundo" src="mapa.jpg" alt="Mapa da Terra-média">
       <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/><path d="${rota(et)}" class="feita"/></svg>
       ${stops}${marc('sola', posS, junto ? -30 : 0)}${marc('rafa', posR, junto ? 30 : 0)}
-      ${placarTopo(S)}<div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">Categoria especial · A Jornada</p><h2>${tit.n}</h2><span>${sub}</span></div></section>`;
+      <div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">Categoria especial · A Jornada</p><h2>${tit.n}</h2><span>${sub}</span></div></section>`;
   }
 
   // ---------------- perguntas ----------------
@@ -155,7 +139,7 @@ window.Telas = (() => {
 
   function telaPergunta(S, q) {
     const f = S.fase;
-    const head = `<header><p class="kick">${esc(q.rotulo)}</p>${placarTopo(S)}</header>`;
+    const head = `<header><p class="kick">${esc(q.rotulo)}</p></header>`;
 
     // revelação: o envelope
     if (f === 'revelacao' && q.tipo !== 'final') {

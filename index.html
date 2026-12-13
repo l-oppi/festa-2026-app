@@ -71,20 +71,27 @@ button{font:inherit;cursor:pointer}
 @keyframes flash{from{opacity:.5}to{opacity:0}}
 </style>
 <style>
-/* ---------- tapete vermelho: abertura e coroação ---------- */
-.tapete-cena{padding:0}
-.cena-tapete{position:absolute;inset:0;width:1280px;height:720px}
-.cena-tapete .poste{fill:var(--ouro)}
-.cena-tapete .corda{fill:none;stroke:#A3273A;stroke-linecap:round}
-.cena-tapete .borda-tapete{stroke:#B8323F;stroke-width:2;opacity:.6}
-.ab-texto,.co-texto{position:absolute;left:0;right:0;top:64px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
-.ab-texto h1{font-size:120px}
-.data{margin:0;font-size:26px;color:var(--texto2)}
-.chegada{position:absolute;left:0;right:0;top:296px;margin:0;text-align:center;font:600 76px/1 var(--serifa);display:flex;justify-content:center;gap:28px;align-items:baseline}
-.chegada em{font-style:normal;font-size:40px;color:var(--texto2)}
-.co-texto{top:40px;gap:10px}
-.estatueta{width:52px;height:130px;fill:var(--ouro)}
-.coroa h1{font-size:136px}.coroa h1.sola{color:var(--sola)}.coroa h1.rafa{color:var(--rafa)}
+/* ---------- capa: letreiro de cinema · coroação: envelope ---------- */
+.capa{justify-content:center;align-items:center;text-align:center;gap:20px;padding:40px 220px}
+.letreiro{position:relative;width:780px;padding:56px 64px;border-radius:20px;background:#1E1A16;border:2px solid #3A332B;box-shadow:inset 0 0 0 10px #171411}
+.lamp{position:absolute;display:flex;justify-content:space-between}
+.lamp.topo,.lamp.base{left:28px;right:28px}.lamp.topo{top:14px}.lamp.base{bottom:14px}
+.lamp.lado{top:44px;bottom:44px;flex-direction:column}.lamp.lado.e{left:14px}.lamp.lado.d{right:14px}
+.lamp i{width:14px;height:14px;border-radius:50%;background:#FFF1CF;box-shadow:0 0 10px rgba(255,236,190,.8);animation:pisca 1.4s infinite steps(1)}
+.lamp i:nth-child(2n){animation-delay:.7s}
+@keyframes pisca{50%{background:#6B5A3E;box-shadow:none}}
+.let-texto p{margin:0;font-size:24px;color:var(--ouro)}
+.letreiro h1{margin:10px 0 0;font:800 128px/.9 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#FFF1CF}
+.duelo{margin:8px 0 0;font:800 72px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;display:flex;gap:28px;align-items:center;justify-content:center}
+.duelo em{font-style:normal;font-size:40px;color:var(--texto2)}
+.data{margin:0;font-size:24px;color:var(--texto2)}
+.coroa{justify-content:center;align-items:center;padding:96px 240px 56px}
+.lamp.solta{position:absolute;top:28px;left:220px;right:220px}
+.envelope.grande{flex:none;width:760px;text-align:center;padding:56px 56px 44px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.envelope.grande .lacre{left:50%;margin-left:-28px}
+.estatueta{width:44px;height:110px;fill:var(--ouro);margin-bottom:8px}
+.envelope.grande h1{font-size:140px;color:var(--tinta)}
+.envelope.grande h1{padding-bottom:8px;border-bottom:8px solid transparent}.envelope.grande h1.sola{border-color:var(--sola-forte)}.envelope.grande h1.rafa{border-color:var(--rafa-forte)}
 </style>
 <style>
 /* ---------- categorias, regras, placar ---------- */

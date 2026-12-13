@@ -15,19 +15,21 @@ window.Jogo = (() => {
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor citação' });
   R.push({ tipo: 'divisor', titulo: 'Categoria · Pior sinopse', round: 2, cat: 'Categoria 2 de 5', nome: 'Pior sinopse', sub: 'Cada sinopse é verdadeira, só que contada do jeito errado', mundo: 'cin' });
   Z.r2.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
+  R.push({ tipo: 'placar', titulo: 'Placar · depois de Pior sinopse' });
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes de quatro anos de clube, valendo 1 ponto na campainha', mundo: 'cin' });
   Z.rh.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
-  R.push({ tipo: 'placar', titulo: 'Placar · depois do intervalo' });
+  R.push({ tipo: 'placar', titulo: 'Placar · depois do Hall da Fama' });
   R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, cat: 'Categoria 3 de 5', nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
   Z.r3.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
-  R.push({ tipo: 'placar', titulo: 'Placar · antes da categoria especial' });
+  R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
   R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, cat: 'Categoria 4 de 5 · especial', nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
   R.push({ tipo: 'itens', titulo: 'Round 4 · Itens da jornada' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });
     e.ids.forEach(id => R.push({ tipo: 'pergunta', id, titulo: P[id].rotulo }));
   });
+  R.push({ tipo: 'placar', titulo: 'Placar · depois de O Senhor dos Anéis' });
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Round 5 · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.des, titulo: 'Desempate (só se empatar)' });
