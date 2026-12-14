@@ -30,7 +30,7 @@ window.Telas = (() => {
     const tot = S.timer.total, r = J.restante();
     const fr = tot ? r / tot : 0, C = 2 * Math.PI * 88;
     // dourado; no roubo, na cor da torcida que responde (a vez dos jogadores fica só com o apresentador)
-    const cor = S.fase === 'roubo' ? J.outro(S.res[q.id].quem) : 'ouro';
+    const cor = S.fase === 'roubo' && S.atual.roubo ? S.atual.roubo.vez : 'ouro';
     return `<div class="cron ${cor} ${r <= 5000 && S.timer.running ? 'acabando' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="trilho"/><circle id="cron-arco" cx="100" cy="100" r="88" class="arco" stroke-dasharray="${(C * fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/></svg><div><b id="cron-num">${Math.ceil(r / 1000)}</b><span>segundos</span></div></div>`;
   }
   // ampliação de cada imagem: a do Editor (neste navegador), senão a do arquivo ampliacoes.js, senão 5× no centro
@@ -75,8 +75,8 @@ window.Telas = (() => {
       <p class="data">19 de dezembro de 2026 · seis categorias, um campeão</p></section>`;
   }
   function regras() {
-    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'Duelo, a torcida pode roubar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada'], ['6', 'Monte da Perdição', 'Aposta final']];
-    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, a torcida do outro escolhe entre 4 alternativas. Acertou, 1 ponto para o seu jogador'], ['Torcidas', 'Roubos e o Prêmio do Público, a rodada só delas, decidem a torcida campeã']];
+    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
+    const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, as torcidas se revezam nas 4 alternativas até uma acertar. Vale 1 ponto para o seu jogador'], ['Torcidas', 'Roubos e o Prêmio do Público, a rodada só delas, decidem a torcida campeã']];
     return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
       <ol class="cats">${cs.map((c, i) => `<li class="${i === cs.length - 1 ? 'fim' : ''}"><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></li>`).join('')}</ol>
       <div class="rg">${rg.map(r => `<div><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
@@ -183,8 +183,9 @@ window.Telas = (() => {
     if (r.fora) return linha('', 'Os dois erraram');
     if (!r.quem) return linha('', 'Ninguém acertou');
     if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
-    if (r.roubo) return linha(r.roubo, `${NOME[r.quem]} errou · ${esc(torcida(r.roubo))} roubou`);
-    return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''} · ninguém roubou`);
+    if (r.roubo) return linha(r.roubo, `${esc(torcida(r.roubo))} acertou`);
+    if (q.tipo === 'sda') return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''}`);
+    return linha('', 'Ninguém acertou');
   }
   // de quem é a vez fica só com o apresentador; a TV mostra como responder e os ingressos
   function rodape(S, q) {
@@ -202,7 +203,11 @@ window.Telas = (() => {
 
     // revelação: o envelope
     if (f === 'revelacao' && q.tipo !== 'final') {
-      const lista = q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : `<h2 class="resp">${esc(q.a)}</h2>`;
+      // itens com data ([data, filme]) viram uma lista sem números, a data na frente
+      const datada = q.respostaItens && Array.isArray(q.respostaItens[0]);
+      const lista = datada ? `<ul class="resp-datas">${q.respostaItens.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`
+        : q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`
+        : `<h2 class="resp">${esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
       const img = zoom ? imagem(q.frame, 'frame', 'style="--z:1"') : q.img ? imagem(q.img.arq, q.img.tipo) : '';
       const formato = img ? (zoom ? 'frame' : q.img.tipo) : 'sem';
@@ -253,15 +258,13 @@ window.Telas = (() => {
     }
     const efeitos = q.tipo === 'sda' && S.atual.anel && !roubando ? `<div class="efeitos"><span class="anel">${GLIFO.anel}O Um Anel · vale o dobro</span></div>` : '';
     if (roubando) {
-      // a torcida rival escolhe entre 4 alternativas
-      const time = J.outro(S.res[q.id].quem);
-      const ops = `<ol class="opcoes">${q.opcoes.map((o, k) => `<li><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>`;
-      return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}"><header><p class="kick">${esc(q.rotulo)}</p><p class="roubo-chip ${time}"><i></i>Valendo roubo · ${esc(torcida(time))}</p></header>
+      // as torcidas se revezam nas 4 alternativas; as que já erraram ficam riscadas
+      const rb = S.atual.roubo || { vez: J.outro(S.res[q.id].quem), fora: [] }, time = rb.vez;
+      const ops = `<ol class="opcoes">${q.opcoes.map((o, k) => `<li class="${rb.fora.includes(k) ? 'fora' : ''}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>`;
+      return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}"><header><p class="kick">${esc(q.rotulo)}</p><p class="roubo-chip ${time}"><i></i>Vez: ${esc(torcida(time))}</p></header>
         <div class="corpo">${miolo}${cron(S, q)}</div>${ops}${rodape(S, q)}</section>`;
     }
-    // na Melhor fotografia, quatro marcas ao lado do relógio mostram quanto ainda vale (somem a cada quarto do tempo)
-    const lado = q.tipo === 'ampliada' ? `<div class="lado-amp">${cron(S, q)}<div class="fases" id="fases" aria-hidden="true">${[0, 1, 2, 3].map(k => `<i class="${k < J.valorAmp() ? 'on' : ''}"></i>`).join('')}</div></div>` : cron(S, q);
-    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${lado}</div>${efeitos}${rodape(S, q)}</section>`;
+    return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${rodape(S, q)}</section>`;
   }
 
   // ---------------- retrospectiva ----------------
@@ -347,8 +350,6 @@ window.Telas = (() => {
     const q = J.pergunta();
     const amp = document.getElementById('amp');
     if (amp && q && S.fase === 'pergunta') amp.style.setProperty('--z', zoomAgora(q, S).toFixed(3));
-    const fs = document.getElementById('fases');
-    if (fs) { const v = J.valorAmp(); fs.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k < v)); }
   }
 
   return { render, tique, esc, NOME, alt, torcida, animarMapa, ampCfg };

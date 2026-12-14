@@ -8,20 +8,20 @@ window.QUIZ = (() => {
   const poster = (film) => 'poster-' + slug(film) + '.jpg';
 
   const citacoes = [
-    [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', 'Visto em 08/02/2026.'],
-    [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', 'Visto em 26/04/2026.'],
-    [1, 1, '“If Marsellus knew about this incident, I’d be in as much truble as you. I seriously doubt that...”', 'Pulp Fiction', 'Visto em 25/10/2026.'],
-    [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', 'Visto em 05/04/2026.'],
-    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Visto em 20/09/2026. Um dos quatro filmes com 10 nas seis notas.'],
-    [2, 2, '“Tortoise? What’s that? You know whata turtle is? Of Course! Same thing.”', 'Blade Runner', 'Visto em 04/10/2026.'],
-    [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'Visto em 04/01/2026: o primeiro filme do ano.'],
-    [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', 'Visto em 11/10/2026.'],
-    [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', 'Visto em 13/09/2026.'],
-    [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', 'Visto em 28/06/2026.'],
-    [3, 3, '“My ma will be so glad.”', 'Come and See', 'Visto em 14/06/2026.'],
-    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', 'Visto em 27/11/2022.'],
-    [4, 5, '“Tell him, word for word.”', 'Patton', 'Visto em 20/11/2023.'],
-    [4, 5, '“Doesn’t happen once most times.”', 'Mystic River', 'Visto em 23/06/2024.']
+    [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', ''],
+    [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', ''],
+    [1, 1, '“If Marsellus knew about this incident, I’d be in as much truble as you. I seriously doubt that...”', 'Pulp Fiction', ''],
+    [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', ''],
+    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Um dos quatro filmes com 10 nas seis notas.'],
+    [2, 2, '“Tortoise? What’s that? You know whata turtle is? Of Course! Same thing.”', 'Blade Runner', ''],
+    [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'O primeiro filme do ano.'],
+    [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', ''],
+    [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', ''],
+    [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', ''],
+    [3, 3, '“My ma will be so glad.”', 'Come and See', ''],
+    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', ''],
+    [4, 5, '“Tell him, word for word.”', 'Patton', ''],
+    [4, 5, '“Doesn’t happen once most times.”', 'Mystic River', '']
   ];
   const nivelCit = { 1: 'Nível 1 · aquecimento', 2: 'Nível 2 · lembrar da cena', 3: 'Nível 3 · podia ser de qualquer filme', 4: 'Nível 4 · arquivo morto' };
 
@@ -36,8 +36,9 @@ window.QUIZ = (() => {
     [3, 3, 'Funcionário público britânico vai a Las Vegas a trabalho e foge dos seguranças num jipe lunar.', '007: Diamonds Are Forever', ''],
     [3, 3, 'Coronel prisioneiro fica tão orgulhoso da ponte que constrói para o inimigo que quase impede que ela seja explodida.', 'The Bridge on the River Kwai', ''],
     [3, 3, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', ''],
-    [4, 5, 'Homem bebe demais na sauna com os amigos, pega um avião por engano e abre com a própria chave um apartamento idêntico ao dele, em outra cidade.', 'Ironia do Destino', 'Visto em 21/12/2024.'],
-    [4, 5, 'Dois homens dividem um farol, brigam por causa da comida e de uma lâmpada, e uma gaivota paga o pato.', 'The Lighthouse', 'Visto em 23/03/2025.']
+    [2, 2, 'Empresário do petróleo explica, com muita agressividade, como funciona um milkshake.', 'Sangue Negro', ''],
+    [4, 5, 'Homem bebe demais na sauna com os amigos, pega um avião por engano e abre com a própria chave um apartamento idêntico ao dele, em outra cidade.', 'Ironia do Destino', ''],
+    [4, 5, 'Dois homens dividem um quarto, brigam por causa da comida e de uma lâmpada, e uma gaivota paga o pato.', 'The Lighthouse', '']
   ];
   const nivelSin = { 1: 'Nível 1 · a cena famosa entrega', 2: 'Nível 2 · lembrar do filme', 3: 'Nível 3 · parece outro filme', 4: 'Nível 4 · arquivo morto' };
 
@@ -57,9 +58,9 @@ window.QUIZ = (() => {
 
   const hall = [
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
-    ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.'],
-    ['Campainha', 'Qual é o filme com a pior média da história do clube, e quem escolheu?', 'The Great Gatsby · Rafa', 'Média 2,83. O livro O Grande Gatsby é o primeiro da tabela de livros deles.'],
-    ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero em Personagens, em 2022.'],
+    ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
+    ['Campainha', 'Qual é o filme com a pior média da história do clube, e quem escolheu?', 'The Great Gatsby · Rafa', 'Média 2,83. O livro O Grande Gatsby é o primeiro da tabela de livros deles.', 'The Great Gatsby'],
+    ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero em Personagens, em 2022.', 'Aneis do Poder 1 2'],
     ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
@@ -91,6 +92,9 @@ window.QUIZ = (() => {
       ['Que ator foi escalado como Aragorn e substituído por Viggo Mortensen no começo das filmagens?', 'Stuart Townsend', '', 'Ator irlandês. O primeiro nome é Stuart.', null] ] }
   ];
 
+  // quando o clube viu cada filme (planilha Movie_Sofinha, aba Tabela Filmes), pelo nome em slug
+  const VISTO = {"brain-damage-o-soro-do-mal":"01/01/2022","duna-parte-1":"01/01/2022","pink-floyd-the-wall":"01/01/2022","super-bad":"01/01/2022","sociedade-dos-poetas-mortos":"05/06/2022","all-my-friends-hate-me":"12/06/2022","platoon":"19/06/2022","o-grande-lebowski":"26/06/2022","brat-irmao":"10/07/2022","a-casa-que-jack-construiu":"24/07/2022","tickled":"28/08/2022","aneis-do-poder-1-2":"07/09/2022","vizinha-show-de-bola":"18/09/2022","o-hobbit-uma-jornada-inesperada":"25/09/2022","tropa-de-elite":"02/10/2022","les-miserables-os-miseraveis":"16/10/2022","scooby-doo":"23/10/2022","tora-tora-tora":"02/11/2022","trick-r-treat":"06/11/2022","hot-fuzz-chumbo-grosso":"20/11/2022","all-quiet-on-the-western-front":"27/11/2022","gran-torino":"04/12/2022","terrifier":"11/12/2022","rocky-iv":"18/12/2022","gremlins":"23/12/2022","um-heroi-de-brinquedo":"23/12/2022","cloverfield":"22/01/2023","o-estranho-sem-nome":"29/01/2023","todo-mundo-em-panico-1":"05/02/2023","todo-mundo-em-panico-2":"05/02/2023","todo-mundo-em-panico-3":"12/02/2023","todo-mundo-em-panico-4":"26/02/2023","todo-mundo-em-panico-5":"26/02/2023","the-unbearable-weight-of-massive-talent":"12/03/2023","brat-2-irmao-2":"19/03/2023","the-whale":"02/04/2023","wallace-and-gromit-the-curse-of-the-were-rabbit":"09/04/2023","a-i-artificial-intelligence":"01/05/2023","green-street-hooligans":"07/05/2023","american-beauty":"21/05/2023","a-bridge-too-far":"28/05/2023","project-x":"04/06/2023","beowulf":"18/06/2023","lethal-weapon":"02/07/2023","the-man-from-earth":"30/07/2023","quebrando-regras-never-back-down":"06/08/2023","wall-streer-poder-e-cobica":"13/08/2023","batman-begins":"27/08/2023","eddie-the-eagle":"02/09/2023","alien-3":"10/09/2023","lawrence-of-arabia":"17/09/2023","as-tartarugas-ninja-ii-o-segredo-de-ooze":"24/09/2023","groundhog-day":"01/10/2023","the-time-traveler-s-wife":"08/10/2023","a-paixao-de-cristo":"16/10/2023","last-night-in-soho":"22/10/2023","patton":"20/11/2023","monty-python-and-the-holy-grail":"26/11/2023","american-factory-industria-americana":"03/12/2023","busca-implacavel":"10/12/2023","merry-little-batman":"17/12/2023","esqueceram-de-mim-2-perdido-em-nova-york":"17/12/2023","old":"07/01/2024","the-deer-hunter":"04/02/2024","saw-x":"11/02/2024","south-park-joining-the-panderverse":"03/03/2024","duna-parte-2":"08/03/2024","no-one-will-save-you":"10/03/2024","300-0":"15/03/2024","santa-sangre":"17/03/2024","hellboy":"24/03/2024","ben-hur":"31/03/2024","shaun-of-the-dead":"07/04/2024","highlander":"14/04/2024","the-world-s-end":"28/04/2024","the-seventh-seal":"05/05/2024","10-cloverfield-lane":"12/05/2024","o-cheiro-do-ralo":"26/05/2024","the-merchant-of-venice":"02/06/2024","tropa-de-elite-2-o-inimigo-agora-e-outro":"09/06/2024","mystic-river":"23/06/2024","master-and-commander-the-far-side-of-the-world":"26/06/2024","macbeth":"14/07/2024","a-viagem-de-chihiro":"21/07/2024","deadpool-wolverine":"27/07/2024","the-usual-suspects":"25/08/2024","blade":"01/09/2024","demolition-man":"15/09/2024","the-phantom-of-the-opera":"29/09/2024","the-hot-spot":"06/10/2024","uma-cilada-para-roger-rabbit":"13/10/2024","el-cid":"20/10/2024","south-park-bigger-longer-uncut":"27/10/2024","mad-max":"03/11/2024","the-happening":"10/11/2024","indiana-jones-raiders-of-the-lost-ark":"31/05/2026","o-menino-e-a-garca":"24/11/2024","the-judge":"01/12/2024","the-founder":"08/12/2024","from-dusk-till-dawn":"15/12/2024","joyeux-noel":"21/12/2024","the-machinist":"05/01/2025","central-do-brasil":"12/01/2025","krull":"19/01/2025","the-great-gatsby":"02/02/2025","conclave":"09/02/2025","the-northman":"23/02/2025","the-blues-brohters":"05/03/2025","era-uma-vez-em-hollywood":"09/03/2025","point-break":"16/03/2025","the-lighthouse":"23/03/2025","watchmen-chapter-i":"30/03/2025","watchmen-chapter-ii":"06/04/2025","crocodile-dundee":"21/04/2025","entrevista-com-o-vampiro":"27/04/2025","brazil":"04/05/2025","blade-ii":"11/05/2025","the-mission":"25/05/2025","sin-city":"01/06/2025","007-contra-goldeneye":"08/06/2025","the-father":"15/06/2025","el-segredo-de-sus-ojos":"22/06/2025","rounders":"08/07/2025","no-ano-de-2020":"13/07/2025","for-whom-the-bell-tolls":"20/07/2025","snatch-porcos-e-diamantes":"27/05/2025","nosferatu":"03/08/2025","queen-of-the-desert":"10/08/2025","the-war-of-the-rohirrim":"17/08/2025","scent-of-a-woman":"24/08/2025","the-way-of-the-dragon":"31/08/2025","to-kill-a-mockingbird":"15/09/2025","a-hora-do-rush":"21/09/2025","hitman":"28/09/2025","e-o-vento-levou":"05/10/2025","eastern-promises":"26/10/2025","o-fantastico-sr-raposo":"02/11/2025","the-fantastic-4-first-steps":"09/11/2025","frankeinstein":"21/11/2025","il-conformista":"30/11/2025","a-onda":"07/12/2025","the-raid-redemption":"14/12/2025","die-hard":"22/12/2025","sangue-negro":"04/01/2026","tammy-and-the-t-rex":"18/01/2026","longlegs":"25/01/2026","o-tigre-e-o-dragao":"01/02/2026","whiplash":"08/02/2026","stalker":"22/02/2026","o-agente-secreto":"01/03/2026","one-battle-after-another":"08/03/2026","kingdom-of-heaven":"15/03/2026","maniac-cop":"22/03/2026","full-metal-jacket":"29/03/2026","blackberry":"05/04/2026","piratas-pirados":"12/04/2026","project-hail-mary":"21/04/2026","psycho":"26/04/2026","007-diamonds-are-forever":"03/05/2026","cidade-de-deus":"10/05/2026","marty-supreme":"17/05/2026","the-pianist":"24/05/2026","come-and-see":"14/06/2026","12-angry-men":"21/06/2026","nightcrawler":"28/06/2026","a-fistful-of-dollars":"02/08/2026","prisoners":"09/08/2026","oldboy":"16/08/2026","lord-of-war":"23/08/2026","pawn-sacrifice":"29/08/2026","austin-powers-international-man-of-mystery":"07/09/2026","goodfellas":"13/09/2026","eurotrip":"20/09/2026","blade-runner":"04/10/2026","taxi-driver":"11/10/2026","the-bridge-on-the-river-kwai":"18/10/2026","pulp-fiction":"25/10/2026","the-green-knight":"01/11/2026","elephant":"08/11/2026","ironia-do-destino":"21/12/2024"};
+
   // ---------------- monta a lista de perguntas ----------------
   const Q = {};
   const add = (q) => { Q[q.id] = q; return q.id; };
@@ -98,7 +102,7 @@ window.QUIZ = (() => {
   const r1 = citacoes.map((c, i) => add({
     id: 'cit' + (i + 1), round: 1, tipo: 'texto', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
     rotulo: 'Melhor citação', kind: 'De que filme é esta frase?',
-    q: c[2], a: c[3], nota: c[4], pts: c[1], img: { tipo: 'poster', arq: poster(c[3]) }, tempo: 30
+    q: c[2], a: c[3], nota: c[4], pts: c[1], filme: c[3], img: { tipo: 'poster', arq: poster(c[3]) }, tempo: 30
   }));
   r1.push(add({
     id: 'testiculos', round: 1, tipo: 'livre', mundo: 'cin', vez: 'ambos',
@@ -114,32 +118,27 @@ window.QUIZ = (() => {
     if (i === 6) r2.push(add({
       id: 'linha', round: 2, tipo: 'texto', mundo: 'cin', vez: 'sola',
       rotulo: 'Sinopse ruim · Linha do tempo', kind: 'Coloque em ordem: qual o clube viu primeiro?',
-      q: 'Pulp Fiction · Sangue Negro · Nightcrawler · Full Metal Jacket', a: 'Sangue Negro → Full Metal Jacket → Nightcrawler → Pulp Fiction',
-      nota: '04/01 · 29/03 · 28/06 · 25/10', pts: 2, rodape: 'Ordem exata', tempo: 45
-    }));
-    if (i === 10) r2.push(add({
-      id: 'nota', round: 2, tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-      rotulo: 'Sinopse ruim · A nota do colega', kind: 'Os dois escrevem ao mesmo tempo',
-      q: 'Taxi Driver: o Sola escreve a nota que o Rafa deu, e o Rafa escreve a nota que o Sola deu.',
-      a: 'Rafa 9,67 · Sola 9,33', nota: 'Rafa: 10, 10 e 9. Sola: 10, 8 e 10. Quem chegar mais perto leva.', pts: 2, rodape: 'Quem chegar mais perto da nota real leva', tempo: 45
+      q: 'Pulp Fiction · Sangue Negro · Nightcrawler · Full Metal Jacket', a: 'Sangue Negro, Full Metal Jacket, Nightcrawler, Pulp Fiction',
+      respostaItens: [['04/01/2026', 'Sangue Negro'], ['29/03/2026', 'Full Metal Jacket'], ['28/06/2026', 'Nightcrawler'], ['25/10/2026', 'Pulp Fiction']],
+      nota: '', pts: 2, rodape: 'Ordem exata', tempo: 45
     }));
     r2.push(add({
       id: 'sin' + (i + 1), round: 2, tipo: 'texto', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
       rotulo: 'Sinopse ruim', kind: 'Que filme é este?',
-      q: c[2], a: c[3], nota: c[4], pts: c[1], img: { tipo: 'poster', arq: poster(c[5] || c[3]) }, tempo: 30
+      q: c[2], a: c[3], nota: c[4], pts: c[1], filme: c[5] || c[3], img: { tipo: 'poster', arq: poster(c[5] || c[3]) }, tempo: 30
     }));
   });
 
   const rh = hall.map((h, i) => add({
     id: 'hall' + (i + 1), round: 'hall', tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], pts: 1, rodape: 'Sola e Rafa na campainha', tempo: 30
+    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], pts: 1, rodape: 'Sola e Rafa na campainha', tempo: 30
   }));
 
   const r3 = ampliada.map((c, i) => add({
-    // a imagem abre sozinha em 40 s; os dois respondem; vale 4, 3, 2 ou 1 conforme o tempo (estado.js)
+    // a imagem abre sozinha em 40 s; os dois respondem; quem acertar leva os pontos
     id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: 'ambos',
     rotulo: 'Melhor fotografia', kind: 'De que filme é esta cena?',
-    q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 4, foco: c[2],
+    q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 4, foco: c[2], filme: c[3] || c[0],
     frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', rodape: 'Quem souber primeiro responde', tempo: 40
   }));
 
@@ -208,13 +207,14 @@ window.QUIZ = (() => {
     sin4: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
     sin5: { e: ['A.I. Artificial Intelligence', 'The Man From Earth', 'Old'] },
     sin6: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
-    linha: { e: ['Full Metal Jacket → Sangue Negro → Nightcrawler → Pulp Fiction', 'Sangue Negro → Nightcrawler → Full Metal Jacket → Pulp Fiction', 'Pulp Fiction → Nightcrawler → Full Metal Jacket → Sangue Negro'] },
+    linha: { e: ['Full Metal Jacket, Sangue Negro, Nightcrawler, Pulp Fiction', 'Sangue Negro, Nightcrawler, Full Metal Jacket, Pulp Fiction', 'Pulp Fiction, Nightcrawler, Full Metal Jacket, Sangue Negro'] },
     sin7: { e: ['The Seventh Seal', 'Brat 2', 'Lawrence of Arabia'] },
     sin8: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
     sin9: { e: ['A Bridge Too Far', 'Lawrence of Arabia', 'Patton'] },
     sin10: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
-    sin11: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
-    sin12: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
+    sin11: { e: ['Lord of War', 'The Founder', 'Syriana'] },
+    sin12: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
+    sin13: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
     // O Senhor dos Anéis: refazer quando chegarem as perguntas revisadas pelo especialista
     'sda0-0': { c: '“You shall not pass!”', e: ['“Keep it secret, keep it safe”', '“A wizard is never late”', '“Run, Frodo!”'] },
     'sda0-1': { e: ['Os Trolls de pedra', 'As Águias', 'Os Wargs'] },
@@ -237,6 +237,9 @@ window.QUIZ = (() => {
     'sda4-2': { c: 'O número 9 em élfico', e: ['O Um Anel', 'Uma folha de Lórien', 'A Árvore Branca de Gondor'] },
     'sda4-3': { e: ['Russell Crowe', 'Daniel Day-Lewis', 'Nicolas Cage'] }
   };
+  // o card da resposta diz quando o clube viu o filme
+  Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });
+
   // a posição da certa varia de pergunta para pergunta, mas é sempre a mesma para a mesma pergunta
   const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   Object.keys(ALT).forEach(id => {

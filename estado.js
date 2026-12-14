@@ -25,7 +25,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Sola e Rafa descansam. A cena vai abrindo e cada acerto vale 1 ponto para a torcida', mundo: 'cin' });
   Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. Quanto antes acertar, mais pontos', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. A cena vai abrindo até alguém acertar', mundo: 'cin' });
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
   R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
@@ -135,15 +135,10 @@ window.Jogo = (() => {
     if (s.atual.anel) v *= 2;
     return v;
   }
-  // Melhor fotografia: vale 4 no primeiro quarto do tempo, depois 3, 2 e 1
-  function valorAmp(s) {
-    const t = s.timer.total, r = s.timer.remaining;
-    return 4 - Math.min(3, Math.floor((t - r) / (t / 4)));
-  }
   function ampAcertou(w) {
     const q = pergunta(); if (!q || q.tipo !== 'ampliada' || S.fase !== 'pergunta' || (S.atual.fora || {})[w]) return;
     mudar(s => {
-      const v = valorAmp(s);
+      const v = q.pts;   // valor fixo: acertou, leva
       s.placar[w] += v; s.res[q.id] = { quem: w, ok: true, pts: v };
       s.fase = 'revelacao'; s.timer.running = false;
     });
@@ -167,6 +162,9 @@ window.Jogo = (() => {
       s.fase = 'revelacao'; s.timer.running = false;
     });
   }
+  // Errou: no Senhor dos Anéis a resposta aparece e segue o jogo. Nas outras categorias a pergunta vai
+  // para as torcidas, que se revezam nas 4 alternativas (começa a do outro jogador) até uma acertar.
+  const TEMPO_ROUBO = 15000;
   function errou() {
     const q = pergunta(); if (!q || !['texto', 'sda'].includes(q.tipo)) return;
     mudar(s => {
@@ -174,19 +172,31 @@ window.Jogo = (() => {
       const perda = s.atual.anel ? q.pts : 0;
       s.placar[w] -= perda;
       s.res[q.id] = { quem: w, ok: false, pts: -perda, anel: !!s.atual.anel };
+      if (q.tipo === 'sda' || !q.opcoes) { s.fase = 'revelacao'; s.timer.running = false; return; }
+      s.atual.roubo = { vez: outro(w), fora: [] };
       s.fase = 'roubo';
-      const t = 15000; s.timer = { running: false, remaining: t, total: t };
+      s.timer = { running: false, remaining: TEMPO_ROUBO, total: TEMPO_ROUBO };
     });
   }
-  function roubo(ok) {
-    const q = pergunta(); if (!q || S.fase !== 'roubo') return;
+  // k: a alternativa que a torcida da vez escolheu (0 a 3), ou null para encerrar sem ponto
+  function roubo(k) {
+    const q = pergunta(); if (!q || S.fase !== 'roubo' || !S.atual.roubo) return;
+    if (k != null && S.atual.roubo.fora.includes(k)) return;
     mudar(s => {
-      const time = outro(s.res[q.id].quem);
-      // roubo certo: 1 ponto para o jogador daquela torcida, e a torcida guarda o ponto na conta dela
-      if (ok) { s.placar[time] += 1; s.torcida[time].pts += 1; s.res[q.id].roubo = time; }
+      const rb = s.atual.roubo, time = rb.vez;
+      if (k === q.certa) {
+        // acertou: 1 ponto para o jogador daquela torcida, e a torcida guarda o ponto na conta dela
+        s.placar[time] += 1; s.torcida[time].pts += 1; s.res[q.id].roubo = time;
+      } else if (k != null) {
+        // errou: a alternativa sai e a vez passa para a outra torcida, com o tempo cheio
+        rb.fora = rb.fora.concat(k); rb.vez = outro(time);
+        s.timer = { running: false, remaining: TEMPO_ROUBO, total: TEMPO_ROUBO };
+        return;
+      }
       s.fase = 'revelacao'; s.timer.running = false;
     });
   }
+  const vezRoubo = () => (S.atual.roubo ? S.atual.roubo.vez : null);
   function campainha(w) { // w: 'sola' | 'rafa' | 'empate' | null
     const q = pergunta(); if (!q) return;
     mudar(s => {
@@ -265,7 +275,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
-    irPara, voltar, avancar, tempo, acertou, errou, roubo, campainha, publico, livre, ampAcertou, ampErrou, valorAmp: () => valorAmp(snapshot()),
+    irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, publico, livre, ampAcertou, ampErrou,
     anel, palantir, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

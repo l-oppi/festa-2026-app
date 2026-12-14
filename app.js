@@ -81,7 +81,7 @@ window.App = (() => {
         <button type="button" id="b-tema">${app.tema === 'claro' ? 'Modo escuro' : 'Modo claro'}</button>
         <button type="button" id="b-ajuda">Atalhos</button></div>
       <div class="painel-cel" id="painel-cel" hidden></div>
-      <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém</p></div>`;
+      <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém · no roubo: 1 a 4 é a alternativa que a torcida escolheu</p></div>`;
     aplicarTema(); escalar(); addEventListener('resize', escalar);
     if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); C.teclado(e); }); }
     desenharTV(J.S);
@@ -131,7 +131,7 @@ window.App = (() => {
     el.addEventListener('click', (e) => { const bt = e.target.closest('[data-act]'); if (bt && !bt.disabled) C.agir(bt.dataset.act); });
     setInterval(() => {
       const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's';
-      const v = el.querySelector('#am-valor'); if (v) v.textContent = 'Valendo agora: ' + J.valorAmp() + ' pontos';
+
     }, 250);
     Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
   }
