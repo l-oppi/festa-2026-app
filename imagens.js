@@ -10,9 +10,9 @@ window.Imagens = (() => {
 
   // cenas sugeridas para o Prêmio do Público (as da Melhor fotografia vêm da nota de cada pergunta)
   const CENA_PUBLICO = {
-    Titanic: 'Jack e Rose na proa do navio', Shrek: 'O pântano do Shrek', 'Jurassic Park': 'O copo d’água tremendo no painel do carro',
-    'De Volta para o Futuro': 'O DeLorean', Matrix: 'Neo desviando das balas', 'Forrest Gump': 'O banco do ponto de ônibus',
-    'O Iluminado': 'As gêmeas no corredor', 'O Poderoso Chefão': 'Don Corleone com o gato no colo'
+    Titanic: 'O navio, com Jack e Rose na proa', Shrek: 'O casamento da Fiona com o Farquaad', 'Jurassic Park': 'O T-rex entre os jipes, na chuva',
+    'De Volta para o Futuro': 'Marty e Doc na casa do Doc', Matrix: 'As duas pílulas refletidas nos óculos', 'Forrest Gump': 'O banco do ponto de ônibus',
+    'O Iluminado': 'Danny de triciclo no corredor', 'O Poderoso Chefão': 'A cena do aquário'
   };
   // nome em inglês para a busca das cenas do Senhor dos Anéis, pelo nome do arquivo
   const SDA = {
