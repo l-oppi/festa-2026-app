@@ -59,7 +59,7 @@ window.QUIZ = (() => {
   const hall = [
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
     ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
-    ['Campainha', 'Qual é o filme com a pior média da história do clube, e quem escolheu?', 'The Great Gatsby · Rafa', 'Média 2,83. O livro O Grande Gatsby é o primeiro da tabela de livros deles.', 'The Great Gatsby'],
+    ['Campainha', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
     ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero em Personagens, em 2022.', 'Aneis do Poder 1 2'],
     ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
