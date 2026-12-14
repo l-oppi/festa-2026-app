@@ -218,6 +218,12 @@ button{font:inherit;cursor:pointer}
 .revela .imgbox.poster{width:300px;height:450px;flex:none}
 .revela .imgbox.cena,.revela .imgbox.frame{width:520px;height:292px;flex:none}
 .revela.frame .resp,.revela.cena .resp{font-size:64px!important}
+.revela.zoom .corpo{position:relative;display:block;min-height:0}
+.revela.zoom .amp{height:100%;justify-content:flex-end}
+.revela.zoom .amp .imgbox.frame{width:auto;height:100%;max-width:100%}
+.revela.zoom .amp .imgbox img{transform:scale(1);animation:abre 1.8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes abre{from{transform:scale(var(--z0,1))}to{transform:scale(1)}}
+.revela.zoom .envelope{position:absolute;left:0;bottom:0;width:560px;z-index:2;box-shadow:0 18px 48px rgba(0,0,0,.55)}
 .env-res{margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(31,27,22,.14);display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--tinta)}
 .env-res i{width:14px;height:14px;border-radius:50%;background:#B9AE9C;flex:none}
 .env-res i.sola{background:var(--sola-forte)}.env-res i.rafa{background:var(--rafa-forte)}
@@ -487,16 +493,16 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612132247"></script>
-<script src="ampliacoes.js?v=202612132247"></script>
-<script src="retrospectiva.js?v=202612132247"></script>
-<script src="estado.js?v=202612132247"></script>
-<script src="globo.js?v=202612132247"></script>
-<script src="telas.js?v=202612132247"></script>
-<script src="controle.js?v=202612132247"></script>
-<script src="editor.js?v=202612132247"></script>
-<script src="imagens.js?v=202612132247"></script>
-<script src="sincronia.js?v=202612132247"></script>
-<script src="app.js?v=202612132247"></script>
+<script src="conteudo.js?v=202612140109"></script>
+<script src="ampliacoes.js?v=202612140109"></script>
+<script src="retrospectiva.js?v=202612140109"></script>
+<script src="estado.js?v=202612140109"></script>
+<script src="globo.js?v=202612140109"></script>
+<script src="telas.js?v=202612140109"></script>
+<script src="controle.js?v=202612140109"></script>
+<script src="editor.js?v=202612140109"></script>
+<script src="imagens.js?v=202612140109"></script>
+<script src="sincronia.js?v=202612140109"></script>
+<script src="app.js?v=202612140109"></script>
 </body>
 </html>

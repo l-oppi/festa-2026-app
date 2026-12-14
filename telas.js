@@ -177,13 +177,13 @@ window.Telas = (() => {
   function selo(S, q) {
     const r = S.res[q.id]; if (!r || q.tipo === 'final') return '';
     const linha = (cor, txt) => `<p class="env-res">${cor ? `<i class="${cor}"></i>` : '<i></i>'}${txt}</p>`;
-    if (r.publico) return r.quem === 'ambas' ? linha('ambas', 'As duas torcidas acertaram') : r.quem ? linha(r.quem, 'Ponto para ' + esc(torcida(r.quem))) : linha('', 'Nenhuma torcida acertou');
+    if (r.publico) return r.quem === 'ambas' ? linha('ambas', '+1 ponto para cada torcida') : r.quem ? linha(r.quem, '+1 ponto · ' + esc(torcida(r.quem))) : linha('', 'Nenhuma torcida acertou');
     if (r.livre) return linha('', `Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}`);
     if (r.quem === 'empate') return linha('ambas', 'Empate');
     if (r.fora) return linha('', 'Os dois erraram');
     if (!r.quem) return linha('', 'Ninguém acertou');
     if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
-    if (r.roubo) return linha(r.roubo, `${esc(torcida(r.roubo))} acertou`);
+    if (r.roubo) return linha(r.roubo, `+1 ponto · ${esc(torcida(r.roubo))}`);
     if (q.tipo === 'sda') return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''}`);
     return linha('', 'Ninguém acertou');
   }
@@ -208,9 +208,12 @@ window.Telas = (() => {
       const lista = datada ? `<ul class="resp-datas">${q.respostaItens.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`
         : q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`
         : `<h2 class="resp">${esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
+      // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
-      const img = zoom ? imagem(q.frame, 'frame', 'style="--z:1"') : q.img ? imagem(q.img.arq, q.img.tipo) : '';
-      const formato = img ? (zoom ? 'frame' : q.img.tipo) : 'sem';
+      const c = zoom ? ampCfg(q) : null;
+      const img = zoom ? `<div class="amp">${imagem(q.frame, 'frame', `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"`)}</div>`
+        : q.img ? imagem(q.img.arq, q.img.tipo) : '';
+      const formato = img ? (zoom ? 'frame zoom' : q.img.tipo) : 'sem';
       return `<section class="tela ${mundoCls(q)} revela ${formato}">${head}
         <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}${selo(S, q)}</div>${img}</div>
         <footer>${ingressos(q)}</footer></section>`;

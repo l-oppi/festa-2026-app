@@ -145,19 +145,19 @@ window.QUIZ = (() => {
   // Prêmio do Público: só as torcidas jogam. Filmes conhecidos, a cena vai abrindo como na Melhor fotografia.
   // [filme, nota do envelope, foco do zoom]. Imagem: img/frame-publico-<nome-do-filme>.jpg (ou .png)
   const publico = [
-    ['Titanic', 'James Cameron, 1997', '50% 45%'],
-    ['Shrek', 'Andrew Adamson e Vicky Jenson, 2001', '50% 45%'],
-    ['Jurassic Park', 'Steven Spielberg, 1993', '50% 45%'],
-    ['De Volta para o Futuro', 'Robert Zemeckis, 1985', '50% 45%'],
-    ['Matrix', 'Lana e Lilly Wachowski, 1999', '50% 45%'],
-    ['Forrest Gump', 'Robert Zemeckis, 1994', '50% 45%'],
-    ['O Iluminado', 'Stanley Kubrick, 1980', '50% 45%'],
-    ['O Poderoso Chefão', 'Francis Ford Coppola, 1972', '50% 45%']
+    ['Titanic', '50% 45%'],
+    ['Shrek', '50% 45%'],
+    ['Jurassic Park', '50% 45%'],
+    ['De Volta para o Futuro', '50% 45%'],
+    ['Matrix', '50% 45%'],
+    ['Forrest Gump', '50% 45%'],
+    ['O Iluminado', '50% 45%'],
+    ['O Poderoso Chefão', '50% 45%']
   ];
   const rp = publico.map((c, i) => add({
     id: 'pub' + (i + 1), round: 'publico', tipo: 'publico', mundo: 'cin', vez: 'ambos',
     rotulo: 'Prêmio do Público', kind: 'De que filme é esta cena?',
-    q: '', a: c[0], nota: c[1] + '.', pts: 1, foco: c[2],
+    q: '', a: c[0], nota: '', pts: 1, foco: c[1], filme: c[0],
     frame: 'frame-publico-' + slug(c[0]) + '.jpg', rodape: 'Mão levantada ou no papel', tempo: 30
   }));
 
