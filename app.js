@@ -115,7 +115,10 @@ window.App = (() => {
     p.innerHTML = `<h2>Conectar o celular</h2>${cod ? `<p class="cod">${cod}</p>` : '<p>Abrindo a conexão… (precisa de internet)</p>'}
       ${qr ? `${qr}<p>Cada um aponta a câmera para o seu QR. Ou abra o mesmo endereço no celular, escolha o modo e digite as 4 letras. Os celulares precisam de internet; no mesmo Wi-Fi da TV é mais garantido.</p>`
            : '<p>No celular, abra o endereço onde o app está publicado, escolha Controle ou Apresentador e digite as 4 letras.</p>'}
+      <form class="senha-tv" id="f-senha-tv"><input id="i-senha-tv" type="text" autocomplete="off" placeholder="${Y.temSenhaTV() ? 'Nova senha' : 'Senha do controle'}" aria-label="Senha do controle"><button type="submit">${Y.temSenhaTV() ? 'Trocar' : 'Salvar'}</button></form>
+      <p>${Y.temSenhaTV() ? 'Com senha: só entra no Controle e no Apresentador quem souber a senha.' : 'Sem senha: qualquer pessoa com o código entra. Defina uma acima.'}</p>
       <div class="lin"><button type="button" id="b-novo">Gerar outro código</button><button type="button" id="b-fechar">Fechar</button></div>`;
+    $('#f-senha-tv').onsubmit = (e) => { e.preventDefault(); const v = $('#i-senha-tv').value.trim(); if (v) { Y.definirSenhaTV(v); painelCelular(); } };
     $('#b-novo').onclick = () => { Y.trocarCodigoTV(); setTimeout(painelCelular, 1500); };
     $('#b-fechar').onclick = () => { p.hidden = true; };
   }
@@ -133,7 +136,17 @@ window.App = (() => {
       const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's';
 
     }, 250);
-    Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
+    Y.onStatus(statusCelular);
+  }
+  // no celular ligado à TV, os botões só aparecem depois que a TV aceita a senha
+  function statusCelular(s) {
+    const st = $('#status'); if (st) st.textContent = s.texto;
+    const cx = $('#conexao'), el = $('#ctl');
+    if (s.modo !== 'celular') return;
+    if (el) el.hidden = !s.autorizado;
+    if (cx) cx.hidden = !!s.autorizado;
+    const er = $('#cx-erro'); if (er) { er.hidden = !s.negado; er.textContent = s.semSenha ? 'Digite a senha da TV para entrar.' : 'Senha incorreta. Tente de novo.'; }
+    if (s.negado) { const i = $('#i-senha'); if (i) { i.value = ''; i.focus(); } }
   }
 
   // ---------------- Apresentador ----------------
@@ -145,7 +158,7 @@ window.App = (() => {
     const desenhar = (S) => { if (el.isConnected) C.renderApresentador(S, el); };
     J.ouvir(desenhar); desenhar(J.S);
     setInterval(() => { const t = $('#ap-tempo'); if (t) t.textContent = (J.S.timer.running ? '⏱ ' : '') + Math.ceil(J.restante() / 1000) + 's'; }, 250);
-    Y.onStatus(s => { const st = $('#status'); if (st) st.textContent = s.texto; const cx = $('#conexao'); if (cx && s.conectados) cx.hidden = true; });
+    Y.onStatus(statusCelular);
   }
 
   // no celular: digitar o código da TV (só fora do Claude)
@@ -154,10 +167,12 @@ window.App = (() => {
     if (!Y.podeCelular()) { cx.hidden = true; return; }
     const doLink = (location.hash.match(/^#(?:controle|apresentador)-([A-Za-z]{4})$/) || [])[1];
     const salvo = doLink || Y.alvoSalvo() || '';
-    cx.innerHTML = `<form id="f-cod"><label for="i-cod">Código da TV</label><div><input id="i-cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="${salvo.replace(/[^A-Za-z]/g, '')}" placeholder="ABCD"><button type="submit">Conectar</button></div>
-      <p>Usando no mesmo computador da TV? Não precisa de código: tudo já está ligado.</p></form>`;
-    $('#f-cod').onsubmit = (e) => { e.preventDefault(); if (!Y.conectarControle($('#i-cod').value)) $('#i-cod').focus(); };
-    if (doLink) Y.conectarControle(doLink);
+    cx.innerHTML = `<form id="f-cod"><label for="i-cod">Código da TV</label><div><input id="i-cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="${salvo.replace(/[^A-Za-z]/g, '')}" placeholder="ABCD"></div>
+      <label for="i-senha" style="margin-top:12px">Senha</label><div><input id="i-senha" class="senha" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Senha da TV"><button type="submit">Entrar</button></div>
+      <p class="erro" id="cx-erro" hidden>Senha incorreta. Tente de novo.</p>
+      <p>Usando no mesmo computador da TV? Não precisa de código nem senha: tudo já está ligado.</p></form>`;
+    $('#f-cod').onsubmit = (e) => { e.preventDefault(); if (!Y.conectarControle($('#i-cod').value, $('#i-senha').value)) $('#i-cod').focus(); else { const el = $('#ctl'); if (el) el.hidden = true; } };
+    if (doLink) { const el = $('#ctl'); if (el) el.hidden = true; Y.conectarControle(doLink); }
   }
 
   // ---------------- escolha do modo ----------------

@@ -16,6 +16,13 @@ window.Sincronia = (() => {
   const noClaude = !!(window.claude && typeof window.claude.use === 'function');
   let sala = null, banco = null, timerBanco = 0;
   let peer = null, conexoes = [], codigo = null, papel = null, alvo = null, tentativa = 0;
+  // senha: a TV guarda a dela e só aceita (e só manda o jogo para) celulares que mandarem a mesma
+  let autorizado = false, negado = false;
+  const ler = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const gravar = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* ok */ } };
+  const senhaTV = () => ler('quiz2026-senha-tv');
+  const senhaCtl = () => ler('quiz2026-senha');
+  const liberadas = () => conexoes.filter(c => c.open && (papel !== 'tv' || c.ok));
   const avisos = [];
   let status = { modo: noClaude ? 'claude' : 'local', texto: 'Só neste aparelho', conectados: 0 };
   const avisar = (patch) => { Object.assign(status, patch); avisos.forEach(f => f(status)); };
@@ -36,7 +43,7 @@ window.Sincronia = (() => {
     const s = J.snapshot(), json = JSON.stringify(s);
     guardarLocal(s);
     if (canal) { try { canal.postMessage(json); } catch (e) { /* segue */ } }
-    conexoes.forEach(c => { try { if (c.open) c.send(json); } catch (e) { /* segue */ } });
+    liberadas().forEach(c => { try { c.send(json); } catch (e) { /* segue */ } });
     if (sala) { try { sala.emit('estado', { json, rev: s.rev }); } catch (e) { /* segue */ } }
     if (banco) {
       clearTimeout(timerBanco);
@@ -54,18 +61,41 @@ window.Sincronia = (() => {
   function ligarConexao(c) {
     conexoes = conexoes.filter(x => x.open || x === c);
     conexoes.push(c);
-    c.on('data', receber);
+    c.ok = false;
+    c.on('data', (d) => {
+      let m; try { m = typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return; }
+      if (!m) return;
+      if (papel === 'tv') {
+        if (m.tipo === 'senha') {
+          const s = senhaTV();
+          c.ok = !s || m.senha === s;
+          try { c.send(JSON.stringify({ tipo: c.ok ? 'ok' : 'negado' })); if (c.ok) c.send(JSON.stringify(J.snapshot())); } catch (e) { /* segue */ }
+          if (!c.ok) setTimeout(() => { try { c.close(); } catch (e) { /* ok */ } }, 500);
+          return contar();
+        }
+        if (c.ok) receber(m);   // celular sem senha certa: o que ele mandar é ignorado
+        return;
+      }
+      if (m.tipo === 'ok') { autorizado = true; negado = false; return contar(); }
+      if (m.tipo === 'negado') { autorizado = false; negado = true; avisar({ modo: 'celular', conectados: 0, autorizado: false, negado: true, semSenha: !senhaCtl(), texto: senhaCtl() ? 'Senha incorreta' : 'A TV pede senha' }); return; }
+      receber(m);
+    });
     c.on('open', () => {
-      if (papel === 'tv') { try { c.send(JSON.stringify(J.snapshot())); } catch (e) { /* segue */ } }
+      if (papel === 'controle') { try { c.send(JSON.stringify({ tipo: 'senha', senha: senhaCtl() })); } catch (e) { /* segue */ } }
       contar();
     });
-    c.on('close', () => { conexoes = conexoes.filter(x => x !== c); contar(); if (papel === 'controle') reconectar(); });
+    c.on('close', () => { conexoes = conexoes.filter(x => x !== c); if (papel === 'controle') autorizado = false; contar(); if (papel === 'controle') reconectar(); });
     c.on('error', () => { if (papel === 'controle') reconectar(); });
   }
   function contar() {
-    const n = conexoes.filter(c => c.open).length;
-    if (papel === 'tv') avisar({ modo: 'celular', conectados: n, texto: n ? (n === 1 ? '1 celular conectado' : n + ' celulares conectados') : 'Código ' + codigo + ' · nenhum celular' });
-    else avisar({ modo: 'celular', conectados: n, texto: n ? 'Conectado à TV (' + alvo + ')' : 'Procurando a TV ' + alvo + '…' });
+    if (papel === 'tv') {
+      const n = liberadas().length;
+      return avisar({ modo: 'celular', conectados: n, texto: n ? (n === 1 ? '1 celular conectado' : n + ' celulares conectados') : 'Código ' + codigo + ' · nenhum celular' });
+    }
+    if (negado) return;
+    const n = autorizado ? conexoes.filter(c => c.open).length : 0;
+    const abertas = conexoes.some(c => c.open);
+    avisar({ modo: 'celular', conectados: n, autorizado, negado: false, texto: n ? 'Conectado à TV (' + alvo + ')' : abertas ? 'Conferindo a senha…' : 'Procurando a TV ' + alvo + '…' });
   }
 
   // a TV abre a "sala" com um código que os celulares digitam
@@ -92,11 +122,14 @@ window.Sincronia = (() => {
   }
 
   // o celular se conecta à TV pelo código
-  function conectarControle(cod) {
+  function conectarControle(cod, senha) {
     if (!podeCelular()) return false;
     alvo = String(cod || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(alvo)) return false;
     papel = 'controle';
+    if (senha != null) gravar('quiz2026-senha', String(senha));
+    negado = false; autorizado = false;
+    conexoes.forEach(c => { try { c.close(); } catch (e) { /* ok */ } }); conexoes = [];
     try { localStorage.setItem('quiz2026-alvo', alvo); } catch (e) { /* ok */ }
     if (!peer) {
       peer = new Peer();
@@ -110,7 +143,7 @@ window.Sincronia = (() => {
   function reconectar() {
     clearTimeout(tentativa);
     tentativa = setTimeout(() => {
-      if (!peer || conexoes.some(c => c.open)) return;
+      if (!peer || negado || conexoes.some(c => c.open)) return;
       if (peer.destroyed) { peer = null; conectarControle(alvo); return; }
       if (peer.open) ligarConexao(peer.connect(PREFIXO + alvo, { reliable: true }));
     }, 2500);
@@ -141,13 +174,15 @@ window.Sincronia = (() => {
     J.ouvir((s, origem) => {
       if (origem === 'local') return enviar();
       guardarLocal(s);
-      if (papel === 'tv' && origem === 'remoto') { const json = JSON.stringify(J.snapshot()); conexoes.forEach(c => { try { if (c.open) c.send(json); } catch (e) { /* segue */ } }); }
+      if (papel === 'tv' && origem === 'remoto') { const json = JSON.stringify(J.snapshot()); liberadas().forEach(c => { try { c.send(json); } catch (e) { /* segue */ } }); }
     });
     if (noClaude) iniciarClaude();
   }
 
   return {
     iniciar, enviar, noClaude, podeCelular, abrirSalaTV, trocarCodigoTV, conectarControle, alvoSalvo,
+    temSenhaTV: () => !!senhaTV(), definirSenhaTV: (v) => gravar('quiz2026-senha-tv', String(v || '').trim()),
+    senhaSalva: senhaCtl, autorizado: () => autorizado,
     codigo: () => codigo,
     onStatus: (f) => { avisos.push(f); f(status); }
   };

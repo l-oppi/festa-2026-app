@@ -326,6 +326,26 @@ button{font:inherit;cursor:pointer}
 .ctl .sec{background:transparent;border-color:#3A322A}
 .ap{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-weight:600}
 .ap input{min-height:52px;border-radius:10px;border:2px solid #3A322A;background:#0E0C0A;color:var(--cin-texto);font-size:20px;padding:8px 12px}
+.nome-sec{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-weight:600}
+.nome-sec em{font-style:normal;font-weight:500;color:#8BD17C;font-size:14px;margin-left:6px}
+.nome-lin{display:flex;gap:8px}
+.nome-lin input{flex:1;min-width:0;min-height:52px;border-radius:10px;border:2px solid #3A322A;background:#0E0C0A;color:var(--cin-texto);font-size:20px;padding:8px 12px}
+.nome-sec.sola input:focus{border-color:var(--sola)}.nome-sec.rafa input:focus{border-color:var(--rafa)}
+.nome-lin input.oculto{-webkit-text-security:disc;text-security:disc}
+.ctl .nome-lin .olho{flex:none;width:52px;min-height:52px;padding:0;display:grid;place-items:center;background:transparent;border-color:#3A322A}
+.olho svg{width:24px;height:24px;fill:none;stroke:var(--cin-suave);stroke-width:1.8}
+.olho.aberto svg{stroke:var(--cin-acento)}
+.ctl .nome-lin .nomes{grid-column:auto;flex:none;padding:0 16px}
+.pc.apres{flex-direction:row;align-items:center;justify-content:flex-start;gap:32px}
+.pc.apres .foto.g{width:168px;height:168px;border-color:currentColor}
+.pc.apres p{font:600 56px/1 var(--serifa);margin:0 0 18px}
+.pc.apres>div>span{display:block;font-size:22px;font-weight:600;letter-spacing:.04em;opacity:.75;margin-bottom:6px}
+.pc.apres .nome-t{font-size:56px!important}
+.ctl[hidden],.conexao[hidden],.conexao [hidden]{display:none!important}
+.conexao .erro{color:#F08A7E;font-weight:600}
+.conexao input.senha{letter-spacing:normal;text-transform:none;-webkit-text-security:disc}
+.painel-cel .senha-tv{display:flex;gap:8px;margin-top:12px}
+.painel-cel .senha-tv input{flex:1;min-height:44px;border-radius:10px;border:2px solid #3A322A;background:#0E0C0A;color:#F3EBDD;font-size:18px;padding:0 12px;-webkit-text-security:disc}
 .ctl-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .ctl-prox{margin:0;color:var(--cin-suave);font-size:14px}
 .am-valor{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;background:var(--cin-cartao);font-weight:600;font-size:18px;text-align:center;color:var(--ouro)}
@@ -493,16 +513,16 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612140116"></script>
-<script src="ampliacoes.js?v=202612140116"></script>
-<script src="retrospectiva.js?v=202612140116"></script>
-<script src="estado.js?v=202612140116"></script>
-<script src="globo.js?v=202612140116"></script>
-<script src="telas.js?v=202612140116"></script>
-<script src="controle.js?v=202612140116"></script>
-<script src="editor.js?v=202612140116"></script>
-<script src="imagens.js?v=202612140116"></script>
-<script src="sincronia.js?v=202612140116"></script>
-<script src="app.js?v=202612140116"></script>
+<script src="conteudo.js?v=202612141958"></script>
+<script src="ampliacoes.js?v=202612141958"></script>
+<script src="retrospectiva.js?v=202612141958"></script>
+<script src="estado.js?v=202612141958"></script>
+<script src="globo.js?v=202612141958"></script>
+<script src="telas.js?v=202612141958"></script>
+<script src="controle.js?v=202612141958"></script>
+<script src="editor.js?v=202612141958"></script>
+<script src="imagens.js?v=202612141958"></script>
+<script src="sincronia.js?v=202612141958"></script>
+<script src="app.js?v=202612141958"></script>
 </body>
 </html>

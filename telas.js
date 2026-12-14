@@ -101,13 +101,11 @@ window.Telas = (() => {
     return `<section class="tela sda itens"><p class="kick">O Senhor dos Anéis · itens da jornada</p><h2>Dois itens para a viagem</h2>
       <div class="it2">${it.map(r => `<div>${GLIFO[r[0]]}<strong>${r[1]}</strong><span>${r[2]}</span></div>`).join('')}</div></section>`;
   }
-  // as torcidas escolhem o nome do time
+  // apresentação: cada competidor e o nome do time dele (os nomes foram escolhidos em segredo antes do quiz)
   function batismo(S) {
-    const card = (w) => { const n = S.nomes && S.nomes[w];
-      return `<div class="pc ${w} batismo"><p>Torcida do ${NOME[w]}</p>${n ? `<h3 class="nome-t">${esc(n)}</h3>` : '<h3 class="nome-t vazio">Escolhendo o nome…</h3>'}</div>`; };
-    return `<section class="tela gala placar">${logo()}<p class="kick">Antes da primeira categoria</p><h2>Cada torcida escolhe o nome do seu time</h2>
-      <div class="pcs">${card('sola')}${card('rafa')}</div>
-      <p class="pe">Combinem o nome e contem para quem está no controle</p></section>`;
+    const card = (w) => `<div class="pc ${w} apres">${foto(w, 'g')}<div><p>${NOME[w]}</p><span>Time</span><h3 class="nome-t">${esc(torcida(w))}</h3></div></div>`;
+    return `<section class="tela gala placar">${logo()}<p class="kick">Antes da primeira categoria</p><h2>Os competidores e seus times</h2>
+      <div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
   // coroação: o envelope final
   function coroacao(S) {

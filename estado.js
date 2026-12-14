@@ -10,7 +10,7 @@ window.Jogo = (() => {
   const R = [];
   R.push({ tipo: 'abertura', titulo: 'Abertura' });
   R.push({ tipo: 'regras', titulo: 'Regras da noite' });
-  R.push({ tipo: 'torcidas', titulo: 'As torcidas escolhem o nome' });
+  R.push({ tipo: 'torcidas', titulo: 'Competidores e times' });
   // título no controle: a categoria e a posição da pergunta dentro dela
   const tit = (id, k, a) => P[id].rotulo + ' · ' + (k + 1) + ' de ' + a.length;
   R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor citação', round: 1, nome: 'Melhor citação', sub: 'As frases que vocês mesmos escreveram na planilha', mundo: 'cin' });

@@ -4,9 +4,17 @@
 window.Controle = (() => {
   const J = window.Jogo;
   const { esc, NOME, torcida } = window.Telas;
-  // campos para o nome das torcidas (aparecem na tela do batismo e no menu de ajustes)
-  const nomesForm = (S, p) => ['sola', 'rafa'].map(w => `<label class="ap ${w}">Nome da Torcida do ${NOME[w]}<input type="text" maxlength="32" autocomplete="off" id="${p}-${w}" placeholder="Torcida do ${NOME[w]}" value="${esc((S.nomes && S.nomes[w]) || '')}"></label>`).join('')
-    + b('nomes-' + p, 'Salvar nomes', 'nomes');
+  // nomes dos times: cada time digita e salva o seu, que fica escondido (o olho mostra só para quem está segurando)
+  const nomesForm = (S, p) => ['sola', 'rafa'].map(w => {
+    const n = (S.nomes && S.nomes[w]) || '';
+    return `<div class="nome-sec ${w}"><label for="${p}-${w}">Time do ${NOME[w]}${n ? ' <em>salvo</em>' : ''}</label>
+      <div class="nome-lin"><input type="text" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false" class="oculto" id="${p}-${w}" placeholder="Nome do time" value="${esc(n)}">
+      <button type="button" class="olho" data-act="olho-${p}-${w}" aria-label="Mostrar ou esconder o nome">${OLHO}</button>${b('nome-' + p + '-' + w, 'Salvar', 'nomes ' + w)}</div></div>`;
+  }).join('');
+  const OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  // antes da tela de apresentação, o Controle não mostra os nomes em lugar nenhum
+  const IDX_TIMES = J.R.findIndex(r => r.tipo === 'torcidas');
+  const tor = (w) => (J.S.pos >= IDX_TIMES ? torcida(w) : 'Torcida do ' + NOME[w]);
 
   const b = (act, txt, cls, off) => `<button type="button" data-act="${act}" class="${cls || ''}" ${off ? 'disabled' : ''}>${txt}</button>`;
 
@@ -14,9 +22,9 @@ window.Controle = (() => {
     const p = J.passo(), q = J.pergunta(), f = S.fase;
     const out = [];
     if (!q) {
-      if (p.tipo === 'torcidas') out.push(nomesForm(S, 'nm'));
+      if (p.tipo === 'abertura' || p.tipo === 'regras') out.push(nomesForm(S, 'nm'));
       // revelação do Hall da Fama: o palpite certo vale 1 ponto para a torcida
-      if (p.tipo === 'revelacao') ['sola', 'rafa'].forEach(x => out.push(b('aj-t' + x + '-p', `+1 para ${esc(torcida(x))} (${S.torcida[x].pts})`, 'ok ' + x)));
+      if (p.tipo === 'revelacao') ['sola', 'rafa'].forEach(x => out.push(b('aj-t' + x + '-p', `+1 para ${esc(tor(x))} (${S.torcida[x].pts})`, 'ok ' + x)));
       out.push(b('avancar', 'Avançar', 'pri'));
       return out.join('');
     }
@@ -48,8 +56,8 @@ window.Controle = (() => {
         }
         out.push(b('trocar', 'Trocar a vez', 'sec'));
       } else if (q.tipo === 'publico') {
-        out.push(b('p-sola', `${esc(torcida('sola'))} acertou`, 'ok sola'));
-        out.push(b('p-rafa', `${esc(torcida('rafa'))} acertou`, 'ok rafa'));
+        out.push(b('p-sola', `${esc(tor('sola'))} acertou`, 'ok sola'));
+        out.push(b('p-rafa', `${esc(tor('rafa'))} acertou`, 'ok rafa'));
         out.push(b('p-ambas', 'As duas acertaram', 'ok'));
         out.push(b('p-nada', 'Ninguém acertou', 'err'));
       } else if (q.tipo === 'campainha') {
@@ -73,7 +81,7 @@ window.Controle = (() => {
     if (f === 'roubo') {
       // marque a alternativa que a torcida da vez escolheu; a certa vem marcada para quem controla
       const rb = S.atual.roubo || { vez: J.outro(S.res[q.id].quem), fora: [] };
-      out.push(`<p class="am-valor">Vez: ${esc(torcida(rb.vez))}. Qual ela escolheu?</p>`);
+      out.push(`<p class="am-valor">Vez: ${esc(tor(rb.vez))}. Qual ela escolheu?</p>`);
       (q.opcoes || []).forEach((o, k) => out.push(b('rb-' + k, `${'ABCD'[k]} · ${esc(o)}${k === q.certa ? ' ✓' : ''}`, k === q.certa ? 'ok ' + rb.vez : 'sec', rb.fora.includes(k))));
       out.push(b('roubo-nao', 'Encerrar sem ponto', 'err'));
     }
@@ -94,13 +102,13 @@ window.Controle = (() => {
       <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
       <p class="ctl-prox">${prox ? 'Depois: ' + esc(prox.titulo) : 'Última tela'}</p>
       <details class="ctl-mais"><summary>Placar: ajuste manual</summary>
-        <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', esc(torcida('sola')) + ' · pontos'], ['trafa', esc(torcida('rafa')) + ' · pontos']].map(([k, n]) => {
+        <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', esc(tor('sola')) + ' · pontos'], ['trafa', esc(tor('rafa')) + ' · pontos']].map(([k, n]) => {
           const v = k === 'sola' || k === 'rafa' ? S.placar[k] : S.torcida[k.slice(1)].pts;
           return `<div><span>${n}</span>${b('aj-' + k + '-m', '−1', 'sec')}<b>${v}</b>${b('aj-' + k + '-p', '+1', 'sec')}</div>`;
         }).join('')}</div>
         <div class="aj2">${b('tempo-zerar', 'Reiniciar cronômetro', 'sec')}${b('som', S.som ? 'Som: ligado' : 'Som: desligado', 'sec')}</div>
       </details>
-      ${p.tipo === 'torcidas' ? '' : `<details class="ctl-mais"><summary>Nomes das torcidas</summary><div class="ctl-acoes">${nomesForm(S, 'nm2')}</div></details>`}
+      ${p.tipo === 'abertura' || p.tipo === 'regras' ? '' : `<details class="ctl-mais"><summary>Nomes dos times</summary><div class="ctl-acoes">${nomesForm(S, 'nm2')}</div></details>`}
       <details class="ctl-mais"><summary>Ir para outra tela</summary>
         <ol class="ir">${J.R.map((r, i) => `<li><button type="button" data-act="ir-${i}" class="${i === S.pos ? 'atual' : ''}">${i + 1}. ${esc(r.titulo)}${r.id && S.res[r.id] ? ' ✓' : ''}</button></li>`).join('')}</ol>
         ${b('reiniciar', 'Começar o quiz do zero', 'err')}
@@ -128,10 +136,14 @@ window.Controle = (() => {
     if (act.startsWith('f-')) { const [, ok, w] = act.split('-'); return J.resultadoFinal(w, ok === 'ok'); }
     if (act.startsWith('aj-')) { const [, k, s] = act.split('-'); return J.ajuste(k, s === 'p' ? 1 : -1); }
     if (act.startsWith('ir-')) return J.irPara(Number(act.slice(3)));
-    if (act.startsWith('nomes-')) {
-      const p = act.slice(6), n = {};
-      ['sola', 'rafa'].forEach(x => { const i = document.getElementById(p + '-' + x); if (i) n[x] = i.value; });
-      return J.batizar(n);
+    if (act.startsWith('olho-')) {
+      const i = document.getElementById(act.slice(5)); if (i) i.classList.toggle('oculto');
+      const bt = document.querySelector(`[data-act="${act}"]`); if (bt) bt.classList.toggle('aberto');
+      return;
+    }
+    if (act.startsWith('nome-')) {
+      const [, p, w] = act.split('-'), i = document.getElementById(p + '-' + w);
+      return i ? J.batizar({ [w]: i.value }) : undefined;
     }
     if (act === 'salvar-apostas') {
       ['sola', 'rafa'].forEach(x => { const i = document.getElementById('ap-' + x); if (i && i.value !== '') J.aposta(x, i.value); });
@@ -165,7 +177,7 @@ window.Controle = (() => {
     const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Vale ' + q.pts + ' pt' : q.tipo === 'publico' ? '1 ponto para a torcida' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
     let fala = '';
     if (q && q.tipo === 'publico' && S.fase === 'pergunta') fala = '<p class="ap-fala">Só as torcidas: quem levantar a mão primeiro responde (ou as duas escrevem).</p>';
-    if (q && S.fase === 'roubo' && S.atual.roubo) fala = `<p class="ap-fala">Vez: ${esc(torcida(S.atual.roubo.vez))}. ${S.atual.roubo.fora.length ? 'A outra torcida errou: leia as que sobraram' : 'Leia as alternativas'}</p>`
+    if (q && S.fase === 'roubo' && S.atual.roubo) fala = `<p class="ap-fala">Vez: ${esc(tor(S.atual.roubo.vez))}. ${S.atual.roubo.fora.length ? 'A outra torcida errou: leia as que sobraram' : 'Leia as alternativas'}</p>`
       + (q.opcoes ? `<ol class="ap-ops">${q.opcoes.map((o, k) => `<li class="${k === q.certa ? 'certa' : ''} ${S.atual.roubo.fora.includes(k) ? 'fora' : ''}"><b>${'ABCD'[k]}</b> ${esc(o)}</li>`).join('')}</ol>` : '');
     if (q && q.tipo === 'sda' && S.fase === 'preparo' && !S.atual.anel) fala = `<p class="ap-fala">Pergunte ao ${NOME[J.vezAtual()]} se vai usar O Um Anel.</p>`;
     if (q && q.tipo === 'final' && S.fase === 'apostas') fala = '<p class="ap-fala">Cada um escreve a aposta em segredo e entrega para quem controla.</p>';
@@ -177,7 +189,7 @@ window.Controle = (() => {
         <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'revelacao' ? '<p class="ap-fala">Antes de mostrar: cada torcida dá um palpite. Quem escolhe filmes melhores em 2026, Sola ou Rafa? Quem acertar ganha 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
-           : p.tipo === 'torcidas' ? `<p class="ap-fala">Peça para cada torcida escolher o nome do time e passar para quem está no controle.</p><p class="ap-perg">${esc(torcida('sola'))} × ${esc(torcida('rafa'))}</p>`
+           : p.tipo === 'torcidas' ? `<p class="ap-fala">Apresente os dois competidores e revele o nome de cada time.</p><p class="ap-perg">${esc(tor('sola'))} × ${esc(tor('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
       <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>`;
