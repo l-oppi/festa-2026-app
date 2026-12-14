@@ -168,11 +168,12 @@ window.App = (() => {
       <a href="#controle" class="op"><b>Controle</b><span>Celular de quem comanda: avança, marca acertos e cuida do placar.</span></a>
       <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta, sem botões.</span></a></div>
       <p class="dica-esc">Abra este mesmo endereço em cada aparelho e escolha o papel dele. Na TV, o botão Conectar celular mostra o código e os QR codes para o Controle e o Apresentador.</p>
-      <p class="dica-esc">Preparando a noite? <a href="#ampliacao">Editor de ampliação</a>: escolha a parte de cada imagem que aparece primeiro.</p></main>`;
+      <p class="dica-esc">Preparando a noite? <a href="#imagens">Checagem de imagens</a>: o que falta e onde procurar. <a href="#ampliacao">Editor de ampliação</a>: a parte de cada imagem que aparece primeiro.</p></main>`;
   }
   function rota() {
     const h = location.hash.replace('#', '');
     if (h === 'ampliacao' || h.startsWith('ampliacao-')) { app.modo = 'editor'; return Editor.iniciar(); }
+    if (h === 'imagens') { app.modo = 'imagens'; return Imagens.iniciar(); }
     app.modo = h === 'tv' ? 'tv' : (h === 'controle' || /^controle-[A-Za-z]{4}$/.test(h)) ? 'controle' : (h === 'apresentador' || /^apresentador-[A-Za-z]{4}$/.test(h)) ? 'apresentador' : null;
     if (app.modo === 'tv') iniciarTV(); else if (app.modo === 'controle') iniciarControle(); else if (app.modo === 'apresentador') iniciarApresentador(); else escolher();
   }
