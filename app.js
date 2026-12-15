@@ -15,20 +15,8 @@ window.App = (() => {
   // tema da TV: escuro (padrão) ou claro. Guardado neste navegador; ?tema=claro na URL também liga
   try { app.tema = /tema=claro/.test(location.search) ? 'claro' : (localStorage.getItem('quiz2026-tema') || 'escuro'); } catch (e) { app.tema = 'escuro'; }
   const aplicarTema = () => document.documentElement.classList.toggle('claro', app.tema === 'claro');
-  // visual novo (prévia para aprovar): ?visual=novo liga, ?visual=antigo desliga; fica guardado neste navegador
-  try {
-    const m = location.search.match(/visual=(novo|antigo)/);
-    if (m) localStorage.setItem('quiz2026-visual', m[1]);
-    app.visual = localStorage.getItem('quiz2026-visual') || 'antigo';
-  } catch (e) { app.visual = 'antigo'; }
-  const aplicarVisual = () => document.documentElement.classList.toggle('novo', app.visual === 'novo');
-  aplicarVisual();
-  function trocarVisual() {
-    app.visual = app.visual === 'novo' ? 'antigo' : 'novo';
-    try { localStorage.setItem('quiz2026-visual', app.visual); } catch (e) { /* sem armazenamento */ }
-    aplicarVisual(); const b = $('#b-visual'); if (b) b.textContent = app.visual === 'novo' ? 'Visual antigo' : 'Visual novo';
-    if (app.modo === 'tv') desenharTV(J.S);
-  }
+  // visual aprovado em 15/12 (antes era uma prévia ligada por botão): as regras dele estão em novo.css, sob html.novo
+  document.documentElement.classList.add('novo');
   function trocarTema() {
     app.tema = app.tema === 'claro' ? 'escuro' : 'claro';
     try { localStorage.setItem('quiz2026-tema', app.tema); } catch (e) { /* sem armazenamento */ }
@@ -93,18 +81,16 @@ window.App = (() => {
         <label class="arq">Logo do clube<input type="file" id="b-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
         ${app.logo ? '<button type="button" id="b-semlogo">Tirar logo</button>' : ''}
         <button type="button" id="b-tema">${app.tema === 'claro' ? 'Modo escuro' : 'Modo claro'}</button>
-        <button type="button" id="b-visual">${app.visual === 'novo' ? 'Visual antigo' : 'Visual novo'}</button>
         <button type="button" id="b-ajuda">Atalhos</button></div>
       <div class="painel-cel" id="painel-cel" hidden></div>
       <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém · no roubo: 1 a 4 é a alternativa que a torcida escolheu</p></div>`;
     aplicarTema(); escalar(); addEventListener('resize', escalar);
-    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); if (e.key.toLowerCase() === 'v' && !e.target.closest('input, textarea')) return trocarVisual(); C.teclado(e); }); }
+    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); C.teclado(e); }); }
     desenharTV(J.S);
     let parado;
     addEventListener('mousemove', () => { $('#barra').classList.add('vis'); clearTimeout(parado); parado = setTimeout(() => $('#barra').classList.remove('vis'), 2500); });
     $('#b-cheia').onclick = () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* sem tela cheia */ } tom([1], 0.01); };
     $('#b-tema').onclick = trocarTema;
-    $('#b-visual').onclick = trocarVisual;
     $('#b-ajuda').onclick = () => { const a = $('#ajuda'); a.hidden = !a.hidden; };
     $('#b-ctl').onclick = () => { try { window.open(location.href.split('#')[0] + '#controle', 'controle-quiz', 'width=460,height=860'); } catch (e) { /* bloqueado */ } };
     const bc = $('#b-cel'); if (bc) bc.onclick = () => { const p = $('#painel-cel'); p.hidden = !p.hidden; if (!p.hidden) painelCelular(); };
@@ -189,8 +175,8 @@ window.App = (() => {
       <p>Usando no mesmo computador da TV? Não precisa de código nem senha: tudo já está ligado.</p></form>`;
     $('#f-cod').onsubmit = (e) => { e.preventDefault(); if (!Y.conectarControle($('#i-cod').value, $('#i-senha').value)) $('#i-cod').focus(); else { const el = $('#ctl'); if (el) el.hidden = true; } };
     if (doLink) { const el = $('#ctl'); if (el) el.hidden = true; Y.conectarControle(doLink); }
-    // visual novo: no mesmo computador da TV o painel fica recolhido atrás de um botão
-    else if (app.visual === 'novo') {
+    // no mesmo computador da TV o painel fica recolhido atrás de um botão
+    else {
       cx.classList.add('recolhida');
       cx.insertAdjacentHTML('afterbegin', '<button type="button" class="abrir-cx">Conectar a uma TV pelo código</button>');
       cx.querySelector('.abrir-cx').onclick = () => cx.classList.remove('recolhida');

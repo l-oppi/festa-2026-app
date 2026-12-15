@@ -1,7 +1,6 @@
 /* =====================================================================
-   VISUAL NOVO (prévia) — só vale com html.novo
-   Liga pelo botão "Visual novo" na barra da TV, pela tecla V ou por ?visual=novo
-   Nada aqui muda o visual original enquanto a classe não estiver ligada
+   VISUAL NOVO — aprovado em 15/12/2026; o app.js sempre liga html.novo
+   (as regras ficaram separadas do index.html para dar para comparar com o original)
    ===================================================================== */
 
 /* ---------- 1. Leitura do sofá: nada abaixo de 22px, perguntas maiores ---------- */
@@ -46,7 +45,7 @@ html.novo .cron b{font:700 92px/.9 'Big Shoulders Display',Impact,sans-serif}
 html.novo .roubo .cron b{font-size:50px}
 html.novo .cron span{margin-top:4px}
 html.novo .ret-nums b{font:700 104px/.95 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
-html.novo .ret-n b{font:700 100px/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
+html.novo .ret-n b{font:700 84px/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
 html.novo .ret-barras .v{font:700 56px 'Big Shoulders Display',Impact,sans-serif}
 html.novo .ret-barras .a{font:700 34px 'Big Shoulders Display',Impact,sans-serif}
 
@@ -86,3 +85,15 @@ html.novo .pc .grande{margin:auto 0}
 html.novo .conexao.recolhida form{display:none}
 html.novo .conexao .abrir-cx{display:none}
 html.novo .conexao.recolhida .abrir-cx{display:block;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:var(--cin-suave);font-weight:600}
+
+/* ---------- linha de ingressos na mesma altura em todas as telas (a da pergunta com cena) ---------- */
+html.novo .tela>footer{margin-bottom:-22px}
+html.novo .ret-fatos{gap:6px}
+html.novo .ret-fatos div{padding-top:6px}
+/* com as letras maiores, o cartão da Retrospectiva ganha largura e o globo encolhe um pouco */
+html.novo .retro{grid-template-columns:540px 1fr;column-gap:48px}
+html.novo .retro .globo{width:540px;height:540px}
+html.novo .ret-card{gap:8px}
+html.novo .ret-card h1{font-size:56px}
+html.novo .ret-fatos dd{line-height:1.2}
+html.novo .ret-card .sub{line-height:1.3}
