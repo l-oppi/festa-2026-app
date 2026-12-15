@@ -46,7 +46,7 @@ window.QUIZ = (() => {
   const ampliada = [
     ['Blade Runner', 'o olho que reflete as chamas da cidade, na abertura', '50% 50%'],
     ['Taxi Driver', 'o letreiro amarelo do táxi', '50% 50%'],
-    ['Pulp Fiction', 'o brilho dourado saindo da maleta', '50% 50%'],
+    ['Pulp Fiction', 'a dança no Jack Rabbit Slim’s', '50% 50%'],
     ['Full Metal Jacket', 'o capacete com “Born to Kill”', '50% 50%'],
     ['12 Angry Men', 'o canivete cravado na mesa', '50% 50%'],
     ['Cidade de Deus', 'a galinha fugindo', '50% 50%'],
@@ -60,7 +60,7 @@ window.QUIZ = (() => {
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
     ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
     ['Campainha', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
-    ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero em Personagens, em 2022.', 'Aneis do Poder 1 2'],
+    ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2'],
     ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
@@ -131,7 +131,8 @@ window.QUIZ = (() => {
 
   const rh = hall.map((h, i) => add({
     id: 'hall' + (i + 1), round: 'hall', tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], pts: 1, rodape: 'Sola e Rafa na campainha', tempo: 30
+    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], pts: 1, tempo: 30,
+    parcial: i === 4 ? 2 : 0   // convidados: um nome vale 1, os dois valem 2
   }));
 
   const r3 = ampliada.map((c, i) => add({
@@ -139,7 +140,7 @@ window.QUIZ = (() => {
     id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: 'ambos',
     rotulo: 'Melhor fotografia', kind: 'De que filme é esta cena?',
     q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 4, foco: c[2], filme: c[3] || c[0],
-    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', rodape: 'Quem souber primeiro responde', tempo: 40
+    frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', tempo: 40
   }));
 
   // Prêmio do Público: só as torcidas jogam. Filmes conhecidos, a cena vai abrindo como na Melhor fotografia.
@@ -158,7 +159,7 @@ window.QUIZ = (() => {
     id: 'pub' + (i + 1), round: 'publico', tipo: 'publico', mundo: 'cin', vez: 'ambos',
     rotulo: 'Prêmio do Público', kind: 'De que filme é esta cena?',
     q: '', a: c[0], nota: '', pts: 1, foco: c[1], filme: c[0],
-    frame: 'frame-publico-' + slug(c[0]) + '.jpg', rodape: 'Mão levantada ou no papel', tempo: 30
+    frame: 'frame-publico-' + slug(c[0]) + '.jpg', tempo: 30
   }));
 
   const r4 = jornada.map((e, ei) => ({
@@ -172,7 +173,7 @@ window.QUIZ = (() => {
 
   const fin = add({
     id: 'final', round: 5, tipo: 'final', mundo: 'monte', vez: 'ambos',
-    rotulo: 'Monte da Perdição · o prêmio final', kind: 'Pergunta final',
+    rotulo: 'Monte da Perdição', kind: 'Pergunta final',
     q: 'Descreva os três cameos de Peter Jackson na trilogia estendida, um por filme.', a: 'Cenoura · lança · pirata',
     nota: 'A Sociedade: cenoura em Bree. As Duas Torres: lança no Abismo de Helm. O Retorno do Rei: pirata atingido por Legolas. Só vale com os três.',
     img: { tipo: 'cena', arq: 'cena-sda-cameo-peter-jackson.jpg' }, tempo: 60

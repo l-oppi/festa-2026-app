@@ -23,8 +23,8 @@ window.Controle = (() => {
     const out = [];
     if (!q) {
       if (p.tipo === 'abertura' || p.tipo === 'regras') out.push(nomesForm(S, 'nm'));
-      // revelação do Hall da Fama: o palpite certo vale 1 ponto para a torcida
-      if (p.tipo === 'revelacao') ['sola', 'rafa'].forEach(x => out.push(b('aj-t' + x + '-p', `+1 para ${esc(tor(x))} (${S.torcida[x].pts})`, 'ok ' + x)));
+      // revelação do Hall da Fama: marque a torcida que acertou o palpite (+1 da torcida; tocar de novo desfaz)
+      if (p.tipo === 'revelacao') ['sola', 'rafa'].forEach(x => out.push(b('pp-' + x, `${S.palpite && S.palpite[x] ? '✓ ' : ''}${esc(tor(x))} acertou o palpite`, (S.palpite && S.palpite[x] ? 'ok ' : 'sec ') + x)));
       out.push(b('avancar', 'Avançar', 'pri'));
       return out.join('');
     }
@@ -61,8 +61,11 @@ window.Controle = (() => {
         out.push(b('p-ambas', 'As duas acertaram', 'ok'));
         out.push(b('p-nada', 'Ninguém acertou', 'err'));
       } else if (q.tipo === 'campainha') {
-        out.push(b('c-sola', 'Sola acertou', 'ok sola'));
-        out.push(b('c-rafa', 'Rafa acertou', 'ok rafa'));
+        if (q.parcial) ['sola', 'rafa'].forEach(x => {
+          out.push(b('c-' + x + '-' + q.parcial, `${NOME[x]} acertou os ${q.parcial} (+${q.parcial})`, 'ok ' + x));
+          out.push(b('c-' + x + '-1', `${NOME[x]} acertou 1 (+1)`, 'sec ' + x));
+        });
+        else { out.push(b('c-sola', 'Sola acertou', 'ok sola')); out.push(b('c-rafa', 'Rafa acertou', 'ok rafa')); }
         if (q.id === 'nota' || q.id === 'desempate') out.push(b('c-empate', 'Empate (1 para cada)', 'sec'));
         out.push(b('c-nada', 'Ninguém acertou', 'err'));
       } else if (q.tipo === 'livre') {
@@ -129,7 +132,8 @@ window.Controle = (() => {
     if (act === 'palantir') return J.palantir();
     if (act === 'trocar') return J.trocarVez();
     if (act === 'som') return J.som();
-    if (act.startsWith('c-')) return J.campainha({ sola: 'sola', rafa: 'rafa', empate: 'empate', nada: null }[act.slice(2)]);
+    if (act.startsWith('pp-')) return J.palpite(act.slice(3));
+    if (act.startsWith('c-')) { const [, w, n] = act.split('-'); return J.campainha({ sola: 'sola', rafa: 'rafa', empate: 'empate', nada: null }[w], n ? Number(n) : undefined); }
     if (act.startsWith('am-')) { const [, r, w] = act.split('-'); return r === 'ok' ? J.ampAcertou(w) : J.ampErrou(w); }
     if (act.startsWith('p-')) return J.publico({ sola: 'sola', rafa: 'rafa', ambas: 'ambas', nada: null }[act.slice(2)]);
     if (act.startsWith('l-')) return J.livre(act.slice(2), 1);
@@ -163,7 +167,7 @@ window.Controle = (() => {
     const mapa = { arrowright: 'avancar', pagedown: 'avancar', arrowleft: 'voltar', pageup: 'voltar', ' ': 'tempo', a: 'acertou', e: 'errou', u: 'desfazer', t: 'trocar' };
     const q = J.pergunta();
     if (J.S.fase === 'roubo' && ['1', '2', '3', '4'].includes(k)) { e.preventDefault(); return agir('rb-' + (Number(k) - 1)); }
-    if (q && q.tipo === 'campainha' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
+    if (q && q.tipo === 'campainha' && !q.parcial && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
     if (q && q.tipo === 'ampliada' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'am-ok-sola', 2: 'am-ok-rafa', 0: 'c-nada' }[k]);
     if (q && q.tipo === 'publico' && J.S.fase === 'pergunta' && ['1', '2', '3', '0'].includes(k)) return agir({ 1: 'p-sola', 2: 'p-rafa', 3: 'p-ambas', 0: 'p-nada' }[k]);
     if (mapa[k]) { e.preventDefault(); agir(mapa[k]); }
@@ -188,7 +192,8 @@ window.Controle = (() => {
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
-           : p.tipo === 'revelacao' ? '<p class="ap-fala">Antes de mostrar: cada torcida dá um palpite. Quem escolhe filmes melhores em 2026, Sola ou Rafa? Quem acertar ganha 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
+           : p.tipo === 'palpite' ? '<p class="ap-fala">Cada torcida dá um palpite: quem escolhe filmes melhores em 2026, Sola ou Rafa? Anote os palpites e avance para revelar.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
+           : p.tipo === 'revelacao' ? '<p class="ap-fala">Marque a torcida (ou as duas) que acertou o palpite: vale 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'torcidas' ? `<p class="ap-fala">Apresente os dois competidores e revele o nome de cada time.</p><p class="ap-perg">${esc(tor('sola'))} × ${esc(tor('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}

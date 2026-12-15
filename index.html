@@ -89,6 +89,21 @@ button{font:inherit;cursor:pointer}
 .duelo em{font-style:normal;font-size:40px;color:var(--texto2)}
 .data{margin:0;font-size:24px;color:var(--texto2)}
 .coroa{justify-content:center;align-items:center;padding:96px 240px 56px}
+.coroa{padding:96px 160px 0;justify-content:flex-end}
+.env-anim{position:relative;width:900px;height:600px;flex:none;overflow:hidden}
+.env-costas{position:absolute;left:0;right:0;bottom:0;height:290px;background:#C9B48A;border-radius:10px 10px 0 0}
+.env-costas::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:170px;background:#BFA97D;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.papel{position:absolute;left:48px;right:48px;bottom:20px;height:470px;background:#FFFCF4;color:var(--tinta);border-radius:8px;box-shadow:0 -6px 30px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:40px 40px 0;text-align:center;
+  animation:sai-envelope 1.9s cubic-bezier(.2,.8,.2,1) .7s both}
+@keyframes sai-envelope{from{transform:translateY(270px)}to{transform:translateY(-110px)}}
+.papel .env-k{margin:0;font-size:26px;font-weight:600;color:#6B5E4C}
+.papel h1{margin:0;font:600 120px/1 var(--serifa);color:var(--tinta);padding-bottom:8px;border-bottom:8px solid transparent;max-width:100%}
+.papel h1.sola{border-color:var(--sola-forte)}.papel h1.rafa{border-color:var(--rafa-forte)}
+.papel .nota{margin:6px 0 0;font-size:24px;color:#6B5E4C}
+.papel .estatueta{display:none}
+.env-frente{position:absolute;left:0;right:0;bottom:0;height:290px;background:#E6D5AE;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:0 0 10px 10px;filter:drop-shadow(0 -2px 0 rgba(0,0,0,.08))}
+.lacre.env-lacre{top:auto;left:50%;bottom:94px;margin-left:-28px}
 .lamp.solta{position:absolute;top:28px;left:220px;right:220px}
 .envelope.grande{flex:none;width:760px;text-align:center;padding:56px 56px 44px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .envelope.grande .lacre{left:50%;margin-left:-28px}
@@ -229,6 +244,7 @@ button{font:inherit;cursor:pointer}
 .env-res i.sola{background:var(--sola-forte)}.env-res i.rafa{background:var(--rafa-forte)}
 .env-res i.ambas{background:linear-gradient(90deg,var(--sola-forte) 50%,var(--rafa-forte) 50%)}
 .envelope.grande .env-res{justify-content:center}
+.pc.hall h3{font-size:38px!important;white-space:nowrap}.hall-pts{margin-top:28px}.hall-pts .env-res{margin:0;padding:14px 22px;border:0;border-radius:12px;background:var(--creme);display:inline-flex;font-size:28px}
 .sda .envelope{background:#EFE3C6}
 .preparo .corpo-centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
 .preparo h1{font-size:88px}
@@ -513,16 +529,16 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612142255"></script>
-<script src="ampliacoes.js?v=202612142255"></script>
-<script src="retrospectiva.js?v=202612142255"></script>
-<script src="estado.js?v=202612142255"></script>
-<script src="globo.js?v=202612142255"></script>
-<script src="telas.js?v=202612142255"></script>
-<script src="controle.js?v=202612142255"></script>
-<script src="editor.js?v=202612142255"></script>
-<script src="imagens.js?v=202612142255"></script>
-<script src="sincronia.js?v=202612142255"></script>
-<script src="app.js?v=202612142255"></script>
+<script src="conteudo.js?v=202612142341"></script>
+<script src="ampliacoes.js?v=202612142341"></script>
+<script src="retrospectiva.js?v=202612142341"></script>
+<script src="estado.js?v=202612142341"></script>
+<script src="globo.js?v=202612142341"></script>
+<script src="telas.js?v=202612142341"></script>
+<script src="controle.js?v=202612142341"></script>
+<script src="editor.js?v=202612142341"></script>
+<script src="imagens.js?v=202612142341"></script>
+<script src="sincronia.js?v=202612142341"></script>
+<script src="app.js?v=202612142341"></script>
 </body>
 </html>

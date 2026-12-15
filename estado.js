@@ -21,14 +21,15 @@ window.Jogo = (() => {
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022, valendo 1 ponto na campainha', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
+  R.push({ tipo: 'palpite', titulo: 'Hall da Fama · Quem escolhe melhor? (palpites)' });
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
-  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Sola e Rafa descansam. A cena vai abrindo e cada acerto vale 1 ponto para a torcida', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Quebrando a quarta parede.', mundo: 'cin' });
   Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: 'Um detalhe de um filme do clube. A cena vai abrindo até alguém acertar', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: '', mundo: 'cin' });
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
-  R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição. Só vale o filme, versão estendida', mundo: 'sda' });
+  R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição', mundo: 'sda' });
   R.push({ tipo: 'itens', titulo: 'O Senhor dos Anéis · Itens da jornada' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });
@@ -36,7 +37,7 @@ window.Jogo = (() => {
   });
   R.push({ tipo: 'placar', titulo: 'Placar · depois de O Senhor dos Anéis' });
   // retrospectiva: volta ao mundo, ano a ano, recordes e livros (sem pontos)
-  R.push({ tipo: 'divisor', titulo: 'Retrospectiva', nome: 'Retrospectiva', cat: 'Clube do Filme Sofinha', sub: 'Desde 2022: 181 filmes, 18 livros e uma volta ao mundo', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Retrospectiva', nome: 'Retrospectiva', cat: 'Clube do Filme Sofinha', sub: '', mundo: 'cin' });
   R.push({ tipo: 'retro', parte: 'mundo', titulo: 'Retrospectiva · A volta ao mundo' });
   window.RETRO.paradas.forEach((p, i) => R.push({ tipo: 'retro', parte: 'parada', i, titulo: 'Retrospectiva · ' + p.nome }));
   R.push({ tipo: 'retro', parte: 'anos', titulo: 'Retrospectiva · Ano a ano' });
@@ -45,7 +46,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Monte da Perdição · pergunta final' });
   R.push({ tipo: 'pergunta', id: Z.des, titulo: 'Desempate (só se empatar)' });
-  R.push({ tipo: 'placar', titulo: 'Placar final' });
+  R.push({ tipo: 'coroacao', quem: 'torcida', titulo: 'A torcida campeã' });
   R.push({ tipo: 'coroacao', titulo: 'Coroação' });
 
   // ---------------- estado ----------------
@@ -197,14 +198,22 @@ window.Jogo = (() => {
     });
   }
   const vezRoubo = () => (S.atual.roubo ? S.atual.roubo.vez : null);
-  function campainha(w) { // w: 'sola' | 'rafa' | 'empate' | null
+  function campainha(w, pts) { // w: 'sola' | 'rafa' | 'empate' | null; pts: só quando a resposta vale por partes
     const q = pergunta(); if (!q) return;
     mudar(s => {
-      const v = q.pts || 1;
+      const v = pts || q.pts || 1;
       if (w === 'empate') { s.placar.sola += 1; s.placar.rafa += 1; }
       else if (w) s.placar[w] += v;
-      s.res[q.id] = { quem: w, ok: !!w, pts: w === 'empate' ? 1 : (w ? v : 0) };
+      s.res[q.id] = { quem: w, ok: !!w, pts: w === 'empate' ? 1 : (w ? v : 0), parcial: q.parcial && w && w !== 'empate' ? v : undefined };
       s.fase = 'revelacao'; s.timer.running = false;
+    });
+  }
+  // Hall da Fama: o palpite certo de cada torcida (quem escolhe filmes melhores) vale 1 ponto da torcida; tocar de novo desfaz
+  function palpite(w) {
+    mudar(s => {
+      s.palpite = Object.assign({}, s.palpite);
+      s.palpite[w] = !s.palpite[w];
+      s.torcida[w].pts += s.palpite[w] ? 1 : -1;
     });
   }
   function publico(quem) { // Prêmio do Público: 'sola' | 'rafa' | 'ambas' | null (torcida, não jogador)
@@ -275,7 +284,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
-    irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, publico, livre, ampAcertou, ampErrou,
+    irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
     anel, palantir, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

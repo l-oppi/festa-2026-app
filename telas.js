@@ -53,7 +53,7 @@ window.Telas = (() => {
   function ingressos(q) {
     const ids = J.R.filter(r => r.tipo === 'pergunta' && J.P[r.id].round === q.round && J.P[r.id].etapa === q.etapa).map(r => r.id);
     const i = ids.indexOf(q.id), n = ids.length;
-    if (n < 2 || i < 0) return '';
+    if (n < 2 || i < 0 || q.round === 5) return '';   // pergunta final e desempate não têm ingressos
     return `<ol class="ingressos" aria-label="Pergunta ${i + 1} de ${n}">${ids.map((_, k) =>
       `<li class="${k < i ? 'usado' : k === i ? 'atual' : ''}"></li>`).join('')}</ol>`;
   }
@@ -72,7 +72,7 @@ window.Telas = (() => {
         <div class="lamp lado e">${lampadas(7)}</div><div class="lamp lado d">${lampadas(7)}</div>
         <div class="let-texto"><p>Clube do Filme Sofinha apresenta</p><h1>Quiz de<br>fim de ano</h1></div></div>
       <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
-      <p class="data">19 de dezembro de 2026 · seis categorias, um campeão</p></section>`;
+      <p class="data">19 de dezembro de 2026</p></section>`;
   }
   function regras() {
     const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
@@ -83,18 +83,27 @@ window.Telas = (() => {
   }
   function divisor(p) {
     const cortina = p.mundo === 'cin' ? '<div class="cortina e"></div><div class="cortina d"></div>' : '';
-    return `<section class="tela ${p.mundo === 'cin' ? 'gala' : p.mundo} divisor">${cortina}<div class="div-texto">${p.cat ? `<p class="kick">${esc(p.cat)}</p>` : ''}<h1>${esc(p.nome)}</h1><p class="sub">${esc(p.sub)}</p></div></section>`;
+    return `<section class="tela ${p.mundo === 'cin' ? 'gala' : p.mundo} divisor">${cortina}<div class="div-texto">${p.cat ? `<p class="kick">${esc(p.cat)}</p>` : ''}<h1>${esc(p.nome)}</h1>${p.sub ? `<p class="sub">${esc(p.sub)}</p>` : ''}</div></section>`;
   }
   function placar(S, titulo) {
     const card = (w) => `<div class="pc ${w}"><h3>${NOME[w]}</h3><b class="grande">${num(S.placar[w])}</b>
       <p>${esc(torcida(w))}<span>${S.torcida[w].pts} ${S.torcida[w].pts === 1 ? 'ponto' : 'pontos'} da torcida</span></p></div>`;
     return `<section class="tela gala placar">${logo()}<p class="kick">${esc((s => s.charAt(0).toUpperCase() + s.slice(1))(titulo.replace('Placar · ', '')))}</p><h2>Placar</h2><div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
-  function revelacaoHall() {
-    const c = (w, m, rest) => `<div class="pc ${w}"><h3>Filmes do ${NOME[w]} em 2026</h3><b class="grande">${m}</b><p>${rest}</p></div>`;
+  // Hall da Fama: primeiro só os títulos (as torcidas dão o palpite), depois os números e quem acertou
+  function palpiteHall() {
+    const c = (w) => `<div class="pc ${w} hall so-titulo"><h3>Filmes do ${NOME[w]} em 2026</h3></div>`;
+    return `<section class="tela gala placar"><p class="kick">Hall da Fama</p><h2>Quem escolhe filmes melhores?</h2>
+      <div class="pcs">${c('sola')}${c('rafa')}</div></section>`;
+  }
+  function revelacaoHall(S) {
+    const c = (w, m, rest) => `<div class="pc ${w} hall"><h3>Filmes do ${NOME[w]} em 2026</h3><b class="grande">${m}</b><p>${rest}</p></div>`;
+    const ac = ['sola', 'rafa'].filter(w => S.palpite && S.palpite[w]);
+    const pts = ac.length === 2 ? '<p class="env-res"><i class="ambas"></i>+1 ponto para cada torcida</p>'
+      : ac.length ? `<p class="env-res"><i class="${ac[0]}"></i>+1 ponto · ${esc(torcida(ac[0]))}</p>` : '';
     return `<section class="tela gala placar"><p class="kick">Hall da Fama · a revelação</p><h2>Quem escolhe filmes melhores</h2>
       <div class="pcs">${c('sola', '8,46', 'Média de 19 filmes. Desde 2022: 7,51')}${c('rafa', '7,92', 'Média de 18 filmes. Desde 2022: 7,83')}</div>
-      <p class="pe">Antes de mostrar, cada torcida dá um palpite. Quem acertar ganha 1 ponto da torcida</p></section>`;
+      ${pts ? `<div class="hall-pts">${pts}</div>` : ''}</section>`;
   }
   function itens() {
     const it = [['palantir', 'Palantír', 'Pede uma dica na hora da pergunta. Um para cada jogador'], ['anel', 'O Um Anel', 'Anuncie antes de ver a pergunta. Acerto vale o dobro; erro tira os pontos da pergunta']];
@@ -104,19 +113,29 @@ window.Telas = (() => {
   // apresentação: cada competidor e o nome do time dele (os nomes foram escolhidos em segredo antes do quiz)
   function batismo(S) {
     const card = (w) => `<div class="pc ${w} apres">${foto(w, 'g')}<div><p>${NOME[w]}</p><span>Time</span><h3 class="nome-t">${esc(torcida(w))}</h3></div></div>`;
-    return `<section class="tela gala placar">${logo()}<p class="kick">Antes da primeira categoria</p><h2>Os competidores e seus times</h2>
+    return `<section class="tela gala placar">${logo()}<h2>Os competidores e seus times</h2>
       <div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
   // coroação: o envelope final
-  function coroacao(S) {
+  // revelações finais: o papel sai do envelope (primeiro a torcida campeã, depois o campeão)
+  function coroacao(S, p) {
     const c = J.campeao();
-    const nome = c.duelo ? NOME[c.duelo] : 'Empate';
-    const tor = c.torcida ? 'Torcida campeã: ' + esc(torcida(c.torcida)) : 'As torcidas empataram';
-    return `<section class="tela gala coroa"><div class="cortina e"></div><div class="cortina d"></div>${logo()}
+    let k, nome, cor, nota;
+    if (p.quem === 'torcida') {
+      k = 'E a torcida campeã é'; cor = c.torcida || 'ambas';
+      nome = c.torcida ? esc(torcida(c.torcida)) : 'Empate entre as torcidas';
+      nota = `${pontos(S.torcida.sola.pts)} a ${pontos(S.torcida.rafa.pts)}`;
+    } else {
+      k = 'E o campeão do Clube do Filme 2026 é'; cor = c.duelo || 'ambas';
+      nome = c.duelo ? NOME[c.duelo] : 'Empate'; nota = `${num(S.placar.sola)} a ${num(S.placar.rafa)}`;
+    }
+    return `<section class="tela gala coroa">${logo()}
       <div class="lamp topo solta">${lampadas(22)}</div>
-      <div class="envelope grande"><i class="lacre" aria-hidden="true"></i>${estatueta}
-        <p class="env-k">E o campeão do Clube do Filme 2026 é</p><h1 class="${c.duelo || ''}">${nome}</h1>
-        <p class="nota">${num(S.placar.sola)} a ${num(S.placar.rafa)} · ${tor}</p></div></section>`;
+      <div class="env-anim" aria-live="polite">
+        <div class="env-costas"></div>
+        <div class="papel">${p.quem === 'torcida' ? '' : estatueta}<p class="env-k">${k}</p><h1 class="${cor}">${nome}</h1><p class="nota">${nota}</p></div>
+        <div class="env-frente"></div><i class="lacre env-lacre" aria-hidden="true"></i>
+      </div></section>`;
   }
 
   // ---------------- mapa da jornada ----------------
@@ -178,6 +197,7 @@ window.Telas = (() => {
     if (r.publico) return r.quem === 'ambas' ? linha('ambas', '+1 ponto para cada torcida') : r.quem ? linha(r.quem, '+1 ponto · ' + esc(torcida(r.quem))) : linha('', 'Nenhuma torcida acertou');
     if (r.livre) return linha('', `Sola acertou ${r.livre.sola} · Rafa acertou ${r.livre.rafa}`);
     if (r.quem === 'empate') return linha('ambas', 'Empate');
+    if (r.parcial) return linha(r.quem, `${NOME[r.quem]} acertou ${r.parcial >= q.parcial ? 'os dois' : 'um dos dois'} · +${r.parcial}`);
     if (r.fora) return linha('', 'Os dois erraram');
     if (!r.quem) return linha('', 'Ninguém acertou');
     if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
@@ -225,7 +245,7 @@ window.Telas = (() => {
         const mostra = f === 'revelacao' || r[w] != null;
         return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? 'Aposta: ?' : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
       };
-      return `<section class="tela monte final"><p class="kick ac">O prêmio final · aposta</p><h1>Monte da Perdição</h1>
+      return `<section class="tela monte final"><p class="kick ac">A aposta</p><h1>Monte da Perdição</h1>
         ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde</p>'}
         <div class="apostas">${card('sola')}${card('rafa')}</div></section>`;
     }
@@ -289,7 +309,7 @@ window.Telas = (() => {
       const pa = RT.paradas[p.i];
       const lista = pa.paises ? `<ul class="ret-paises">${pa.paises.map(x => `<li>${esc(x[0])} <b>${x[1]}</b></li>`).join('')}</ul>` : '';
       return `<section class="tela gala retro">${globo({ luz: RT.filmes, foco: pa.foco, alvo: pa.alvo })}
-        <div class="ret-card"><p class="kick">${esc(pa.regiao)}</p><h1>${esc(pa.nome)}</h1>
+        <div class="ret-card"><h1>${esc(pa.nome)}</h1>
           <p class="ret-n"><b>${pa.n}</b><span>${pa.n === 1 ? 'filme' : 'filmes'}</span></p>
           ${pa.sub ? `<p class="sub">${esc(pa.sub)}</p>` : ''}${lista}${fatos(pa.fatos)}${rotaRetro(p.i)}</div></section>`;
     }
@@ -329,10 +349,11 @@ window.Telas = (() => {
       case 'torcidas': return batismo(S);
       case 'divisor': return divisor(p);
       case 'placar': return placar(S, p.titulo);
-      case 'revelacao': return revelacaoHall();
+      case 'palpite': return palpiteHall();
+      case 'revelacao': return revelacaoHall(S);
       case 'itens': return itens();
       case 'mapa': return mapa(S, p);
-      case 'coroacao': return coroacao(S);
+      case 'coroacao': return coroacao(S, p);
       case 'retro': return retro(S, p);
       case 'pergunta': return telaPergunta(S, J.P[p.id]);
     }
