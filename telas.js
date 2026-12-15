@@ -229,10 +229,13 @@ window.Telas = (() => {
         : `<h2 class="resp">${esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
       // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
+      // Senhor dos Anéis: a cena ocupa a tela como na Melhor fotografia, com um leve assentar no lugar do zoom
+      const grande = q.tipo === 'sda' && q.img;
       const c = zoom ? ampCfg(q) : null;
       const img = zoom ? `<div class="amp">${imagem(q.frame, 'frame', `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"`)}</div>`
+        : grande ? `<div class="amp">${imagem(q.img.arq, 'frame', 'style="--z0:1.06;--foco:50% 50%"')}</div>`
         : q.img ? imagem(q.img.arq, q.img.tipo) : '';
-      const formato = img ? (zoom ? 'frame zoom' : q.img.tipo) : 'sem';
+      const formato = img ? (zoom ? 'frame zoom' : grande ? 'frame zoom grande' : q.img.tipo) : 'sem';
       return `<section class="tela ${mundoCls(q)} revela ${formato}">${head}
         <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}${selo(S, q)}</div>${img}</div>
         <footer>${ingressos(q)}</footer></section>`;
