@@ -117,8 +117,7 @@ window.Telas = (() => {
     return `<section class="tela gala placar">${logo()}<h2>Os competidores e seus times</h2>
       <div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
-  // coroação: o envelope final
-  // revelações finais: o papel sai do envelope (primeiro a torcida campeã, depois o campeão)
+  // revelações finais: primeiro a torcida campeã, depois o campeão
   function coroacao(S, p) {
     const c = J.campeao();
     let k, nome, cor, nota;
@@ -130,13 +129,12 @@ window.Telas = (() => {
       k = 'E o campeão do Clube do Filme 2026 é'; cor = c.duelo || 'ambas';
       nome = c.duelo ? NOME[c.duelo] : 'Empate'; nota = `${num(S.placar.sola)} a ${num(S.placar.rafa)}`;
     }
-    return `<section class="tela gala coroa">${logo()}
+    // o card do envelope aberto, entre as cortinas (o nome do time pode ser longo: letra menor)
+    const longo = String(nome).length > 12 ? ' longo' : '';
+    return `<section class="tela gala coroa"><div class="cortina e"></div><div class="cortina d"></div>${logo()}
       <div class="lamp topo solta">${lampadas(22)}</div>
-      <div class="env-anim" aria-live="polite">
-        <div class="env-costas"></div>
-        <div class="papel">${p.quem === 'torcida' ? '' : estatueta}<p class="env-k">${k}</p><h1 class="${cor}">${nome}</h1><p class="nota">${nota}</p></div>
-        <div class="env-frente"></div><i class="lacre env-lacre" aria-hidden="true"></i>
-      </div></section>`;
+      <div class="envelope grande"><i class="lacre" aria-hidden="true"></i>${p.quem === 'torcida' ? '' : estatueta}
+        <p class="env-k">${k}</p><h1 class="${cor}${longo}">${nome}</h1><p class="nota">${nota}</p></div></section>`;
   }
 
   // ---------------- mapa da jornada ----------------
