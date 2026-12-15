@@ -10,10 +10,10 @@ window.QUIZ = (() => {
   const citacoes = [
     [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', ''],
     [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', ''],
-    [1, 1, '“If Marsellus knew about this incident, I’d be in as much truble as you. I seriously doubt that...”', 'Pulp Fiction', ''],
+    [1, 1, '“Fist my Bump! 🤜🤛”', 'Project Hail Mary', ''],
     [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Um dos quatro filmes com 10 nas seis notas.'],
-    [2, 2, '“Tortoise? What’s that? You know whata turtle is? Of Course! Same thing.”', 'Blade Runner', ''],
+    [2, 2, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
     [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'O primeiro filme do ano.'],
     [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', ''],
     [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', ''],
@@ -188,11 +188,11 @@ window.QUIZ = (() => {
   // e: as 3 erradas. c (opcional): o texto curto da certa, quando a resposta da pergunta é longa.
   const ALT = {
     cit1: { e: ['Rounders', 'The Whale', 'Scent of a Woman'] },
-    cit2: { e: ['The Phantom of the Opera', 'Longlegs', 'Prisoners'] },
-    cit3: { e: ['From Dusk Till Dawn', 'Snatch', 'Die Hard'] },
+    cit2: { e: ['The Phantom of the Opera', 'The Birds', 'Prisoners'] },
+    cit3: { e: ['The Martian', 'Interstellar', 'The Man From Earth'] },
     cit4: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
     cit5: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
-    cit6: { e: ['A.I. Artificial Intelligence', 'The Man From Earth', 'Watchmen'] },
+    cit6: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
     cit7: { e: ['The Mission', 'A Paixão de Cristo', 'Conclave'] },
     cit8: { e: ['Lethal Weapon', 'Scent of a Woman', 'Rounders'] },
     cit9: { e: ['Snatch', 'Rounders', 'The Founder'] },
