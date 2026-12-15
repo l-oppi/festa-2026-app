@@ -152,7 +152,7 @@ window.QUIZ = (() => {
     ['O Iluminado', '50% 45%'],
     ['O Poderoso Chefão', '50% 45%'],
     ['E.T. – O Extraterrestre', '50% 45%'],
-    ['O Rei Leão', '50% 45%']
+    ['Piratas do Caribe', '50% 45%']
   ];
   const rp = publico.map((c, i) => add({
     id: 'pub' + (i + 1), round: 'publico', tipo: 'publico', mundo: 'cin', vez: 'ambos',
