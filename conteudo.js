@@ -66,27 +66,27 @@ window.QUIZ = (() => {
 
   const jornada = [
     { t: 'O Condado', pts: 1, kind: 'Pergunta fácil', qs: [
-      ['O que Gandalf grita para o Balrog na ponte? Só vale imitando.', '“You shall not pass!”', 'A sala julga a imitação.', 'São quatro palavras, em inglês.', 'gandalf-balrog-ponte'],
-      ['Que gigantes em forma de árvore ajudam Merry e Pippin?', 'Os Ents', 'Barbárvore é o que carrega os dois.', 'Os pastores das árvores.', 'ents-barbarvore'],
+      ['O que Gandalf grita para o Balrog na ponte? Só vale imitando.', '“You shall not pass!”', '', 'São quatro palavras, em inglês.', 'gandalf-balrog-ponte', 'A sala julga a imitação.'],
+      ['Que gigantes em forma de árvore ajudam Merry e Pippin?', 'Os Ents', '', 'Os pastores das árvores.', 'ents-barbarvore', 'Barbárvore é o que carrega os dois.'],
       ['Quem é o rei de Rohan?', 'Théoden', '', 'Tio de Éowyn e Éomer.', 'theoden'],
       ['Quantos anéis de poder foram forjados ao todo?', '20', 'Três para os Elfos, sete para os Anões, nove para os Homens e o Um Anel.', 'Some 3 + 7 + 9 e não esqueça de um.', 'prologo-aneis'] ] },
     { t: 'Valfenda', pts: 2, kind: 'Pergunta média', qs: [
-      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', 'Precisa dizer a palavra e o significado.', 'É só dizer “amigo” em élfico.', 'portas-de-moria'],
-      ['Quem mata Boromir?', 'Lurtz, com três flechas', 'Vale “um Uruk-hai”.', 'O líder dos Uruk-hai de Saruman.', 'boromir-lurtz'],
+      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', '', 'É só dizer “amigo” em élfico.', 'portas-de-moria', 'Precisa dizer a palavra e o significado.'],
+      ['Quem mata Boromir?', 'Lurtz, com três flechas', '', 'O líder dos Uruk-hai de Saruman.', 'boromir-lurtz', 'Vale “um Uruk-hai”.'],
       ['Quem mata o Rei-Bruxo de Angmar?', 'Éowyn, com a ajuda de Merry', '“I am no man!”', '“Nenhum homem pode matá-lo.”', 'eowyn-rei-bruxo'],
       ['Qual o nome da aranha gigante que ataca Frodo?', 'Laracna (Shelob)', '', 'Mora no caminho de Cirith Ungol.', 'laracna'] ] },
     { t: 'Moria', pts: 3, kind: 'Difícil e pegadinhas do livro', qs: [
-      ['No filme, quem leva Frodo ferido até Valfenda?', 'Arwen', 'No livro é Glorfindel, mas só vale o filme.', 'Uma elfa, filha de Elrond.', 'arwen-frodo-vau'],
+      ['No filme, quem leva Frodo ferido até Valfenda?', 'Arwen', '', 'Uma elfa, filha de Elrond.', 'arwen-frodo-vau', 'No livro é Glorfindel, mas só vale o filme.'],
       ['Que ator interpreta Tom Bombadil?', 'Nenhum', 'Tom Bombadil não aparece nos filmes.', 'Talvez a resposta seja ninguém.', null],
       ['De quem é o túmulo que a Sociedade encontra na Câmara de Mazarbul?', 'Balin', '', 'Primo de Gimli, que tentou retomar Moria.', 'tumulo-de-balin'],
       ['O que Pippin derruba no poço de Moria e acorda os orcs?', 'Um esqueleto de anão', 'Com balde e corrente. “Fool of a Took!”', 'Estava sentado na borda havia muito tempo.', 'pippin-poco'] ] },
     { t: 'Abismo de Helm', pts: 5, kind: 'Muito difícil', qs: [
       ['Ao fim da batalha do Abismo de Helm, Gimli diz estar com quantos inimigos abatidos?', '43', 'Legolas empata ao flechar o Uruk em que Gimli está sentado.', 'Mais de 40.', 'gimli-legolas-contagem'],
       ['Quantos anos Aragorn diz a Éowyn que tem?', '87', '', 'Mais de 80.', 'aragorn-eowyn'],
-      ['Que personagem, só na versão estendida, sai do Portão Negro para negociar e é decapitado por Aragorn?', 'A Boca de Sauron', 'Só existe na versão estendida.', 'O mensageiro de Sauron, sem nome próprio.', 'boca-de-sauron'],
-      ['Complete a fala de Théoden: “Onde estava Gondor quando ___ caiu?”', 'O Westfold', 'Especialista confirma a fala exata.', 'Uma região do próprio reino de Rohan.', 'theoden-westfold'] ] },
+      ['Que personagem, só na versão estendida, sai do Portão Negro para negociar e é decapitado por Aragorn?', 'A Boca de Sauron', '', 'O mensageiro de Sauron, sem nome próprio.', 'boca-de-sauron', 'Só existe na versão estendida.'],
+      ['Complete a fala de Théoden: “Onde estava Gondor quando ___ caiu?”', 'O Westfold', '', 'Uma região do próprio reino de Rohan.', 'theoden-westfold'] , 'Especialista confirma a fala exata.'] },
     { t: 'Minas Tirith', pts: 8, kind: 'Bastidores', qs: [
-      ['O que Viggo Mortensen quebrou ao chutar o elmo orc, quando Aragorn acha que Merry e Pippin morreram?', 'Dois dedos do pé', 'O grito na cena é de dor real.', 'Foi no pé.', 'aragorn-chute-elmo'],
+      ['O que Viggo Mortensen quebrou ao chutar o elmo orc, quando Aragorn acha que Merry e Pippin morreram?', 'Dois dedos do pé', '', 'Foi no pé.', 'aragorn-chute-elmo', 'O grito na cena é de dor real.'],
       ['Quem interpreta a filha de Sam no final de O Retorno do Rei?', 'Alexandra Astin', 'Filha do próprio Sean Astin.', 'Parente de alguém do elenco.', 'sam-familia-final'],
       ['Que tatuagem oito dos nove atores da Sociedade fizeram juntos, e quem não fez?', 'O número nove em élfico', 'John Rhys-Davies mandou o dublê no lugar dele.', 'É um número.', null],
       ['Que ator foi escalado como Aragorn e substituído por Viggo Mortensen no começo das filmagens?', 'Stuart Townsend', '', 'Ator irlandês. O primeiro nome é Stuart.', null] ] }
@@ -139,7 +139,7 @@ window.QUIZ = (() => {
     // a imagem abre sozinha em 40 s; os dois respondem; quem acertar leva os pontos
     id: 'amp' + (i + 1), round: 3, tipo: 'ampliada', mundo: 'cin', vez: 'ambos',
     rotulo: 'Melhor fotografia', kind: 'De que filme é esta cena?',
-    q: '', a: c[0], nota: c[1].charAt(0).toUpperCase() + c[1].slice(1) + '.', pts: 4, foco: c[2], filme: c[3] || c[0],
+    q: '', a: c[0], nota: '', obs: 'Cena: ' + c[1] + '.', pts: 4, foco: c[2], filme: c[3] || c[0],
     frame: 'frame-' + slug(c[3] || c[0]) + '.jpg', tempo: 40
   }));
 
@@ -166,7 +166,7 @@ window.QUIZ = (() => {
     etapa: ei, t: e.t, pts: e.pts,
     ids: e.qs.map((c, j) => add({
       id: 'sda' + ei + '-' + j, round: 4, tipo: 'sda', mundo: 'sda', etapa: ei, vez: j % 2 ? 'rafa' : 'sola',
-      rotulo: 'O Senhor dos Anéis · ' + e.t, kind: '', q: c[0], a: c[1], nota: c[2], dica: c[3], pts: e.pts,
+      rotulo: 'O Senhor dos Anéis · ' + e.t, kind: '', q: c[0], a: c[1], nota: c[2], dica: c[3], obs: c[5] || '', pts: e.pts,
       img: c[4] ? { tipo: 'cena', arq: 'cena-sda-' + c[4] + '.jpg' } : null, tempo: 30
     }))
   }));
