@@ -77,6 +77,13 @@ window.Telas = (() => {
   function regras() {
     const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, na campainha'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
     const rg = [['Duelo', 'Sola e Rafa respondem alternados, sem campainha, com 30 segundos cada'], ['Roubo', 'Errou, as torcidas se revezam nas 4 alternativas até uma acertar. Vale 1 ponto para o seu jogador'], ['Torcidas', 'Roubos e o Prêmio do Público, a rodada só delas, decidem a torcida campeã']];
+    if (document.documentElement.classList.contains('novo')) {
+      // visual novo: programa de cinema em duas colunas e as três regras em frases curtas
+      const curto = ['Duelo, com roubo das torcidas', 'Duelo, com roubo das torcidas', 'Recordes do clube, na campainha', 'A cena abre até alguém acertar', 'Palantír, Anel e a jornada', 'A aposta final'];
+      return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
+        <ol class="programa">${cs.map((c, i) => `<li><b>${c[0]}</b><strong>${c[1]}</strong><span>${curto[i]}</span></li>`).join('')}</ol>
+        <ul class="regras-pe"><li><b>Duelo:</b> Sola e Rafa se alternam, 30 segundos cada</li><li><b>Roubo:</b> errou, as torcidas se revezam até uma acertar, e o jogador dela ganha 1 ponto</li><li><b>Torcidas:</b> os roubos e o Prêmio do Público decidem a torcida campeã</li></ul></section>`;
+    }
     return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
       <ol class="cats">${cs.map((c, i) => `<li class="${i === cs.length - 1 ? 'fim' : ''}"><b>${c[0]}</b><strong>${c[1]}</strong><span>${c[2]}</span></li>`).join('')}</ol>
       <div class="rg">${rg.map(r => `<div><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join('')}</div></section>`;
@@ -332,6 +339,14 @@ window.Telas = (() => {
       return `<section class="tela gala retro-anos"><p class="kick">Retrospectiva · ano a ano</p><h2>2025 teve mais filmes; 2026, as notas mais altas</h2>
         <svg class="ret-barras" viewBox="0 0 ${W} ${H}" role="img" aria-label="Filmes por ano: ${RT.anos.map(a => a[0] + ', ' + a[1]).join('; ')}"><line x1="0" x2="${W}" y1="${base}" y2="${base}"/>${barras}</svg>
         <p class="pe">Filmes vistos em cada ano e a média das notas daquele ano. 2026 conta até novembro.</p></section>`;
+    }
+    if (p.parte === 'recordes' && document.documentElement.classList.contains('novo')) {
+      // visual novo: três destaques grandes e o resto em lista, num formato só
+      const top = [RT.recordes[1], RT.recordes[3], RT.recordes[2]];
+      const lista = [RT.recordes[0], ['Quem escolheu mais filmes', 'Rafa 90 · Sola 89 · Gui 2'], ['Quem dá a nota mais alta', 'Sola 7,75 · Rafa 7,64']];
+      return `<section class="tela gala retro-rec"><p class="kick">Retrospectiva · recordes</p><h2>Os recordes do clube</h2>
+        <div class="rec3">${top.map(r => `<div><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}</div>
+        <ul class="rec-lista">${lista.map(r => `<li><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></li>`).join('')}</ul></section>`;
     }
     if (p.parte === 'recordes') {
       return `<section class="tela gala retro-rec"><p class="kick">Retrospectiva · recordes</p><h2>Os recordes do clube</h2>

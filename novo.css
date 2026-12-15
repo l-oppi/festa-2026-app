@@ -1,0 +1,88 @@
+/* =====================================================================
+   VISUAL NOVO (prévia) — só vale com html.novo
+   Liga pelo botão "Visual novo" na barra da TV, pela tecla V ou por ?visual=novo
+   Nada aqui muda o visual original enquanto a classe não estiver ligada
+   ===================================================================== */
+
+/* ---------- 1. Leitura do sofá: nada abaixo de 22px, perguntas maiores ---------- */
+html.novo .kick{font-size:24px}
+html.novo .kind{font-size:26px}
+html.novo .perg-g{font-size:72px}
+html.novo .perg-g.p2{font-size:62px}
+html.novo .perg-g.p3{font-size:52px}
+html.novo .perg-g.p4{font-size:42px}
+html.novo .cron span{font-size:22px}
+html.novo .nota{font-size:24px}
+html.novo .visto{font-size:24px!important}
+html.novo .pc p{font-size:24px}
+html.novo .inv{font-size:24px}
+html.novo .rot span{font-size:20px}
+html.novo .st{font-size:18px}
+html.novo .ret-fatos dt,html.novo .ret-legenda{font-size:22px}
+html.novo .ret-card .sub{font-size:24px}
+html.novo .rec span{font-size:24px}
+
+/* ---------- 2. Perguntas: o bloco sobe para o centro óptico, sem faixa vazia ---------- */
+html.novo .pergunta:not(.roubo) .corpo{padding-bottom:56px}
+html.novo .pergunta .kind{margin-bottom:16px}
+
+/* ---------- 3. Cor: dourado só para o que está acontecendo agora ---------- */
+/* letras A–D, aspas e ícones dos itens ficam em creme, discretos */
+html.novo .opcoes b{background:transparent;color:var(--creme);border:2px solid rgba(239,230,210,.45)}
+html.novo .sda .opcoes b{background:transparent;color:var(--sda-texto);border-color:rgba(233,220,192,.45)}
+html.novo .perg-g.cit::before{color:var(--texto2);opacity:.6}
+html.novo .it2 svg{stroke:var(--texto)}
+html.novo .sda .it2 svg{stroke:var(--sda-texto)}
+/* números da Retrospectiva em texto; o dourado fica no mapa de calor do globo e na barra de 2025 */
+html.novo .ret-nums b,html.novo .ret-n b{color:var(--texto)}
+html.novo .ret-paises b{color:var(--texto)}
+/* apostas: filete fino e o ponto do time, sem borda colorida grossa */
+html.novo .aposta{border:1px solid var(--linha)}
+html.novo .aposta .foto{border-width:4px}
+
+/* ---------- 4. Números grandes na fonte do letreiro ---------- */
+html.novo .pc .grande{font:700 240px/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
+html.novo .cron b{font:700 92px/.9 'Big Shoulders Display',Impact,sans-serif}
+html.novo .roubo .cron b{font-size:50px}
+html.novo .cron span{margin-top:4px}
+html.novo .ret-nums b{font:700 104px/.95 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
+html.novo .ret-n b{font:700 100px/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:0}
+html.novo .ret-barras .v{font:700 56px 'Big Shoulders Display',Impact,sans-serif}
+html.novo .ret-barras .a{font:700 34px 'Big Shoulders Display',Impact,sans-serif}
+
+/* ---------- 5. Regras como programa de cinema; recordes com três destaques ---------- */
+html.novo .regras{padding-top:44px}
+html.novo .programa{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;row-gap:0}
+html.novo .programa li{display:grid;grid-template-columns:64px 1fr;align-items:baseline;column-gap:16px;padding:14px 0;border-top:1px solid var(--linha)}
+html.novo .programa li:nth-child(5),html.novo .programa li:nth-child(6){border-bottom:1px solid var(--linha)}
+html.novo .programa b{font:700 48px/1 'Big Shoulders Display',Impact,sans-serif;color:var(--texto2)}
+html.novo .programa strong{font:600 42px/1.05 var(--serifa)}
+html.novo .programa span{grid-column:2;font-size:24px;color:var(--suave);margin-top:4px}
+html.novo .regras-pe{margin:28px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+html.novo .regras-pe li{font-size:24px;color:var(--texto);line-height:1.35}
+html.novo .regras-pe b{font-weight:600;color:var(--creme)}
+
+html.novo .rec3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:40px}
+html.novo .rec3 div{display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:2px solid var(--ouro)}
+html.novo .rec3 span{font-size:24px;color:var(--suave)}
+html.novo .rec3 strong{font:600 46px/1.08 var(--serifa)}
+html.novo .rec-lista{list-style:none;margin:44px 0 0;padding:0;display:flex;flex-direction:column}
+html.novo .rec-lista li{display:grid;grid-template-columns:340px 1fr;align-items:baseline;padding:14px 0;border-top:1px solid var(--linha);font-size:28px}
+html.novo .rec-lista li:last-child{border-bottom:1px solid var(--linha)}
+html.novo .rec-lista span{font-size:24px;color:var(--suave)}
+html.novo .rec-lista strong{font:600 34px/1.15 var(--serifa)}
+
+/* ---------- 6. Detalhes ---------- */
+/* competidores: foto maior e o bloco centrado no cartão */
+html.novo .pc.apres{justify-content:center;gap:32px}
+html.novo .pc.apres .foto.g{width:176px;height:176px;border-width:8px}
+html.novo .pc.apres .nome-t{font-size:60px!important}
+html.novo .pc.apres p{font-size:64px}
+html.novo .pc.apres>div>span{font-size:24px}
+/* placar: o número centralizado no espaço do cartão */
+html.novo .pc .grande{margin:auto 0}
+
+/* ---------- 7. Controle no mesmo computador: o painel de conexão fica recolhido ---------- */
+html.novo .conexao.recolhida form{display:none}
+html.novo .conexao .abrir-cx{display:none}
+html.novo .conexao.recolhida .abrir-cx{display:block;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:var(--cin-suave);font-weight:600}
