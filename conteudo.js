@@ -14,14 +14,10 @@ window.QUIZ = (() => {
     [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Um dos quatro filmes com 10 nas seis notas.'],
     [2, 2, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
-    [2, 2, '“Get out of here Devil! (Claps Religiously)”', 'Sangue Negro', 'O primeiro filme do ano.'],
     [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', ''],
-    [3, 3, '“How much do you need? 🤏🏻”', 'GoodFellas', ''],
     [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', ''],
     [3, 3, '“My ma will be so glad.”', 'Come and See', ''],
-    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', ''],
-    [4, 5, '“Tell him, word for word.”', 'Patton', ''],
-    [4, 5, '“Doesn’t happen once most times.”', 'Mystic River', '']
+    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', '']
   ];
   const nivelCit = { 1: 'Nível 1 · aquecimento', 2: 'Nível 2 · lembrar da cena', 3: 'Nível 3 · podia ser de qualquer filme', 4: 'Nível 4 · arquivo morto' };
 
@@ -30,11 +26,8 @@ window.QUIZ = (() => {
     [1, 1, 'Arqueólogo viaja o mundo atrás de uma caixa. Se tivesse ficado em casa, o final seria exatamente o mesmo.', 'Indiana Jones: Raiders of the Lost Ark', '', 'Indiana Jones Raiders of the Lost Ark'],
     [1, 1, 'Na primeira metade, um homem grita com outros num dormitório. Na segunda, a gente sente falta dele.', 'Full Metal Jacket', ''],
     [2, 2, 'Romance adolescente em que o namorado continua atencioso, só que agora é um tiranossauro mecânico.', 'Tammy and the T-Rex', 'A pior média de 2026: 5,0.'],
-    [2, 2, 'Professor acorda sem memória, a anos-luz de casa, e faz amizade com uma aranha de pedra que fala por música.', 'Project Hail Mary', ''],
     [2, 2, 'Começa com uma galinha fugindo do almoço e termina com um garoto conseguindo o primeiro estágio num jornal.', 'Cidade de Deus', ''],
-    [3, 3, 'Três homens fazem uma trilha até um quarto que realiza desejos. Chegando lá, ninguém entra.', 'Stalker', ''],
     [3, 3, 'Funcionário público britânico vai a Las Vegas a trabalho e foge dos seguranças num jipe lunar.', '007: Diamonds Are Forever', ''],
-    [3, 3, 'Coronel prisioneiro fica tão orgulhoso da ponte que constrói para o inimigo que quase impede que ela seja explodida.', 'The Bridge on the River Kwai', ''],
     [3, 3, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', ''],
     [2, 2, 'Empresário do petróleo explica, com muita agressividade, como funciona um milkshake.', 'Sangue Negro', ''],
     [4, 5, 'Homem bebe demais na sauna com os amigos, pega um avião por engano e abre com a própria chave um apartamento idêntico ao dele, em outra cidade.', 'Ironia do Destino', ''],
@@ -64,32 +57,43 @@ window.QUIZ = (() => {
     ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
+  // [pergunta, resposta, nota do card, dica do Palantír, cena (img/cena-sda-<nome>.jpg), só para o apresentador]
   const jornada = [
     { t: 'O Condado', pts: 1, kind: 'Pergunta fácil', qs: [
+      ['O que Merry e Pippin roubam de Gandalf na festa do Bilbo?', 'Fogos de artifício', 'O grande dragão, que explode sobre a festa.', 'Faz barulho e ilumina o céu.', 'merry-pippin-fogos'],
+      ['Quantos anos Bilbo completa na festa do começo?', '111', 'Eleventy-one, como dizem os hobbits.', 'Mais de 110.', 'festa-bilbo'],
+      ['Quem corta o Um Anel da mão de Sauron, no prólogo?', 'Isildur', '', 'Filho do rei Elendil.', 'isildur-sauron'],
+      ['Como o povo de Bree chama Aragorn?', 'Passolargo (Strider)', '', 'Tem a ver com o jeito de andar.', 'aragorn-bree'],
+      ['Que espada Bilbo dá a Frodo, e o que ela faz perto de orcs?', 'Ferroada (Sting): brilha azul', '', 'O nome lembra um inseto.', 'ferroada', 'Precisa das duas partes.'],
+      ['Que frase Boromir diz no Conselho de Elrond sobre entrar em Mordor? Só vale imitando.', '“One does not simply walk into Mordor”', '', 'Virou meme na internet.', 'boromir-conselho', 'A sala julga a imitação.'] ] },
+    { t: 'Valfenda', pts: 2, kind: 'Pergunta fácil', qs: [
       ['O que Gandalf grita para o Balrog na ponte? Só vale imitando.', '“You shall not pass!”', '', 'São quatro palavras, em inglês.', 'gandalf-balrog-ponte', 'A sala julga a imitação.'],
+      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', '', 'É só dizer “amigo” em élfico.', 'portas-de-moria', 'Precisa dizer a palavra e o significado.'],
       ['Que gigantes em forma de árvore ajudam Merry e Pippin?', 'Os Ents', '', 'Os pastores das árvores.', 'ents-barbarvore', 'Barbárvore é o que carrega os dois.'],
       ['Quem é o rei de Rohan?', 'Théoden', '', 'Tio de Éowyn e Éomer.', 'theoden'],
-      ['Quantos anéis de poder foram forjados ao todo?', '20', 'Três para os Elfos, sete para os Anões, nove para os Homens e o Um Anel.', 'Some 3 + 7 + 9 e não esqueça de um.', 'prologo-aneis'] ] },
-    { t: 'Valfenda', pts: 2, kind: 'Pergunta média', qs: [
-      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', '', 'É só dizer “amigo” em élfico.', 'portas-de-moria', 'Precisa dizer a palavra e o significado.'],
-      ['Quem mata Boromir?', 'Lurtz, com três flechas', '', 'O líder dos Uruk-hai de Saruman.', 'boromir-lurtz', 'Vale “um Uruk-hai”.'],
       ['Quem mata o Rei-Bruxo de Angmar?', 'Éowyn, com a ajuda de Merry', '“I am no man!”', '“Nenhum homem pode matá-lo.”', 'eowyn-rei-bruxo'],
       ['Qual o nome da aranha gigante que ataca Frodo?', 'Laracna (Shelob)', '', 'Mora no caminho de Cirith Ungol.', 'laracna'] ] },
-    { t: 'Moria', pts: 3, kind: 'Difícil e pegadinhas do livro', qs: [
-      ['No filme, quem leva Frodo ferido até Valfenda?', 'Arwen', '', 'Uma elfa, filha de Elrond.', 'arwen-frodo-vau', 'No livro é Glorfindel, mas só vale o filme.'],
-      ['Que ator interpreta Tom Bombadil?', 'Nenhum', 'Tom Bombadil não aparece nos filmes.', 'Talvez a resposta seja ninguém.', null],
-      ['De quem é o túmulo que a Sociedade encontra na Câmara de Mazarbul?', 'Balin', '', 'Primo de Gimli, que tentou retomar Moria.', 'tumulo-de-balin'],
-      ['O que Pippin derruba no poço de Moria e acorda os orcs?', 'Um esqueleto de anão', 'Com balde e corrente. “Fool of a Took!”', 'Estava sentado na borda havia muito tempo.', 'pippin-poco'] ] },
-    { t: 'Abismo de Helm', pts: 5, kind: 'Muito difícil', qs: [
-      ['Ao fim da batalha do Abismo de Helm, Gimli diz estar com quantos inimigos abatidos?', '43', 'Legolas empata ao flechar o Uruk em que Gimli está sentado.', 'Mais de 40.', 'gimli-legolas-contagem'],
+    { t: 'Moria', pts: 3, kind: 'Pergunta média', qs: [
+      ['Quantos anéis de poder foram forjados ao todo?', '20', 'Três para os Elfos, sete para os Anões, nove para os Homens e o Um Anel.', 'Some 3 + 7 + 9 e não esqueça de um.', 'prologo-aneis'],
+      ['Quem mata Boromir?', 'Lurtz, com três flechas', '', 'O líder dos Uruk-hai de Saruman.', 'boromir-lurtz', 'Vale “um Uruk-hai”.'],
+      ['Que presente Galadriel dá a Frodo?', 'Um frasco com a luz de Eärendil', '', 'Serve para iluminar lugares escuros.', 'frasco-galadriel'],
+      ['Quem arremessa Gimli na batalha do Abismo de Helm, e o que Gimli pede antes?', 'Aragorn; “não conte ao elfo”', '', 'Gimli tem vergonha de pedir ajuda.', 'gimli-arremesso', 'Precisa das duas partes.'],
+      ['O que Pippin acende em Minas Tirith para pedir ajuda a Rohan?', 'O farol', 'Os faróis de Gondor vão se acendendo, montanha após montanha, até Rohan.', 'Fogo no alto da cidade.', 'farois-gondor'],
+      ['O que Gollum faz com o último lembas, para jogar Frodo contra Sam?', 'Joga do penhasco e põe a culpa no Sam', '', 'Diz que Sam comeu escondido.', 'gollum-lembas'] ] },
+    { t: 'Abismo de Helm', pts: 5, kind: 'Pergunta média', qs: [
+      ['Complete a fala de Théoden: “Onde estava Gondor quando ___ caiu?”', 'O Westfold', '', 'Uma região do próprio reino de Rohan.', 'theoden-westfold', 'Especialista confirma a fala exata.'],
+      ['Qual o título do livro que Bilbo escreve?', 'Lá e de Volta Outra Vez', 'There and Back Again.', 'Fala de ir e voltar.', 'livro-bilbo'],
+      ['Qual o nome verdadeiro de Gollum, e quem ele mata para ficar com o Anel?', 'Sméagol; o primo Déagol', '', 'Os dois nomes são quase iguais.', 'smeagol-deagol', 'Precisa das duas partes.'],
+      ['Enquanto Pippin canta para Denethor e Faramir cavalga para Osgiliath, o que Denethor faz?', 'Come', '', 'Está sentado à mesa.', 'denethor-pippin'],
+      ['Em Mordor, Frodo diz que não lembra mais o gosto de quê?', 'Morangos', '', 'Uma fruta vermelha.', 'frodo-morangos'],
+      ['O que Viggo Mortensen quebrou ao chutar o elmo orc, quando Aragorn acha que Merry e Pippin morreram?', 'Dois dedos do pé', '', 'Foi no pé.', 'aragorn-chute-elmo', 'O grito na cena é de dor real.'] ] },
+    { t: 'Minas Tirith', pts: 8, kind: 'Pergunta difícil', qs: [
+      ['Ao fim da batalha do Abismo de Helm, Gimli diz estar com quantos inimigos abatidos?', '43', 'Legolas empata ao flechar o Uruk em que Gimli está sentado.', 'Mais de 40.', 'gimli-legolas-contagem', 'Especialista confere a contagem.'],
       ['Quantos anos Aragorn diz a Éowyn que tem?', '87', '', 'Mais de 80.', 'aragorn-eowyn'],
       ['Que personagem, só na versão estendida, sai do Portão Negro para negociar e é decapitado por Aragorn?', 'A Boca de Sauron', '', 'O mensageiro de Sauron, sem nome próprio.', 'boca-de-sauron', 'Só existe na versão estendida.'],
-      ['Complete a fala de Théoden: “Onde estava Gondor quando ___ caiu?”', 'O Westfold', '', 'Uma região do próprio reino de Rohan.', 'theoden-westfold'] , 'Especialista confirma a fala exata.'] },
-    { t: 'Minas Tirith', pts: 8, kind: 'Bastidores', qs: [
-      ['O que Viggo Mortensen quebrou ao chutar o elmo orc, quando Aragorn acha que Merry e Pippin morreram?', 'Dois dedos do pé', '', 'Foi no pé.', 'aragorn-chute-elmo', 'O grito na cena é de dor real.'],
-      ['Quem interpreta a filha de Sam no final de O Retorno do Rei?', 'Alexandra Astin', 'Filha do próprio Sean Astin.', 'Parente de alguém do elenco.', 'sam-familia-final'],
-      ['Que tatuagem oito dos nove atores da Sociedade fizeram juntos, e quem não fez?', 'O número nove em élfico', 'John Rhys-Davies mandou o dublê no lugar dele.', 'É um número.', null],
-      ['Que ator foi escalado como Aragorn e substituído por Viggo Mortensen no começo das filmagens?', 'Stuart Townsend', '', 'Ator irlandês. O primeiro nome é Stuart.', null] ] }
+      ['Que cavalo encontra Aragorn desacordado na beira do rio?', 'Brego', '', 'Era o cavalo de Théodred, o filho de Théoden.', 'aragorn-brego'],
+      ['Que elfo de Lothlórien morre no Abismo de Helm?', 'Haldir', '', 'Comanda os elfos que chegam para ajudar.', 'haldir'],
+      ['O que Gimli faz com as mãos fantasmas na Senda dos Mortos?', 'Sopra nelas', '', 'Usa a boca.', 'senda-dos-mortos'] ] }
   ];
 
   // quando o clube viu cada filme (planilha Movie_Sofinha, aba Tabela Filmes), pelo nome em slug
@@ -115,13 +119,6 @@ window.QUIZ = (() => {
 
   const r2 = [];
   sinopses.forEach((c, i) => {
-    if (i === 6) r2.push(add({
-      id: 'linha', round: 2, tipo: 'texto', mundo: 'cin', vez: 'sola',
-      rotulo: 'Sinopse ruim · Linha do tempo', kind: 'Coloque em ordem: qual o clube viu primeiro?',
-      q: 'Pulp Fiction · Sangue Negro · Nightcrawler · Full Metal Jacket', a: 'Sangue Negro, Full Metal Jacket, Nightcrawler, Pulp Fiction',
-      respostaItens: [['04/01/2026', 'Sangue Negro'], ['29/03/2026', 'Full Metal Jacket'], ['28/06/2026', 'Nightcrawler'], ['25/10/2026', 'Pulp Fiction']],
-      nota: '', pts: 2, rodape: 'Ordem exata', tempo: 45
-    }));
     r2.push(add({
       id: 'sin' + (i + 1), round: 2, tipo: 'texto', mundo: 'cin', vez: i % 2 ? 'rafa' : 'sola',
       rotulo: 'Sinopse ruim', kind: 'Que filme é este?',
@@ -194,49 +191,20 @@ window.QUIZ = (() => {
     cit4: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
     cit5: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
     cit6: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
-    cit7: { e: ['The Mission', 'A Paixão de Cristo', 'Conclave'] },
-    cit8: { e: ['Lethal Weapon', 'Scent of a Woman', 'Rounders'] },
-    cit9: { e: ['Snatch', 'Rounders', 'The Founder'] },
-    cit10: { e: ['Prisoners', 'Rounders', 'Point Break'] },
-    cit11: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
-    cit12: { e: ['A Bridge Too Far', 'Joyeux Noel', 'Platoon'] },
-    cit13: { e: ['A Bridge Too Far', 'Lawrence of Arabia', 'Tora! Tora! Tora!'] },
-    cit14: { e: ['Prisoners', 'Gran Torino', 'The Usual Suspects'] },
+    cit7: { e: ['Lethal Weapon', 'Scent of a Woman', 'Rounders'] },
+    cit8: { e: ['Prisoners', 'Rounders', 'Point Break'] },
+    cit9: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
+    cit10: { e: ['A Bridge Too Far', 'Joyeux Noel', 'Platoon'] },
     sin1: { e: ['The Usual Suspects', 'The Man From Earth', 'Conclave'] },
     sin2: { e: ['Lawrence of Arabia', 'Krull', 'Master and Commander'] },
     sin3: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
     sin4: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
-    sin5: { e: ['A.I. Artificial Intelligence', 'The Man From Earth', 'Old'] },
-    sin6: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
-    linha: { e: ['Full Metal Jacket, Sangue Negro, Nightcrawler, Pulp Fiction', 'Sangue Negro, Nightcrawler, Full Metal Jacket, Pulp Fiction', 'Pulp Fiction, Nightcrawler, Full Metal Jacket, Sangue Negro'] },
-    sin7: { e: ['The Seventh Seal', 'Brat 2', 'Lawrence of Arabia'] },
-    sin8: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
-    sin9: { e: ['A Bridge Too Far', 'Lawrence of Arabia', 'Patton'] },
-    sin10: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
-    sin11: { e: ['Lord of War', 'The Founder', 'Syriana'] },
-    sin12: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
-    sin13: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
-    // O Senhor dos Anéis: refazer quando chegarem as perguntas revisadas pelo especialista
-    'sda0-0': { c: '“You shall not pass!”', e: ['“Keep it secret, keep it safe”', '“A wizard is never late”', '“Run, Frodo!”'] },
-    'sda0-1': { e: ['Os Trolls de pedra', 'As Águias', 'Os Wargs'] },
-    'sda0-2': { e: ['Denethor', 'Elendil', 'Isildur'] },
-    'sda0-3': { e: ['19', '16', '9'] },
-    'sda1-0': { c: '“Mellon”: amigo', e: ['“Edro”: abra', '“Elbereth”: estrela', '“Namárië”: adeus'] },
-    'sda1-1': { c: 'Lurtz', e: ['Uglúk', 'Gothmog', 'Azog'] },
-    'sda1-2': { c: 'Éowyn, com Merry', e: ['Aragorn', 'Gandalf', 'Faramir'] },
-    'sda1-3': { e: ['Ungoliant', 'Thuringwethil', 'Caradhras'] },
-    'sda2-0': { e: ['Glorfindel', 'Elrond', 'Aragorn'] },
-    'sda2-1': { c: 'Nenhum: ele não aparece', e: ['Ian Holm', 'Bernard Hill', 'Billy Connolly'] },
-    'sda2-2': { e: ['Óin', 'Durin', 'Thorin'] },
-    'sda2-3': { e: ['Um elmo', 'Uma pedra', 'Um machado de anão'] },
-    'sda3-0': { e: ['42', '41', '35'] },
-    'sda3-1': { e: ['77', '60', '120'] },
-    'sda3-2': { e: ['Gothmog', 'Grishnákh', 'O Rei-Bruxo'] },
-    'sda3-3': { e: ['O Abismo de Helm', 'Edoras', 'Osgiliath'] },
-    'sda4-0': { e: ['O tornozelo', 'O nariz', 'A mão'] },
-    'sda4-1': { c: 'A filha de Sean Astin', e: ['A filha de Peter Jackson', 'A filha de Elijah Wood', 'A filha de Viggo Mortensen'] },
-    'sda4-2': { c: 'O número 9 em élfico', e: ['O Um Anel', 'Uma folha de Lórien', 'A Árvore Branca de Gondor'] },
-    'sda4-3': { e: ['Russell Crowe', 'Daniel Day-Lewis', 'Nicolas Cage'] }
+    sin5: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
+    sin6: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
+    sin7: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
+    sin8: { e: ['Lord of War', 'The Founder', 'Syriana'] },
+    sin9: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
+    sin10: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
   };
   // o card da resposta diz quando o clube viu o filme
   Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });
