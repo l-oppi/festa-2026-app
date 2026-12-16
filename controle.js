@@ -51,9 +51,6 @@ window.Controle = (() => {
       } else if (['texto', 'sda'].includes(q.tipo)) {
         out.push(b('acertou', `${NOME[w]} acertou`, 'ok ' + w));
         out.push(b('errou', `${NOME[w]} errou`, 'err'));
-        if (q.tipo === 'sda') {
-          out.push(b('palantir', `Palantír do ${NOME[w]}`, 'item', !!S.atual.dica || S.itens[w].palantir < 1));
-        }
         out.push(b('trocar', 'Trocar a vez', 'sec'));
       } else if (q.tipo === 'publico' || q.tipo === 'torcida') {
         out.push(b('p-sola', `${esc(tor('sola'))} acertou`, 'ok sola'));
@@ -96,7 +93,7 @@ window.Controle = (() => {
     const p = J.passo(), q = J.pergunta();
     const prox = J.R[S.pos + 1];
     const fases = { inicio: '', preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
-    const resp = q ? `<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}${q.dica ? `<p class="d">Dica do Palantír: ${esc(q.dica)}</p>` : ''}</div>` : '';
+    const resp = q ? `<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>` : '';
     el.innerHTML = `
       <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
@@ -104,6 +101,9 @@ window.Controle = (() => {
       <div class="ctl-acoes">${botoes(S)}</div>
       <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
       <p class="ctl-prox">${prox ? 'Depois: ' + esc(prox.titulo) : 'Última tela'}</p>
+      <details class="ctl-mais"><summary>Tempo das perguntas: ${S.tempoGeral ? S.tempoGeral + ' s' : 'padrão de cada uma'}</summary>
+        <div class="aj2">${[0, 15, 20, 25, 30, 45, 60].map(n => b('tg-' + n, n ? n + ' s' : 'Padrão', (S.tempoGeral || 0) === n ? 'pri' : 'sec')).join('')}</div>
+      </details>
       <details class="ctl-mais"><summary>Placar: ajuste manual</summary>
         <div class="aj">${[['sola', 'Sola'], ['rafa', 'Rafa'], ['tsola', esc(tor('sola')) + ' · pontos'], ['trafa', esc(tor('rafa')) + ' · pontos']].map(([k, n]) => {
           const v = k === 'sola' || k === 'rafa' ? S.placar[k] : S.torcida[k.slice(1)].pts;
@@ -123,6 +123,7 @@ window.Controle = (() => {
     if (act === 'voltar') return J.voltar();
     if (act === 'desfazer') return J.desfazer();
     if (act === 'tempo') return J.tempo.alternar();
+    if (act.startsWith('tg-')) return J.definirTempo(Number(act.slice(3)));
     if (act === 'tempo-zerar') return J.tempo.zerar();
     if (act === 'acertou') return J.acertou();
     if (act === 'errou') return J.errou();
@@ -191,7 +192,7 @@ window.Controle = (() => {
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
-        <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? 'ABCD'[q.certa] + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
+        <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k]).join(' ou ') + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'palpite' ? '<p class="ap-fala">Cada torcida dá um palpite: quem escolhe filmes melhores em 2026, Sola ou Rafa? Anote os palpites e avance para revelar.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'revelacao' ? '<p class="ap-fala">Marque a torcida (ou as duas) que acertou o palpite: vale 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'

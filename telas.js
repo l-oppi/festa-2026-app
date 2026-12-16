@@ -75,9 +75,9 @@ window.Telas = (() => {
       <p class="data">19 de dezembro de 2026</p></section>`;
   }
   function regras() {
-    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, para as torcidas'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'Palantír, Anel e a jornada, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
+    const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, para as torcidas'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'A jornada pela Terra-média, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
     // programa de cinema em duas colunas e as três regras em frases curtas
-    const curto = ['Duelo, com roubo das torcidas', 'Duelo, com roubo das torcidas', 'Recordes do clube, para as torcidas', 'A cena abre até alguém acertar', 'Palantír, Anel e a jornada', 'A aposta final'];
+    const curto = ['Duelo, com roubo das torcidas', 'Duelo, com roubo das torcidas', 'Recordes do clube, para as torcidas', 'A cena abre até alguém acertar', 'A jornada pela Terra-média', 'A aposta final'];
     return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias até o campeão</h2>
       <ol class="programa">${cs.map((c, i) => `<li><b>${c[0]}</b><strong>${c[1]}</strong><span>${curto[i]}</span></li>`).join('')}</ol>
       <ul class="regras-pe"><li><b>Duelo:</b> Sola e Rafa se alternam, 30 segundos cada</li><li><b>Roubo:</b> errou, as torcidas se revezam até uma acertar, e o jogador dela ganha 1 ponto</li><li><b>Torcidas:</b> os roubos e o Prêmio do Público decidem a torcida campeã</li></ul></section>`;
@@ -224,7 +224,7 @@ window.Telas = (() => {
       const datada = q.respostaItens && Array.isArray(q.respostaItens[0]);
       const lista = datada ? `<ul class="resp-datas">${q.respostaItens.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`
         : q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`
-        : `<h2 class="resp">${q.tipo === 'torcida' && q.opcoes ? 'ABCD'[q.certa] + ' · ' + esc(q.opcoes[q.certa]) : esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
+        : `<h2 class="resp">${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k] + ' · ' + esc(q.opcoes[k])).join(' e ') : esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
       // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
       // Senhor dos Anéis: a cena ocupa a tela como na Melhor fotografia, com um leve assentar no lugar do zoom

@@ -21,8 +21,6 @@ window.Jogo = (() => {
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Só para as torcidas', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
-  R.push({ tipo: 'palpite', titulo: 'Hall da Fama · Quem escolhe melhor? (palpites)' });
-  R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
   R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Quebrando a quarta parede.', mundo: 'cin' });
   Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
@@ -30,7 +28,6 @@ window.Jogo = (() => {
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
   R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição', mundo: 'sda' });
-  R.push({ tipo: 'itens', titulo: 'O Senhor dos Anéis · Itens da jornada' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });
     e.ids.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
@@ -61,7 +58,8 @@ window.Jogo = (() => {
     atual: {},                // efeitos da pergunta aberta: anel, dica, vez
     apostas: { sola: null, rafa: null },
     timer: { running: false, remaining: 30000, total: 30000 },
-    som: true
+    som: true,
+    tempoGeral: null          // segundos escolhidos no controle para todas as perguntas (null = o de cada uma)
   });
 
   let S = novo();
@@ -99,11 +97,11 @@ window.Jogo = (() => {
     s.atual = {};
     const p = R[s.pos];
     const q = p.id ? P[p.id] : null;
-    const total = (q && q.tempo ? q.tempo : 30) * 1000;
+    // tempo das perguntas: o que o controle escolheu vale para todas; senão, o de cada pergunta
+    const total = (s.tempoGeral || (q && q.tempo) || 30) * 1000;
     s.timer = { running: false, remaining: total, total };
     if (!q) s.fase = 'inicio';
     else if (s.res[q.id]) s.fase = 'revelacao';
-    else if (q.tipo === 'sda') s.fase = 'preparo';
     else if (q.tipo === 'final') s.fase = 'apostas';
     else s.fase = 'pergunta';
   }
@@ -273,7 +271,15 @@ window.Jogo = (() => {
   const trocarVez = () => { const q = pergunta(); if (!q || ['ambos'].includes(q.vez)) return; mudar(s => { s.atual.vez = outro(s.atual.vez || q.vez); }); };
   const som = () => mudar(s => { s.som = !s.som; }, true);
   function desfazer() { const h = hist.pop(); if (!h) return; h.rev = (S.rev || 0) + 1; aplicar(h, 'local'); }
-  function reiniciar() { hist.length = 0; const n = novo(); n.rev = (S.rev || 0) + 1; aplicar(n, 'local'); }
+  function reiniciar() { hist.length = 0; const n = novo(); n.rev = (S.rev || 0) + 1; n.tempoGeral = S.tempoGeral || null; aplicar(n, 'local'); }
+  // o mesmo tempo para todas as perguntas; 0 volta ao tempo de cada uma. Se o cronômetro está parado, já vale para a tela aberta
+  function definirTempo(seg) {
+    mudar(s => {
+      s.tempoGeral = seg > 0 ? seg : null;
+      const q = P[(R[s.pos] || {}).id];
+      if (q && !s.timer.running && s.fase !== 'roubo') { const t = (s.tempoGeral || q.tempo || 30) * 1000; s.timer = { running: false, remaining: t, total: t }; }
+    });
+  }
 
   // ---------------- consultas para as telas ----------------
   function campeao() {
@@ -285,7 +291,7 @@ window.Jogo = (() => {
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
     irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
-    anel, palantir, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
+    anel, palantir, definirTempo, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },
     ouvir: (f) => ouvintes.push(f),

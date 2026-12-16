@@ -50,7 +50,7 @@ window.QUIZ = (() => {
     ['Quatro alternativas', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
     ['Quatro alternativas', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
     ['Quatro alternativas', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
-    ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
+    ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Gui e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
   // [pergunta, resposta, nota do card, dica do Palantír, cena (img/cena-sda-<nome>.jpg), só para o apresentador]
@@ -199,7 +199,7 @@ window.QUIZ = (() => {
     hall2: { e: ['Taxi Driver', '12 Angry Men', 'Full Metal Jacket'] },
     hall3: { e: ['Saw X', 'Blade II', 'Blade'] },
     hall4: { e: ['O Hobbit: Uma Jornada Inesperada', 'Saw X', 'Blade II'] },
-    hall5: { c: 'Guilherme e Dimitri, empatados', e: ['Dimitri', 'Guilherme', 'Smith e João'] }
+    hall5: { fixo: ['Smith', 'Gui', 'João', 'Dimitri'], certas: [1, 3] }   // empate: B e D valem
   };
   // o card da resposta diz quando o clube viu o filme
   Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });
@@ -208,6 +208,7 @@ window.QUIZ = (() => {
   const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   Object.keys(ALT).forEach(id => {
     const q = Q[id]; if (!q) return;
+    if (ALT[id].fixo) { q.opcoes = ALT[id].fixo; q.certas = ALT[id].certas; q.certa = q.certas[0]; return; }
     const certa = ALT[id].c || q.a, ops = ALT[id].e.slice(), k = hash(id) % 4;
     ops.splice(k, 0, certa);
     q.opcoes = ops; q.certa = k;
