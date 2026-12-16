@@ -48,7 +48,7 @@ window.QUIZ = (() => {
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
     ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
     ['Campainha', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
-    ['Campainha', 'Qual é o único título que já levou uma nota zero, e quem deu?', 'Anéis do Poder · Rafa', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2'],
+    ['Campainha', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
     ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
@@ -109,7 +109,7 @@ window.QUIZ = (() => {
     q: 'Quatro frases da planilha falam de testículos. De que filme é cada uma?',
     itens: ['“I once fought two days with an arrow on my testicle.”', '“What we’ve got here is one of them testicular stand offs.”', '“Where were you two when they were distribuiting testicles ?”', '“At the age of 14, a Zoroastrian named Vilma ritualistically shaved my testicles.”'],
     a: 'Kingdom of Heaven · Tammy and the T-Rex · The Judge · Austin Powers', respostaItens: ['Kingdom of Heaven', 'Tammy and the T-Rex', 'The Judge', 'Austin Powers'],
-    nota: 'Campainha: cada filme certo vale 1 ponto.', pts: 1, rodape: 'Na campainha', tempo: 60
+    nota: 'Campainha: cada filme certo vale 1 ponto.', pts: 1, tempo: 60
   }));
 
   const r2 = [];
@@ -123,7 +123,7 @@ window.QUIZ = (() => {
 
   const rh = hall.map((h, i) => add({
     id: 'hall' + (i + 1), round: 'hall', tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], pts: 1, tempo: 30,
+    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], obs: h[5] || '', pts: 1, tempo: 30,
     parcial: i === 4 ? 2 : 0   // convidados: um nome vale 1, os dois valem 2
   }));
 
