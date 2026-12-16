@@ -97,3 +97,18 @@ html.novo .ret-card{gap:8px}
 html.novo .ret-card h1{font-size:56px}
 html.novo .ret-fatos dd{line-height:1.2}
 html.novo .ret-card .sub{line-height:1.3}
+/* retrospectiva enxuta: uma informação por parada, em tamanho de TV */
+html.novo .retro{grid-template-columns:600px 1fr;column-gap:56px}
+html.novo .retro .globo{width:600px;height:600px}
+html.novo .ret-uma{gap:14px}
+html.novo .ret-uma h1{font-size:76px}
+html.novo .ret-uma .ret-n b{font-size:168px}
+html.novo .ret-uma .ret-n span{font-size:30px}
+html.novo .ret-uma .ret-fatos div{padding-top:14px}
+html.novo .ret-uma .ret-fatos dt{font-size:26px}
+html.novo .ret-uma .ret-fatos dd{font-size:38px;line-height:1.15}
+html.novo .ret-uma .ret-rota{margin-top:22px;font-size:22px}
+html.novo .retro-rec,html.novo .retro-anos{justify-content:center}
+html.novo .retro-rec .rec3{gap:48px;margin-top:56px}
+html.novo .retro-rec .rec3 span{font-size:28px}
+html.novo .retro-rec .rec3 strong{font-size:50px}

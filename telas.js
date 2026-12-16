@@ -303,24 +303,21 @@ window.Telas = (() => {
       return `<section class="tela gala retro">${globo({ luz: RT.filmes, giro: true })}
         <div class="ret-card"><p class="kick">Retrospectiva</p><h1>A volta ao mundo</h1>
           <div class="ret-nums"><p><b>${RT.total}</b><span>filmes</span></p><p><b>${RT.nPaises}</b><span>países</span></p><p><b>5</b><span>anos</span></p></div>
-          <p class="sub">Desde 2022. Cada país aceso deu pelo menos um filme ao clube; quanto mais claro, mais filmes.</p>
           <div class="ret-legenda"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>1 filme</span><span>115 filmes</span></div>
           ${rotaRetro(-1)}</div></section>`;
     }
     if (p.parte === 'parada') {
       const pa = RT.paradas[p.i];
-      const lista = pa.paises ? `<ul class="ret-paises">${pa.paises.map(x => `<li>${esc(x[0])} <b>${x[1]}</b></li>`).join('')}</ul>` : '';
       return `<section class="tela gala retro">${globo({ luz: RT.filmes, foco: pa.foco, alvo: pa.alvo })}
-        <div class="ret-card"><h1>${esc(pa.nome)}</h1>
+        <div class="ret-card ret-uma"><h1>${esc(pa.nome)}</h1>
           <p class="ret-n"><b>${pa.n}</b><span>${pa.n === 1 ? 'filme' : 'filmes'}</span></p>
-          ${pa.sub ? `<p class="sub">${esc(pa.sub)}</p>` : ''}${lista}${fatos(pa.fatos)}${rotaRetro(p.i)}</div></section>`;
+          ${fatos([pa.destaque])}${rotaRetro(p.i)}</div></section>`;
     }
     if (p.parte === 'livros') {
       const L = RT.livro;
       return `<section class="tela gala retro">${globo({ luz: RT.livros, alvo: [-25, 18], giro: true })}
-        <div class="ret-card"><p class="kick">Retrospectiva · o clube também lê</p><h1>Livros do clube</h1>
-          <p class="ret-n"><b>${L.n}</b><span>livros</span></p>
-          <p class="sub">Desde ${esc(L.desde)}, de autores de ${L.paises} países. Média ${esc(L.media)}.</p>${fatos(L.fatos)}</div></section>`;
+        <div class="ret-card ret-uma"><p class="kick">Retrospectiva · o clube também lê</p><h1>Livros do clube</h1>
+          <p class="ret-n"><b>${L.n}</b><span>livros</span></p>${fatos([L.fatos[0]])}</div></section>`;
     }
     if (p.parte === 'anos') {
       const max = Math.max(...RT.anos.map(a => a[1])), W = 1152, H = 400, base = 300, bw = 150;
@@ -332,16 +329,13 @@ window.Telas = (() => {
           <text x="${cx}" y="${base + 80}" class="m ${a[0] === 2026 ? 'top' : ''}">média ${a[2]}</text>`;
       }).join('');
       return `<section class="tela gala retro-anos"><p class="kick">Retrospectiva · ano a ano</p><h2>2025 teve mais filmes; 2026, as notas mais altas</h2>
-        <svg class="ret-barras" viewBox="0 0 ${W} ${H}" role="img" aria-label="Filmes por ano: ${RT.anos.map(a => a[0] + ', ' + a[1]).join('; ')}"><line x1="0" x2="${W}" y1="${base}" y2="${base}"/>${barras}</svg>
-        <p class="pe">Filmes vistos em cada ano e a média das notas daquele ano. 2026 conta até novembro.</p></section>`;
+        <svg class="ret-barras" viewBox="0 0 ${W} ${H}" role="img" aria-label="Filmes por ano: ${RT.anos.map(a => a[0] + ', ' + a[1]).join('; ')}"><line x1="0" x2="${W}" y1="${base}" y2="${base}"/>${barras}</svg></section>`;
     }
     if (p.parte === 'recordes') {
-      // visual novo: três destaques grandes e o resto em lista, num formato só
-      const top = [RT.recordes[1], RT.recordes[3], RT.recordes[2]];
-      const lista = [RT.recordes[0], ['Quem escolheu mais filmes', 'Rafa 90 · Sola 89 · Gui 2'], ['Quem dá a nota mais alta', 'Sola 7,75 · Rafa 7,64']];
+      // três destaques e nada mais; a lista completa fica com o apresentador
+      const top = [['A maratona de fevereiro de 2023', 'Todo Mundo em Pânico 1 a 5'], ['O mais antigo', 'E o Vento Levou, de 1939'], ['Quem mais escolheu', 'Rafa 90 × Sola 89']];
       return `<section class="tela gala retro-rec"><p class="kick">Retrospectiva · recordes</p><h2>Os recordes do clube</h2>
-        <div class="rec3">${top.map(r => `<div><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}</div>
-        <ul class="rec-lista">${lista.map(r => `<li><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></li>`).join('')}</ul></section>`;
+        <div class="rec3">${top.map(r => `<div><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}</div></section>`;
     }
     return '';
   }

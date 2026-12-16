@@ -208,7 +208,7 @@ window.Controle = (() => {
     if (p.parte === 'parada') { const pa = RT.paradas[p.i]; return `<p class="ap-perg">${esc(pa.nome)}: ${pa.n} ${pa.n === 1 ? 'filme' : 'filmes'}${pa.sub ? '. ' + esc(pa.sub) : ''}</p>${pa.paises ? `<p class="ap-fala">${pa.paises.map(x => esc(x[0]) + ' ' + x[1]).join(' · ')}</p>` : ''}${lista(pa.fatos)}`; }
     if (p.parte === 'anos') return `<p class="ap-perg">Ano a ano</p>${lista(RT.anos.map(a => [a[0], a[1] + ' filmes, média ' + a[2]]))}`;
     if (p.parte === 'recordes') return `<p class="ap-perg">Recordes</p>${lista(RT.recordes)}`;
-    if (p.parte === 'livros') return `<p class="ap-perg">${RT.livro.n} livros desde ${esc(RT.livro.desde)}, média ${esc(RT.livro.media)}</p>${lista(RT.livro.fatos)}`;
+    if (p.parte === 'livros') return `<p class="ap-perg">${RT.livro.n} livros desde ${esc(RT.livro.desde)}, média ${esc(RT.livro.media)}</p><p class="ap-fala">O Grande Gatsby foi visto no dia em que terminaram o livro.</p>${lista(RT.livro.fatos)}`;
     return '';
   }
 
