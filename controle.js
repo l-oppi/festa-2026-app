@@ -55,7 +55,7 @@ window.Controle = (() => {
           out.push(b('palantir', `Palantír do ${NOME[w]}`, 'item', !!S.atual.dica || S.itens[w].palantir < 1));
         }
         out.push(b('trocar', 'Trocar a vez', 'sec'));
-      } else if (q.tipo === 'publico') {
+      } else if (q.tipo === 'publico' || q.tipo === 'torcida') {
         out.push(b('p-sola', `${esc(tor('sola'))} acertou`, 'ok sola'));
         out.push(b('p-rafa', `${esc(tor('rafa'))} acertou`, 'ok rafa'));
         out.push(b('p-ambas', 'As duas acertaram', 'ok'));
@@ -169,7 +169,7 @@ window.Controle = (() => {
     if (J.S.fase === 'roubo' && ['1', '2', '3', '4'].includes(k)) { e.preventDefault(); return agir('rb-' + (Number(k) - 1)); }
     if (q && q.tipo === 'campainha' && !q.parcial && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'c-sola', 2: 'c-rafa', 0: 'c-nada' }[k]);
     if (q && q.tipo === 'ampliada' && J.S.fase === 'pergunta' && ['1', '2', '0'].includes(k)) return agir({ 1: 'am-ok-sola', 2: 'am-ok-rafa', 0: 'c-nada' }[k]);
-    if (q && q.tipo === 'publico' && J.S.fase === 'pergunta' && ['1', '2', '3', '0'].includes(k)) return agir({ 1: 'p-sola', 2: 'p-rafa', 3: 'p-ambas', 0: 'p-nada' }[k]);
+    if (q && ['publico', 'torcida'].includes(q.tipo) && J.S.fase === 'pergunta' && ['1', '2', '3', '0'].includes(k)) return agir({ 1: 'p-sola', 2: 'p-rafa', 3: 'p-ambas', 0: 'p-nada' }[k]);
     if (mapa[k]) { e.preventDefault(); agir(mapa[k]); }
   }
 
@@ -177,10 +177,11 @@ window.Controle = (() => {
   function renderApresentador(S, el) {
     const p = J.passo(), q = J.pergunta();
     const fases = { preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
-    const vez = q ? (q.tipo === 'publico' ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
-    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Vale ' + q.pts + ' pt' : q.tipo === 'publico' ? '1 ponto para a torcida' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
+    const vez = q ? (['publico', 'torcida'].includes(q.tipo) ? 'Só as torcidas' : q.vez === 'ambos' ? 'Os dois respondem' : 'Vez do ' + NOME[J.vezAtual()]) : '';
+    const pts = q ? (q.tipo === 'final' ? 'Vale a aposta' : q.tipo === 'ampliada' ? 'Vale ' + q.pts + ' pt' : ['publico', 'torcida'].includes(q.tipo) ? '1 ponto para a torcida' : (q.pts * (S.atual.anel ? 2 : 1)) + ' pt') : '';
     let fala = '';
     if (q && q.tipo === 'publico' && S.fase === 'pergunta') fala = '<p class="ap-fala">Só as torcidas: quem levantar a mão primeiro responde (ou as duas escrevem).</p>';
+    if (q && q.tipo === 'torcida' && S.fase === 'pergunta') fala = `<p class="ap-fala">${q.opcoes ? 'Cada torcida escolhe uma letra em segredo. Quem acertar leva 1 ponto (as duas podem levar).' : 'Cada torcida escreve um número. Quem chegar mais perto leva 1 ponto; empate, as duas.'}</p>`;
     if (q && S.fase === 'roubo' && S.atual.roubo) fala = `<p class="ap-fala">Vez: ${esc(tor(S.atual.roubo.vez))}. ${S.atual.roubo.fora.length ? 'A outra torcida errou: leia as que sobraram' : 'Leia as alternativas'}</p>`
       + (q.opcoes ? `<ol class="ap-ops">${q.opcoes.map((o, k) => `<li class="${k === q.certa ? 'certa' : ''} ${S.atual.roubo.fora.includes(k) ? 'fora' : ''}"><b>${'ABCD'[k]}</b> ${esc(o)}</li>`).join('')}</ol>` : '');
     if (q && q.tipo === 'sda' && S.fase === 'preparo' && !S.atual.anel) fala = `<p class="ap-fala">Pergunte ao ${NOME[J.vezAtual()]} se vai usar O Um Anel.</p>`;
@@ -190,7 +191,7 @@ window.Controle = (() => {
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
-        <div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
+        <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? 'ABCD'[q.certa] + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}${q.dica ? `<p class="d">${S.atual.dica ? 'Dica liberada' : 'Dica (se usarem o Palantír)'}: ${esc(q.dica)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'palpite' ? '<p class="ap-fala">Cada torcida dá um palpite: quem escolhe filmes melhores em 2026, Sola ou Rafa? Anote os palpites e avance para revelar.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'revelacao' ? '<p class="ap-fala">Marque a torcida (ou as duas) que acertou o palpite: vale 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'

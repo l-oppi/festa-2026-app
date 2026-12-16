@@ -45,11 +45,12 @@ window.QUIZ = (() => {
   ];
 
   const hall = [
+    // Hall da Fama: rodada das torcidas. A 1 é de chutar um número; as outras têm 4 alternativas (ALT, mais abaixo)
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
-    ['Campainha', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
-    ['Campainha', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
-    ['Campainha', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
-    ['Campainha', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
+    ['Quatro alternativas', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
+    ['Quatro alternativas', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
+    ['Quatro alternativas', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
+    ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Guilherme e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
   // [pergunta, resposta, nota do card, dica do Palantír, cena (img/cena-sda-<nome>.jpg), só para o apresentador]
@@ -122,9 +123,8 @@ window.QUIZ = (() => {
   });
 
   const rh = hall.map((h, i) => add({
-    id: 'hall' + (i + 1), round: 'hall', tipo: 'campainha', mundo: 'cin', vez: 'ambos',
-    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], obs: h[5] || '', pts: 1, tempo: 30,
-    parcial: i === 4 ? 2 : 0   // convidados: um nome vale 1, os dois valem 2
+    id: 'hall' + (i + 1), round: 'hall', tipo: 'torcida', mundo: 'cin', vez: 'ambos',
+    rotulo: 'Hall da Fama', kind: h[0], q: h[1], a: h[2], nota: h[3], filme: h[4], obs: h[5] || '', pts: 1, tempo: 30
   }));
 
   const r3 = ampliada.map((c, i) => add({
@@ -195,7 +195,11 @@ window.QUIZ = (() => {
     sin5: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
     sin6: { e: ['Lord of War', 'The Founder', 'Syriana'] },
     sin7: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
-    sin8: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] }
+    sin8: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
+    hall2: { e: ['Taxi Driver', '12 Angry Men', 'Full Metal Jacket'] },
+    hall3: { e: ['Saw X', 'Blade II', 'Blade'] },
+    hall4: { e: ['O Hobbit: Uma Jornada Inesperada', 'Saw X', 'Blade II'] },
+    hall5: { c: 'Guilherme e Dimitri, empatados', e: ['Dimitri', 'Guilherme', 'Smith e João'] }
   };
   // o card da resposta diz quando o clube viu o filme
   Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });

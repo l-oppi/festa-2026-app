@@ -19,7 +19,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'divisor', titulo: 'Categoria · Sinopse ruim', round: 2, nome: 'Sinopse ruim', sub: 'Cada sinopse é verdadeira, só que contada do jeito errado', mundo: 'cin' });
   Z.r2.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
-  R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Homenagem especial', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022, valendo 1 ponto na campainha', mundo: 'cin' });
+  R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Só para as torcidas', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'palpite', titulo: 'Hall da Fama · Quem escolhe melhor? (palpites)' });
   R.push({ tipo: 'revelacao', titulo: 'Hall da Fama · Quem escolhe melhor' });
@@ -217,7 +217,7 @@ window.Jogo = (() => {
     });
   }
   function publico(quem) { // Prêmio do Público: 'sola' | 'rafa' | 'ambas' | null (torcida, não jogador)
-    const q = pergunta(); if (!q || q.tipo !== 'publico') return;
+    const q = pergunta(); if (!q || !['publico', 'torcida'].includes(q.tipo)) return;
     mudar(s => {
       const ts = quem === 'ambas' ? ['sola', 'rafa'] : quem ? [quem] : [];
       ts.forEach(t => { s.torcida[t].pts += 1; });
