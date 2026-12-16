@@ -7,30 +7,27 @@ window.QUIZ = (() => {
   const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const poster = (film) => 'poster-' + slug(film) + '.jpg';
 
+  // [nível, pontos, frase, filme, nota]. Pontos em pares (1,1 · 2,2 · 3,3 · 5,5): Sola e Rafa disputam o mesmo total
   const citacoes = [
-    [1, 1, '“There are no two words in the english language more harmful than ‘good job’”', 'Whiplash', ''],
-    [1, 1, '“A boy’s best friend is his mother.”', 'Psycho', ''],
+    [1, 1, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [1, 1, '“Fist my Bump! 🤜🤛”', 'Project Hail Mary', ''],
-    [2, 2, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Um dos quatro filmes com 10 nas seis notas.'],
     [2, 2, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
-    [3, 3, '“Women for sure. They’re like a union.”', 'Taxi Driver', ''],
-    [3, 3, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', ''],
     [3, 3, '“My ma will be so glad.”', 'Come and See', ''],
-    [4, 5, '“Passa o lenço.”', 'All Quiet on the Western Front', '']
+    [3, 3, '“I was once raped in reverse… I believe she was a sperm thief.”', 'One Battle After Another', ''],
+    [4, 5, '“Don’t be greedy, you fucking Jew.”', 'Marty Supreme', ''],
+    [4, 5, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', '']
   ];
   const nivelCit = { 1: 'Nível 1 · aquecimento', 2: 'Nível 2 · lembrar da cena', 3: 'Nível 3 · podia ser de qualquer filme', 4: 'Nível 4 · arquivo morto' };
 
   const sinopses = [
-    [1, 1, 'Doze homens trancados numa sala quente. Onze querem ir embora. Um resolve estragar a tarde de todo mundo.', '12 Angry Men', ''],
     [1, 1, 'Arqueólogo viaja o mundo atrás de uma caixa. Se tivesse ficado em casa, o final seria exatamente o mesmo.', 'Indiana Jones: Raiders of the Lost Ark', '', 'Indiana Jones Raiders of the Lost Ark'],
-    [1, 1, 'Na primeira metade, um homem grita com outros num dormitório. Na segunda, a gente sente falta dele.', 'Full Metal Jacket', ''],
-    [2, 2, 'Romance adolescente em que o namorado continua atencioso, só que agora é um tiranossauro mecânico.', 'Tammy and the T-Rex', 'A pior média de 2026: 5,0.'],
-    [2, 2, 'Começa com uma galinha fugindo do almoço e termina com um garoto conseguindo o primeiro estágio num jornal.', 'Cidade de Deus', ''],
-    [3, 3, 'Funcionário público britânico vai a Las Vegas a trabalho e foge dos seguranças num jipe lunar.', '007: Diamonds Are Forever', ''],
-    [3, 3, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', ''],
-    [2, 2, 'Empresário do petróleo explica, com muita agressividade, como funciona um milkshake.', 'Sangue Negro', ''],
-    [4, 5, 'Homem bebe demais na sauna com os amigos, pega um avião por engano e abre com a própria chave um apartamento idêntico ao dele, em outra cidade.', 'Ironia do Destino', ''],
+    [1, 1, 'Romance adolescente em que o namorado continua atencioso, só que agora é um tiranossauro mecânico.', 'Tammy and the T-Rex', 'A pior média de 2026: 5,0.'],
+    [2, 2, 'Funcionário público britânico vai a Las Vegas a trabalho e foge dos seguranças num jipe lunar.', '007: Diamonds Are Forever', ''],
+    [2, 2, 'Na primeira metade, um homem grita com outros num dormitório. Na segunda, a gente sente falta dele.', 'Full Metal Jacket', ''],
+    [3, 3, 'Começa com uma galinha fugindo do almoço e termina com um garoto conseguindo o primeiro estágio num jornal.', 'Cidade de Deus', ''],
+    [3, 3, 'Empresário do petróleo explica, com muita agressividade, como funciona um milkshake.', 'Sangue Negro', ''],
+    [4, 5, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', ''],
     [4, 5, 'Dois homens dividem um quarto, brigam por causa da comida e de uma lâmpada, e uma gaivota paga o pato.', 'The Lighthouse', '']
   ];
   const nivelSin = { 1: 'Nível 1 · a cena famosa entrega', 2: 'Nível 2 · lembrar do filme', 3: 'Nível 3 · parece outro filme', 4: 'Nível 4 · arquivo morto' };
@@ -40,9 +37,7 @@ window.QUIZ = (() => {
     ['Blade Runner', 'o olho que reflete as chamas da cidade, na abertura', '50% 50%'],
     ['Taxi Driver', 'o letreiro amarelo do táxi', '50% 50%'],
     ['Pulp Fiction', 'a dança no Jack Rabbit Slim’s', '50% 50%'],
-    ['Full Metal Jacket', 'o capacete com “Born to Kill”', '50% 50%'],
     ['12 Angry Men', 'o canivete cravado na mesa', '50% 50%'],
-    ['Cidade de Deus', 'a galinha fugindo', '50% 50%'],
     ['Psycho', 'o ralo do chuveiro', '50% 50%'],
     ['Indiana Jones', 'o ídolo de ouro no pedestal', '50% 50%', 'Indiana Jones Raiders of the Lost Ark'],
     ['Whiplash', 'as baquetas e o prato da bateria', '50% 50%'],
@@ -150,9 +145,7 @@ window.QUIZ = (() => {
     ['Matrix', '50% 45%'],
     ['Forrest Gump', '50% 45%'],
     ['O Iluminado', '50% 45%'],
-    ['O Poderoso Chefão', '50% 45%'],
-    ['E.T. – O Extraterrestre', '50% 45%'],
-    ['Piratas do Caribe', '50% 45%']
+    ['O Poderoso Chefão', '50% 45%']
   ];
   const rp = publico.map((c, i) => add({
     id: 'pub' + (i + 1), round: 'publico', tipo: 'publico', mundo: 'cin', vez: 'ambos',
@@ -187,26 +180,22 @@ window.QUIZ = (() => {
   // Quando o jogador erra, a torcida rival responde escolhendo entre 4 alternativas.
   // e: as 3 erradas. c (opcional): o texto curto da certa, quando a resposta da pergunta é longa.
   const ALT = {
-    cit1: { e: ['Rounders', 'The Whale', 'Scent of a Woman'] },
-    cit2: { e: ['The Phantom of the Opera', 'The Birds', 'Prisoners'] },
-    cit3: { e: ['The Martian', 'Interstellar', 'The Man From Earth'] },
-    cit4: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
-    cit5: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
-    cit6: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
-    cit7: { e: ['Lethal Weapon', 'Scent of a Woman', 'Rounders'] },
+    cit1: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
+    cit2: { e: ['The Martian', 'Interstellar', 'The Man From Earth'] },
+    cit3: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
+    cit4: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
+    cit5: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
+    cit6: { e: ['Era uma vez em Hollywood', 'Lord of War', 'The Founder'] },
+    cit7: { e: ['Pawn Sacrifice', 'Rounders', 'Il Conformista'] },
     cit8: { e: ['Prisoners', 'Rounders', 'Point Break'] },
-    cit9: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
-    cit10: { e: ['A Bridge Too Far', 'Joyeux Noel', 'Platoon'] },
-    sin1: { e: ['The Usual Suspects', 'The Man From Earth', 'Conclave'] },
-    sin2: { e: ['Lawrence of Arabia', 'Krull', 'Master and Commander'] },
-    sin3: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
-    sin4: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
+    sin1: { e: ['Lawrence of Arabia', 'Krull', 'Master and Commander'] },
+    sin2: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
+    sin3: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
+    sin4: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
     sin5: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
-    sin6: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
+    sin6: { e: ['Lord of War', 'The Founder', 'Syriana'] },
     sin7: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
-    sin8: { e: ['Lord of War', 'The Founder', 'Syriana'] },
-    sin9: { e: ['Groundhog Day', 'Joyeux Noel', 'Esqueceram de Mim 2'] },
-    sin10: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
+    sin8: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] }
   };
   // o card da resposta diz quando o clube viu o filme
   Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });

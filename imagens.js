@@ -12,8 +12,7 @@ window.Imagens = (() => {
   const CENA_PUBLICO = {
     Titanic: 'O navio, com Jack e Rose na proa', Shrek: 'O casamento da Fiona com o Farquaad', 'Jurassic Park': 'O T-rex entre os jipes, na chuva',
     'De Volta para o Futuro': 'Marty e Doc na casa do Doc', Matrix: 'As duas pílulas refletidas nos óculos', 'Forrest Gump': 'O banco do ponto de ônibus',
-    'O Iluminado': 'Danny de triciclo no corredor', 'O Poderoso Chefão': 'Don Corleone com o gato no colo',
-    'E.T. – O Extraterrestre': 'A bicicleta voando na frente da lua', 'Piratas do Caribe': 'Jack Sparrow chegando ao porto no barco que afunda'
+    'O Iluminado': 'Danny de triciclo no corredor', 'O Poderoso Chefão': 'Don Corleone com o gato no colo'
   };
   // nome em inglês para a busca das cenas do Senhor dos Anéis, pelo nome do arquivo
   const SDA = {
