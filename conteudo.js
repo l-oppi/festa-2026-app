@@ -144,7 +144,7 @@ window.QUIZ = (() => {
     ['De Volta para o Futuro', '50% 45%'],
     ['Matrix', '50% 45%'],
     ['Forrest Gump', '50% 45%'],
-    ['O Iluminado', '50% 45%'],
+    ['Piratas do Caribe', '50% 45%'],
     ['O Poderoso Chefão', '50% 45%']
   ];
   const rp = publico.map((c, i) => add({
