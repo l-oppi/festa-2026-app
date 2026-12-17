@@ -74,7 +74,15 @@ window.Telas = (() => {
       <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
       <p class="data">19 de dezembro de 2026</p></section>`;
   }
+  // prévia do polimento (16/12): ligada por ?polido no endereço ou pela tecla P na TV
+  const POL = () => document.documentElement.classList.contains('polido');
   function regras() {
+    if (POL()) {
+      const cs = [['Melhor citação', 'Duelo, com roubo das torcidas'], ['Sinopse ruim', 'Duelo, com roubo das torcidas'], ['Hall da Fama', 'Recordes do clube, para as torcidas'], ['Prêmio do Público', 'Cenas famosas, para as torcidas'], ['Melhor fotografia', 'A cena abre até alguém acertar'], ['O Senhor dos Anéis', 'A jornada pela Terra-média'], ['Monte da Perdição', 'A aposta final']];
+      return `<section class="tela gala regras"><p class="kick">Como funciona a noite</p><h2>Seis categorias e a aposta final</h2>
+      <ol class="programa sete">${cs.map((c, i) => `<li><b>${i + 1}</b><strong>${c[0]}</strong><span>${c[1]}</span></li>`).join('')}</ol>
+      <ul class="regras-pe"><li><b>Duelo:</b> Sola e Rafa se alternam nas perguntas</li><li><b>Roubo:</b> errou, as torcidas se revezam até uma acertar, e o jogador dela ganha 1 ponto</li><li><b>Torcidas:</b> roubos, Hall da Fama e Prêmio do Público decidem a torcida campeã</li></ul></section>`;
+    }
     const cs = [['1', 'Melhor citação', 'Duelo, a torcida pode roubar'], ['2', 'Sinopse ruim', 'Duelo, a torcida pode roubar'], ['3', 'Hall da Fama', 'Recordes do clube, para as torcidas'], ['4', 'Melhor fotografia', 'A cena abre até alguém acertar'], ['5', 'O Senhor dos Anéis', 'A jornada pela Terra-média, sem roubo'], ['6', 'Monte da Perdição', 'Aposta final']];
     // programa de cinema em duas colunas e as três regras em frases curtas
     const curto = ['Duelo, com roubo das torcidas', 'Duelo, com roubo das torcidas', 'Recordes do clube, para as torcidas', 'A cena abre até alguém acertar', 'A jornada pela Terra-média', 'A aposta final'];
@@ -84,7 +92,7 @@ window.Telas = (() => {
   }
   function divisor(p) {
     const cortina = p.mundo === 'cin' ? '<div class="cortina e"></div><div class="cortina d"></div>' : '';
-    return `<section class="tela ${p.mundo === 'cin' ? 'gala' : p.mundo} divisor">${cortina}<div class="div-texto">${p.cat ? `<p class="kick">${esc(p.cat)}</p>` : ''}<h1>${esc(p.nome)}</h1>${p.sub ? `<p class="sub">${esc(p.sub)}</p>` : ''}</div></section>`;
+    return `<section class="tela ${p.mundo === 'cin' ? 'gala' : p.mundo} divisor">${cortina}<div class="div-texto">${p.cat ? `<p class="kick">${esc(p.cat)}</p>` : ''}<h1>${esc(p.nome)}</h1>${p.sub ? `<p class="sub">${esc(POL() ? p.sub.replace(/\.$/, '') : p.sub)}</p>` : ''}</div></section>`;
   }
   function placar(S, titulo) {
     const card = (w) => `<div class="pc ${w}"><h3>${NOME[w]}</h3><b class="grande">${num(S.placar[w])}</b>
@@ -113,7 +121,7 @@ window.Telas = (() => {
   }
   // apresentação: cada competidor e o nome do time dele (os nomes foram escolhidos em segredo antes do quiz)
   function batismo(S) {
-    const card = (w) => `<div class="pc ${w} apres">${foto(w, 'g')}<div><p>${NOME[w]}</p><span>Time</span><h3 class="nome-t">${esc(torcida(w))}</h3></div></div>`;
+    const card = (w) => `<div class="pc ${w} apres">${foto(w, 'g')}<div><p>${NOME[w]}</p><span>Time</span><h3 class="nome-t${torcida(w).length > 14 ? ' longo' : ''}">${esc(torcida(w))}</h3></div></div>`;
     return `<section class="tela gala placar">${logo()}<h2>Os competidores e seus times</h2>
       <div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
@@ -199,6 +207,7 @@ window.Telas = (() => {
     if (r.parcial) return linha(r.quem, `${NOME[r.quem]} acertou ${r.parcial >= q.parcial ? 'os dois' : 'um dos dois'} · +${r.parcial}`);
     if (r.fora) return linha('', 'Os dois erraram');
     if (!r.quem) return linha('', 'Ninguém acertou');
+    if (r.ok && POL() && r.pts) return linha(r.quem, `+${r.pts} ${r.pts === 1 ? 'ponto' : 'pontos'} · ${NOME[r.quem]}`);
     if (r.ok) return linha(r.quem, `${NOME[r.quem]} acertou${r.anel ? ' com o Anel' : ''}`);
     if (r.roubo) return linha(r.roubo, `+1 ponto · ${esc(torcida(r.roubo))}`);
     if (q.tipo === 'sda') return linha('', `${NOME[r.quem]} errou${r.anel ? ' com o Anel' : ''}`);
@@ -245,10 +254,10 @@ window.Telas = (() => {
       const card = (w) => {
         const a = S.apostas[w];
         const mostra = f === 'revelacao' || r[w] != null;
-        return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? 'Aposta: ?' : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
+        return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? (POL() ? 'Aposta: —' : 'Aposta: ?') : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
       };
       return `<section class="tela monte final"><p class="kick ac">A aposta</p><h1>Monte da Perdição</h1>
-        ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde</p>'}
+        ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde' + (POL() ? ' a aposta' : '') + '</p>'}
         <div class="apostas">${card('sola')}${card('rafa')}</div></section>`;
     }
 

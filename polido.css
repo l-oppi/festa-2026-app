@@ -1,0 +1,27 @@
+/* PRÉVIA do polimento de 16/12: só vale com html.polido (?polido no endereço ou tecla P na TV) */
+/* 1. regras com sete linhas: 4 + 3 */
+html.polido .programa.sete li:nth-child(5),html.polido .programa.sete li:nth-child(6){border-bottom:0}
+html.polido .programa.sete li:nth-child(7),html.polido .programa.sete li:nth-child(6){border-bottom:1px solid var(--linha)}
+html.polido .programa.sete{margin-top:20px}
+html.polido .programa.sete li{padding:8px 0}
+html.polido .programa.sete strong{font-size:38px}
+html.polido .programa.sete span{font-size:22px;margin-top:2px}
+html.polido .programa.sete b{font-size:42px}
+html.polido .regras:has(.sete) .regras-pe{margin-top:20px;gap:6px}
+html.polido .regras:has(.sete) .regras-pe li{font-size:22px}
+/* 2. competidores: coluna de texto larga, nome longo menor, os dois cartões centrados */
+html.polido .pc.apres{align-items:center;gap:28px;padding:32px 36px}
+html.polido .pc.apres>div{flex:1;min-width:0}
+html.polido .pc.apres .nome-t.longo{font-size:44px!important;line-height:1.08;overflow-wrap:normal}
+/* 4. Monte da Perdição: o rótulo na cor apagada dos outros */
+html.polido .tela.monte .kick.ac{color:var(--suave)}
+/* 5. imagem que falta: some da TV; a resposta fica com o card sozinho e largo */
+html.polido .imgbox.vazio .falta{display:none!important}
+html.polido .revela.zoom .corpo:has(.imgbox.vazio){display:flex;align-items:center}
+html.polido .revela.zoom .corpo:has(.imgbox.vazio) .amp{display:none}
+html.polido .revela.zoom .corpo:has(.imgbox.vazio) .envelope{position:relative;bottom:auto;width:85%}
+/* 6. aspas da citação com espaço próprio */
+html.polido .perg-g.cit::before{height:72px;margin-bottom:12px}
+html.polido .pergunta.roubo .perg-g.cit::before{font-size:112px;height:56px;margin-bottom:8px}
+html.polido .pc.apres .foto.g{flex:none;width:136px;height:136px}
+html.polido .pc.apres{gap:24px;padding:32px}
