@@ -71,7 +71,38 @@ window.App = (() => {
     }
     requestAnimationFrame(loopTV);
   }
+  // pré-carregamento: a TV baixa e decodifica todas as imagens do quiz assim que abre,
+  // para nenhuma capa ou cena aparecer pela metade na hora da resposta
+  const preCarga = { total: 0, prontas: 0, guardadas: [] };
+  function preCarregar() {
+    const P = (window.QUIZ && window.QUIZ.perguntas) || {};
+    const bases = new Set(['sola', 'rafa']);
+    Object.values(P).forEach(q => {
+      if (q.img && q.img.arq) bases.add(String(q.img.arq).replace(/\.(jpe?g|png|webp)$/i, ''));
+      if (q.frame) bases.add(String(q.frame).replace(/\.(jpe?g|png|webp)$/i, ''));
+    });
+    const lista = [...bases];
+    preCarga.total = lista.length;
+    const fim = () => { preCarga.prontas += 1; };
+    // poucas de cada vez, na ordem do roteiro, para as primeiras ficarem prontas logo
+    let i = 0;
+    const proxima = () => {
+      if (i >= lista.length) return;
+      const base = lista[i++], im = new Image();
+      preCarga.guardadas.push(im);   // a referência mantém a imagem decodificada na memória
+      const pronto = () => { fim(); proxima(); };
+      im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(pronto);
+      im.onerror = () => {
+        if (!im.dataset.png) { im.dataset.png = '1'; im.src = 'img/' + base + '.png'; } else pronto();   // não existe: segue
+      };
+      im.src = 'img/' + base + '.jpg';
+    };
+    for (let k = 0; k < 6; k++) proxima();
+  }
+  app.preCarga = preCarga;
+
   function iniciarTV() {
+    preCarregar();
     document.body.className = 'modo-tv';
     document.body.innerHTML = `<div id="palco" class="palco"></div>
       <div class="barra" id="barra"><span class="status" id="status"></span>
