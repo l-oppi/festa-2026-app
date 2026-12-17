@@ -1,4 +1,4 @@
-/* PRÉVIA do polimento de 16/12: só vale com html.polido (?polido no endereço ou tecla P na TV) */
+/* polimento aprovado em 16/12: html.polido fica sempre ligado (app.js) */
 /* 1. regras com sete linhas: 4 + 3 */
 html.polido .programa.sete li:nth-child(5),html.polido .programa.sete li:nth-child(6){border-bottom:0}
 html.polido .programa.sete li:nth-child(7),html.polido .programa.sete li:nth-child(6){border-bottom:1px solid var(--linha)}

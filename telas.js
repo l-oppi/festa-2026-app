@@ -74,7 +74,7 @@ window.Telas = (() => {
       <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
       <p class="data">19 de dezembro de 2026</p></section>`;
   }
-  // prévia do polimento (16/12): ligada por ?polido no endereço ou pela tecla P na TV
+  // polimento aprovado em 16/12 (html.polido, sempre ligado)
   const POL = () => document.documentElement.classList.contains('polido');
   function regras() {
     if (POL()) {

@@ -17,13 +17,9 @@ window.App = (() => {
   const aplicarTema = () => document.documentElement.classList.toggle('claro', app.tema === 'claro');
   // visual aprovado em 15/12 (antes era uma prévia ligada por botão): as regras dele estão em novo.css, sob html.novo
   document.documentElement.classList.add('novo');
-  // PRÉVIA do polimento: ?polido no endereço liga e guarda neste aparelho; ?oficial desliga. Na TV, a tecla P alterna
-  (() => {
-    const q = new URLSearchParams(location.search);
-    try { if (q.has('polido')) localStorage.setItem('quiz2026-polido', '1'); if (q.has('oficial')) localStorage.removeItem('quiz2026-polido'); } catch (e) {}
-    let on = q.has('polido'); try { on = on || localStorage.getItem('quiz2026-polido') === '1'; } catch (e) {}
-    if (on && !q.has('oficial')) document.documentElement.classList.add('polido');
-  })();
+  // polimento aprovado em 16/12: as regras dele estão em polido.css, sob html.polido
+  document.documentElement.classList.add('polido');
+  try { localStorage.removeItem('quiz2026-polido'); } catch (e) {}
   function trocarTema() {
     app.tema = app.tema === 'claro' ? 'escuro' : 'claro';
     try { localStorage.setItem('quiz2026-tema', app.tema); } catch (e) { /* sem armazenamento */ }
@@ -123,7 +119,7 @@ window.App = (() => {
       <div class="painel-cel" id="painel-cel" hidden></div>
       <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém · no roubo: 1 a 4 é a alternativa que a torcida escolheu</p></div>`;
     aplicarTema(); escalar(); addEventListener('resize', escalar);
-    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); if (e.key.toLowerCase() === 'p' && !e.target.closest('input, textarea')) { const on = document.documentElement.classList.toggle('polido'); try { on ? localStorage.setItem('quiz2026-polido', '1') : localStorage.removeItem('quiz2026-polido'); } catch (x) {} return desenharTV(J.S); } C.teclado(e); }); }
+    if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); C.teclado(e); }); }
     desenharTV(J.S);
     let parado;
     addEventListener('mousemove', () => { $('#barra').classList.add('vis'); clearTimeout(parado); parado = setTimeout(() => $('#barra').classList.remove('vis'), 2500); });
