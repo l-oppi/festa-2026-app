@@ -40,7 +40,9 @@ window.Controle = (() => {
       out.push(b('avancar', 'Mostrar a pergunta', 'pri', S.apostas.sola == null || S.apostas.rafa == null));
       return out.join('');
     }
-    if (f === 'pergunta' || f === 'roubo') out.push(b('tempo', S.timer.running ? 'Pausar tempo' : 'Iniciar tempo', 'tempo'));
+    // perguntas de múltipla escolha (roubo e Hall da Fama) não têm cronômetro
+    const semTempo = f === 'roubo' || (q && q.tipo === 'torcida' && q.opcoes);
+    if ((f === 'pergunta' || f === 'roubo') && !semTempo) out.push(b('tempo', S.timer.running ? 'Pausar tempo' : 'Iniciar tempo', 'tempo'));
     if (f === 'pergunta') {
       if (q.tipo === 'ampliada') {
         // os dois respondem: pause quando alguém falar, marque, e a imagem segue para o outro se errar
@@ -122,7 +124,7 @@ window.Controle = (() => {
     if (act === 'avancar') return J.avancar();
     if (act === 'voltar') return J.voltar();
     if (act === 'desfazer') return J.desfazer();
-    if (act === 'tempo') return J.tempo.alternar();
+    if (act === 'tempo') { const q = J.pergunta(); if (J.S.fase === 'roubo' || (q && q.tipo === 'torcida' && q.opcoes)) return; return J.tempo.alternar(); }
     if (act.startsWith('tg-')) return J.definirTempo(Number(act.slice(3)));
     if (act === 'tempo-zerar') return J.tempo.zerar();
     if (act === 'acertou') return J.acertou();
@@ -190,7 +192,7 @@ window.Controle = (() => {
     el.innerHTML = `
       <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
-      ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span><span id="ap-tempo"></span></div>
+      ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span>${S.fase === 'roubo' || (q.tipo === 'torcida' && q.opcoes) ? '' : '<span id="ap-tempo"></span>'}</div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k]).join(' ou ') + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)

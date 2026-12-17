@@ -296,11 +296,11 @@ window.Telas = (() => {
       const rb = S.atual.roubo || { vez: J.outro(S.res[q.id].quem), fora: [] }, time = rb.vez;
       const ops = `<ol class="opcoes">${q.opcoes.map((o, k) => `<li class="${rb.fora.includes(k) ? 'fora' : ''}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>`;
       return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}"><header><p class="kick">${esc(q.rotulo)}</p><p class="roubo-chip ${time}"><i></i>Vez: ${esc(torcida(time))}</p></header>
-        <div class="corpo">${miolo}${cron(S, q)}</div>${ops}${rodape(S, q)}</section>`;
+        <div class="corpo">${miolo}</div>${ops}${rodape(S, q)}</section>`;
     }
     if (comOps) {
       const ops = `<ol class="opcoes">${q.opcoes.map((o, k) => `<li><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>`;
-      return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${ops}${rodape(S, q)}</section>`;
+      return `<section class="tela ${mundoCls(q)} pergunta roubo ${q.tipo}">${head}<div class="corpo">${miolo}</div>${ops}${rodape(S, q)}</section>`;
     }
     return `<section class="tela ${mundoCls(q)} pergunta ${q.tipo}">${head}<div class="corpo">${miolo}${cron(S, q)}</div>${efeitos}${rodape(S, q)}</section>`;
   }
