@@ -30,7 +30,7 @@ window.Telas = (() => {
   // larga (cinemascope, 16:9): imagem em cima e o card numa faixa embaixo, da mesma largura
   // quadrada ou em pé: card à esquerda, imagem à direita
   const CORPO_W = 1152, CORPO_H = 556, FAIXA = 156, VAO = 16;
-  const propDe = (base) => ((window.App && App.preCarga && App.preCarga.prop) || {})[base];
+  const propDe = (base) => (J.Z.proporcao || {})[base] || ((window.App && App.preCarga && App.preCarga.prop) || {})[base];
   function cenaLayout(r) {
     if (r >= 1.35) { const h = Math.min(CORPO_H - FAIXA - VAO, CORPO_W / r); return { modo: 'faixa', w: Math.round(h * r), h: Math.round(h) }; }
     const h = CORPO_H - 48, w = Math.min(Math.round(h * r), CORPO_W - 445 - 40);   // 48: folga para o logo no canto
@@ -39,8 +39,9 @@ window.Telas = (() => {
   function cenaEstilo(L) { return `--cw:${L.w}px;--ch:${L.h}px`; }
   // se a imagem não estava na pré-carga, acerta o layout quando ela chega
   function mede(el) {
-    const r = el.naturalWidth / el.naturalHeight; if (!r) return;
-    if (window.App && App.preCarga) App.preCarga.prop[el.dataset.base] = r;
+    const nat = el.naturalWidth / el.naturalHeight; if (!nat) return;
+    if (window.App && App.preCarga) App.preCarga.prop[el.dataset.base] = nat;
+    const r = propDe(el.dataset.base) || nat;
     const sec = el.closest('[data-cena]'); if (!sec || Math.abs(Number(sec.dataset.cena) - r) < 0.02) return;
     const L = sec.classList.contains('final') ? finLayout(r) : cenaLayout(r);
     sec.dataset.cena = r; sec.setAttribute('style', cenaEstilo(L));
@@ -265,11 +266,15 @@ window.Telas = (() => {
       const img = zoom ? `<div class="amp">${imagem(q.frame, 'frame', `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"`)}</div>`
         : grande ? `<div class="amp">${imagem(q.img.arq, 'frame', 'style="--z0:1.06;--foco:50% 50%"')}</div>`
         : q.img ? imagem(q.img.arq, q.img.tipo) : '';
-      if (grande) {
-        const base = String(q.img.arq).replace(/\.(jpe?g|png|webp)$/i, ''), r = propDe(base) || 2.4, L = cenaLayout(r);
+      // Senhor dos Anéis, Melhor fotografia e Prêmio do Público: imagem inteira e o card numa faixa embaixo, sem cobrir nada
+      // (nas duas categorias de cinema a imagem termina de abrir a partir do zoom em que a pergunta parou)
+      if (grande || zoom) {
+        const arq = zoom ? q.frame : q.img.arq;
+        const base = String(arq).replace(/\.(jpe?g|png|webp)$/i, ''), r = propDe(base) || (zoom ? 16 / 9 : 2.4), L = cenaLayout(r);
+        const abre = zoom ? `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"` : '';
         return `<section class="tela ${mundoCls(q)} revela cena-${L.modo}" data-cena="${r}" style="${cenaEstilo(L)}">${head}
-        <div class="corpo"><div class="cena-img">${imagem(q.img.arq, 'frame').replace('<img ', '<img onload="Telas.mede(this)" ')}</div>
-        <div class="envelope"><i class="lacre" aria-hidden="true"></i><div class="env-txt">${lista.replace('class="resp"', `class="resp${q.a.length > 26 ? ' longa' : ''}"`)}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${selo(S, q)}</div></div>
+        <div class="corpo"><div class="cena-img${zoom ? ' abre' : ''}">${imagem(arq, 'frame', abre).replace('<img ', '<img onload="Telas.mede(this)" ')}</div>
+        <div class="envelope"><i class="lacre" aria-hidden="true"></i><div class="env-txt">${lista.replace('class="resp"', `class="resp${q.a.length * 27 > L.w - 330 ? ' longa' : ''}"`)}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${selo(S, q)}</div></div>
         <footer>${ingressos(q)}</footer></section>`;
       }
       const formato = img ? (zoom ? 'frame zoom' : q.img.tipo) : 'sem';

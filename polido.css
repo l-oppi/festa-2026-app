@@ -86,3 +86,6 @@ html.novo .ret-uma h1.longo{white-space:nowrap;font-size:66px}
 .final.com-img:has(.imgbox.vazio) .fin-txt{width:auto;display:flex;flex-direction:column;align-items:center}
 .final.com-img:has(.imgbox.vazio) h1{font-size:96px}
 .final.com-img:has(.imgbox.vazio) .apostas{grid-template-columns:1fr 1fr;width:1000px;margin-top:48px}
+/* Melhor fotografia e Prêmio do Público: a imagem termina de abrir a partir do zoom da pergunta */
+.revela .cena-img.abre .imgbox img{transform-origin:var(--foco,50% 50%);animation:abre 1.8s cubic-bezier(.2,.7,.2,1) both}
+.revela.cena-faixa .visto{margin:6px 0 0;font-size:20px}

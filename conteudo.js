@@ -215,5 +215,8 @@ window.QUIZ = (() => {
     q.opcoes = ops; q.certa = k;
   });
 
-  return { perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
+  // proporção útil dos frames que vieram com tarja preta (gerado por sim/barras.py): a revelação corta as tarjas
+  const PROPORCAO = {"frame-blade-runner": 2.393, "frame-publico-forrest-gump": 2.4, "frame-publico-matrix": 2.4, "frame-publico-titanic": 2.353, "frame-pulp-fiction": 2.37};
+
+  return { proporcao: PROPORCAO, perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
 })();
