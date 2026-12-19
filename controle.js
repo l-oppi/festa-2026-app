@@ -103,6 +103,10 @@ window.Controle = (() => {
       <div class="ctl-acoes">${botoes(S)}</div>
       <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
       <p class="ctl-prox">${prox ? 'Depois: ' + esc(prox.titulo) : 'Última tela'}</p>
+      <details class="ctl-mais"><summary>Projetor: ${['cor normal', 'menos amarelo (leve)', 'menos amarelo (médio)', 'menos amarelo (forte)'][(S.projetor || {}).cor || 0]}${(S.projetor || {}).contraste ? ', mais contraste' : ''}</summary>
+        <div class="aj2">${['Normal', 'Leve', 'Médio', 'Forte'].map((n, i) => b('pj-' + i, n, ((S.projetor || {}).cor || 0) === i ? 'pri' : 'sec')).join('')}</div>
+        <div class="aj2">${b('pj-c', (S.projetor || {}).contraste ? 'Contraste: mais' : 'Contraste: normal', (S.projetor || {}).contraste ? 'pri' : 'sec')}</div>
+      </details>
       <details class="ctl-mais"><summary>Tempo das perguntas: ${S.tempoGeral ? S.tempoGeral + ' s' : 'padrão de cada uma'}</summary>
         <div class="aj2">${[0, 15, 20, 25, 30, 45, 60].map(n => b('tg-' + n, n ? n + ' s' : 'Padrão', (S.tempoGeral || 0) === n ? 'pri' : 'sec')).join('')}</div>
       </details>
@@ -126,6 +130,8 @@ window.Controle = (() => {
     if (act === 'desfazer') return J.desfazer();
     if (act === 'tempo') { const q = J.pergunta(); if (J.S.fase === 'roubo' || (q && q.tipo === 'torcida' && q.opcoes)) return; return J.tempo.alternar(); }
     if (act.startsWith('tg-')) return J.definirTempo(Number(act.slice(3)));
+    if (act === 'pj-c') return J.definirProjetor({ contraste: !(J.S.projetor || {}).contraste });
+    if (act.startsWith('pj-')) return J.definirProjetor({ cor: Number(act.slice(3)) });
     if (act === 'tempo-zerar') return J.tempo.zerar();
     if (act === 'acertou') return J.acertou();
     if (act === 'errou') return J.errou();

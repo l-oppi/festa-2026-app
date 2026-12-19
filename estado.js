@@ -59,7 +59,8 @@ window.Jogo = (() => {
     apostas: { sola: null, rafa: null },
     timer: { running: false, remaining: 30000, total: 30000 },
     som: true,
-    tempoGeral: null          // segundos escolhidos no controle para todas as perguntas (null = o de cada uma)
+    tempoGeral: null,         // segundos escolhidos no controle para todas as perguntas (null = o de cada uma)
+    projetor: { cor: 0, contraste: false }   // correção do amarelado do projetor (0 a 3) e contraste extra
   });
 
   let S = novo();
@@ -271,7 +272,9 @@ window.Jogo = (() => {
   const trocarVez = () => { const q = pergunta(); if (!q || ['ambos'].includes(q.vez)) return; mudar(s => { s.atual.vez = outro(s.atual.vez || q.vez); }); };
   const som = () => mudar(s => { s.som = !s.som; }, true);
   function desfazer() { const h = hist.pop(); if (!h) return; h.rev = (S.rev || 0) + 1; aplicar(h, 'local'); }
-  function reiniciar() { hist.length = 0; const n = novo(); n.rev = (S.rev || 0) + 1; n.tempoGeral = S.tempoGeral || null; aplicar(n, 'local'); }
+  function reiniciar() { hist.length = 0; const n = novo(); n.rev = (S.rev || 0) + 1; n.tempoGeral = S.tempoGeral || null; n.projetor = S.projetor || n.projetor; aplicar(n, 'local'); }
+  // ajuste de cor do projetor: vale para a TV inteira e continua depois de reiniciar o quiz
+  function definirProjetor(mud) { mudar(s => { s.projetor = Object.assign({ cor: 0, contraste: false }, s.projetor, mud); }); }
   // o mesmo tempo para todas as perguntas; 0 volta ao tempo de cada uma. Se o cronômetro está parado, já vale para a tela aberta
   function definirTempo(seg) {
     mudar(s => {
@@ -291,7 +294,7 @@ window.Jogo = (() => {
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
     irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
-    anel, palantir, definirTempo, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
+    anel, palantir, definirTempo, definirProjetor, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },
     ouvir: (f) => ouvintes.push(f),

@@ -47,6 +47,8 @@ window.App = (() => {
   function desenharTV(S) {
     const palco = $('#palco'); if (!palco) return;
     palco.innerHTML = T.render(S);
+    const pj = S.projetor || {};   // correção de cor do projetor (filtros no index.html)
+    palco.dataset.proj = pj.cor || 0; palco.classList.toggle('proj-contraste', !!pj.contraste);
     if (window.Globo) Globo.montar(palco); // a retrospectiva gira o globo; nas outras telas só para a animação
     T.animarMapa(palco);                    // no mapa da jornada, a linha anda e leva as fotos junto
     if (antes) {
@@ -107,7 +109,13 @@ window.App = (() => {
   function iniciarTV() {
     preCarregar();
     document.body.className = 'modo-tv';
-    document.body.innerHTML = `<div id="palco" class="palco"></div>
+    // filtros de cor do projetor: tiram vermelho e verde do branco, que fica mais frio e compensa o amarelado
+    const mat = (r, g) => `<feColorMatrix type="matrix" values="${r} 0 0 0 0  0 ${g} 0 0 0  0 0 1 0 0  0 0 0 1 0"/>`;
+    document.body.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="proj1" color-interpolation-filters="sRGB">${mat(0.95, 0.975)}</filter>
+        <filter id="proj2" color-interpolation-filters="sRGB">${mat(0.91, 0.955)}</filter>
+        <filter id="proj3" color-interpolation-filters="sRGB">${mat(0.86, 0.93)}</filter></svg>
+      <div id="palco" class="palco"></div>
       <div class="barra" id="barra"><span class="status" id="status"></span>
         <button type="button" id="b-cheia">Tela cheia</button>
         <button type="button" id="b-ctl">Controle neste computador</button>
