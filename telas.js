@@ -318,8 +318,7 @@ window.Telas = (() => {
     if (p.parte === 'mundo') {
       return `<section class="tela gala retro">${globo({ luz: RT.filmes, giro: true })}
         <div class="ret-card"><p class="kick">Retrospectiva</p><h1>A volta ao mundo</h1>
-          <div class="ret-nums"><p><b>${RT.total}</b><span>filmes</span></p><p><b>${RT.nPaises}</b><span>países</span></p><p><b>5</b><span>anos</span></p></div>
-          <div class="ret-legenda"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>1 filme</span><span>115 filmes</span></div>
+          <div class="ret-nums"><p><b>5</b><span>anos</span></p><p><b>${RT.nPaises}</b><span>países</span></p><p><b>${RT.total}</b><span>filmes</span></p></div>
           ${rotaRetro(-1)}</div></section>`;
     }
     if (p.parte === 'parada') {

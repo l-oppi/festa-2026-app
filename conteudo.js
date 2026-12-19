@@ -12,10 +12,10 @@ window.QUIZ = (() => {
     [1, 1, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [1, 1, '“Fist my Bump! 🤜🤛”', 'Project Hail Mary', ''],
     [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', ''],
-    [2, 2, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
-    [3, 3, '“My ma will be so glad.”', 'Come and See', ''],
+    [2, 2, '“Don’t be greedy, you fucking Jew.”', 'Marty Supreme', ''],
     [3, 3, '“I was once raped in reverse… I believe she was a sperm thief.”', 'One Battle After Another', ''],
-    [4, 5, '“Don’t be greedy, you fucking Jew.”', 'Marty Supreme', ''],
+    [4, 3, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
+    [3, 5, '“My ma will be so glad.”', 'Come and See', ''],
     [4, 5, '“You got a seriously weird ass way of looking at shit… You know you do!”', 'Nightcrawler', '']
   ];
   const nivelCit = { 1: 'Nível 1 · aquecimento', 2: 'Nível 2 · lembrar da cena', 3: 'Nível 3 · podia ser de qualquer filme', 4: 'Nível 4 · arquivo morto' };
@@ -24,11 +24,11 @@ window.QUIZ = (() => {
     [1, 1, 'Arqueólogo viaja o mundo atrás de uma caixa. Se tivesse ficado em casa, o final seria exatamente o mesmo.', 'Indiana Jones: Raiders of the Lost Ark', '', 'Indiana Jones Raiders of the Lost Ark'],
     [1, 1, 'Romance adolescente em que o namorado continua atencioso, só que agora é um tiranossauro mecânico.', 'Tammy and the T-Rex', 'A pior média de 2026: 5,0.'],
     [2, 2, 'Funcionário público britânico vai a Las Vegas a trabalho e foge dos seguranças num jipe lunar.', '007: Diamonds Are Forever', ''],
-    [2, 2, 'Na primeira metade, um homem grita com outros num dormitório. Na segunda, a gente sente falta dele.', 'Full Metal Jacket', ''],
+    [4, 5, 'Dois homens dividem um quarto, brigam por causa da comida e de uma lâmpada, e uma gaivota paga o pato.', 'The Lighthouse', ''],
     [3, 3, 'Começa com uma galinha fugindo do almoço e termina com um garoto conseguindo o primeiro estágio num jornal.', 'Cidade de Deus', ''],
+    [2, 2, 'Na primeira metade, um homem grita com outros num dormitório. Na segunda, a gente sente falta dele.', 'Full Metal Jacket', ''],
     [3, 3, 'Empresário do petróleo explica, com muita agressividade, como funciona um milkshake.', 'Sangue Negro', ''],
-    [4, 5, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', ''],
-    [4, 5, 'Dois homens dividem um quarto, brigam por causa da comida e de uma lâmpada, e uma gaivota paga o pato.', 'The Lighthouse', '']
+    [4, 5, 'Sobrinho do rei corta a cabeça de um desconhecido numa brincadeira de Natal e passa um ano adiando a parte dele do acordo.', 'The Green Knight', '']
   ];
   const nivelSin = { 1: 'Nível 1 · a cena famosa entrega', 2: 'Nível 2 · lembrar do filme', 3: 'Nível 3 · parece outro filme', 4: 'Nível 4 · arquivo morto' };
 
@@ -39,7 +39,7 @@ window.QUIZ = (() => {
     ['Pulp Fiction', 'a dança no Jack Rabbit Slim’s', '50% 50%'],
     ['12 Angry Men', 'o canivete cravado na mesa', '50% 50%'],
     ['Psycho', 'o ralo do chuveiro', '50% 50%'],
-    ['Indiana Jones', 'o ídolo de ouro no pedestal', '50% 50%', 'Indiana Jones Raiders of the Lost Ark'],
+    ['O Agente Secreto', 'o Fusca amarelo no posto de gasolina, na abertura', '50% 50%'],
     ['Whiplash', 'as baquetas e o prato da bateria', '50% 50%'],
     ['GoodFellas', 'a entrada pela cozinha do Copacabana', '50% 50%']
   ];
@@ -183,19 +183,19 @@ window.QUIZ = (() => {
     cit1: { e: ['The Founder', 'Pawn Sacrifice', 'Conclave'] },
     cit2: { e: ['The Martian', 'Interstellar', 'The Man From Earth'] },
     cit3: { e: ['Super Bad', 'Project X', 'Vizinha Show de Bola'] },
-    cit4: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
-    cit5: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
-    cit6: { e: ['Era uma vez em Hollywood', 'Lord of War', 'The Founder'] },
-    cit7: { e: ['Pawn Sacrifice', 'Rounders', 'Il Conformista'] },
+    cit4: { e: ['Pawn Sacrifice', 'Rounders', 'Il Conformista'] },
+    cit5: { e: ['Era uma vez em Hollywood', 'Lord of War', 'The Founder'] },
+    cit6: { e: ['The Silence of the Lambs', 'Hereditary', 'Prisoners'] },
+    cit7: { e: ['The Pianist', 'Stalker', 'Brat (Irmão)'] },
     cit8: { e: ['Prisoners', 'Rounders', 'Point Break'] },
     sin1: { e: ['Lawrence of Arabia', 'Krull', 'Master and Commander'] },
     sin2: { e: ['Gremlins', 'Um Herói de Brinquedo', 'Cloverfield'] },
     sin3: { e: ['007 contra GoldenEye', 'Austin Powers', 'Crocodile Dundee'] },
-    sin4: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
+    sin4: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
     sin5: { e: ['Tropa de Elite', 'Central do Brasil', 'O Cheiro do Ralo'] },
-    sin6: { e: ['Lord of War', 'The Founder', 'Syriana'] },
-    sin7: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
-    sin8: { e: ['The Machinist', 'Master and Commander', 'Queen of the Desert'] },
+    sin6: { e: ['Platoon', 'The Deer Hunter', 'A Bridge Too Far'] },
+    sin7: { e: ['Lord of War', 'The Founder', 'Syriana'] },
+    sin8: { e: ['Macbeth', 'The Northman', 'Beowulf'] },
     hall2: { e: ['Taxi Driver', '12 Angry Men', 'Full Metal Jacket'] },
     hall3: { e: ['Saw X', 'Blade II', 'Blade'] },
     hall4: { e: ['O Hobbit: Uma Jornada Inesperada', 'Saw X', 'Blade II'] },

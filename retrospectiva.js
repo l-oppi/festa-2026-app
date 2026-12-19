@@ -14,33 +14,35 @@ window.RETRO = (() => {
   // livros por país do autor
   const livros = { 'United States of America': 7, 'Brazil': 3, 'Russia': 3, 'Colombia': 2, 'South Africa': 1, 'Japan': 1, 'Portugal': 1 };
 
-  // a volta ao mundo: cinco paradas, uma por tela. alvo = [longitude, latitude] que fica de frente.
-  // A TV mostra só o número e o destaque; sub, paises e fatos vão para a tela do apresentador.
+  // a volta ao mundo por continente (18/12), do que tem mais filmes para o que tem menos.
+  // alvo = [longitude, latitude] que fica de frente. A TV mostra o número e o destaque; o resto fica com o apresentador.
   const paradas = [
-    { id: 'eua', curto: 'EUA', nome: 'Estados Unidos', n: 115, alvo: [-98, 38],
-      foco: ['United States of America'], destaque: ['Quase dois terços', 'de tudo que o clube viu'],
-      sub: 'Quase dois terços de tudo que o clube viu',
-      fatos: [['Nota 10', 'O Grande Lebowski'], ['A maratona', 'Todo Mundo em Pânico 1 a 5, em três domingos de fevereiro de 2023'], ['A nota mais baixa da história', 'The Great Gatsby, 2,83']] },
-    { id: 'uk', curto: 'Reino Unido', nome: 'Reino Unido', n: 21, alvo: [-3, 52],
-      foco: ['United Kingdom'], destaque: ['Duas notas 10', 'Hot Fuzz e Snatch'],
-      sub: 'Média 7,89, acima da média dos EUA (7,66)',
-      fatos: [['Duas notas 10', 'Hot Fuzz e Snatch'], ['A trilogia do Cornetto completa', 'Hot Fuzz 10 · The World’s End 8,33 · Shaun of the Dead 6,33'], ['Abriu a planilha', 'Pink Floyd – The Wall, em 2022']] },
-    { id: 'europa', curto: 'Europa', nome: 'Europa e Rússia', n: 21, alvo: [30, 50],
-      foco: ['Russia', 'Italy', 'France', 'Germany', 'Spain', 'Denmark', 'Sweden', 'Finland', 'Poland', 'Ireland', 'Bulgaria'],
-      destaque: ['Melhores notas', 'El Cid e A Onda, 9,33'],
-      paises: [['Rússia', 5], ['Itália', 4], ['França', 3], ['Alemanha', 2], ['Espanha', 1], ['Dinamarca', 1], ['Suécia', 1], ['Finlândia', 1], ['Polônia', 1], ['Irlanda', 1], ['Bulgária', 1]],
-      fatos: [['Melhores notas', 'El Cid e A Onda, 9,33 cada'], ['Rússia', 'Brat 1 e 2 · Ironia do Destino · Stalker · Come and See'], ['Na semana do Natal', 'Ironia do Destino, o clássico de Ano-Novo da TV russa, em 21/12/2024'], ['O mais recente', 'The Green Knight (Irlanda), em 01/11/2026']] },
-    { id: 'asia', curto: 'Ásia', nome: 'Ásia e Oceania', n: 13, alvo: [128, 8],
-      foco: ['Japan', 'Hong Kong', 'China', 'Taiwan', 'South Korea', 'Indonesia', 'Australia', 'New Zealand'],
+    { id: 'an', curto: 'Am. do Norte', nome: 'América do Norte', n: 119, alvo: [-100, 42],
+      foco: ['United States of America', 'Canada', 'Mexico'],
+      destaque: ['Dois de cada três filmes', 'são dos Estados Unidos (115)'],
+      paises: [['Estados Unidos', 115], ['Canadá', 3], ['México', 1]],
+      fatos: [['Nota 10', 'O Grande Lebowski e EuroTrip'], ['A maratona', 'Todo Mundo em Pânico 1 a 5, em fevereiro de 2023'], ['A nota mais baixa da história', 'The Great Gatsby, 2,83'], ['Canadá', 'BlackBerry 8,17 · Eastern Promises · Trick ’r Treat']] },
+    { id: 'europa', curto: 'Europa', nome: 'Europa', n: 42, alvo: [18, 52],
+      foco: ['United Kingdom', 'Russia', 'Italy', 'France', 'Germany', 'Denmark', 'Spain', 'Finland', 'Bulgaria', 'Sweden', 'Poland', 'Ireland'],
+      destaque: ['Metade vem do Reino Unido', '21 filmes, com Hot Fuzz e Snatch nota 10'],
+      paises: [['Reino Unido', 21], ['Rússia', 5], ['Itália', 4], ['França', 3], ['Alemanha', 2], ['Dinamarca', 1], ['Espanha', 1], ['Finlândia', 1], ['Bulgária', 1], ['Suécia', 1], ['Polônia', 1], ['Irlanda', 1]],
+      fatos: [['Duas notas 10', 'Hot Fuzz e Snatch'], ['A trilogia do Cornetto completa', 'Hot Fuzz 10 · The World’s End 8,33 · Shaun of the Dead 6,33'], ['Melhores notas fora do Reino Unido', 'El Cid e A Onda, 9,33 cada'], ['Rússia', 'Brat 1 e 2 · Ironia do Destino · Stalker · Come and See']] },
+    { id: 'asia', curto: 'Ásia', nome: 'Ásia', n: 9, alvo: [118, 28],
+      foco: ['Japan', 'Hong Kong', 'China', 'Taiwan', 'South Korea', 'Indonesia'],
       destaque: ['Miyazaki duas vezes', 'A Viagem de Chihiro e O Menino e a Garça'],
-      paises: [['Japão', 3], ['Hong Kong', 2], ['Austrália', 2], ['Nova Zelândia', 2], ['China', 1], ['Taiwan', 1], ['Coreia do Sul', 1], ['Indonésia', 1]],
-      fatos: [['Miyazaki duas vezes', 'A Viagem de Chihiro 9,17 · O Menino e a Garça 5,83'], ['A menor média de um país', 'Indonésia: The Raid, 4,33'], ['Nova Zelândia', 'O Hobbit e The War of the Rohirrim: os dois na Terra-média'], ['Austrália', 'Mad Max e Crocodile Dundee, 8,33']] },
-    { id: 'americas', curto: 'Brasil', nome: 'Brasil e as Américas', n: 11, alvo: [-62, 2],
-      foco: ['Brazil', 'Canada', 'Mexico', 'Argentina'],
+      paises: [['Japão', 3], ['Hong Kong', 2], ['China', 1], ['Taiwan', 1], ['Coreia do Sul', 1], ['Indonésia', 1]],
+      fatos: [['Miyazaki duas vezes', 'A Viagem de Chihiro 9,17 · O Menino e a Garça 5,83'], ['A menor média de um país', 'Indonésia: The Raid, 4,33'], ['Coreia do Sul', 'Oldboy, 7,17']] },
+    { id: 'as', curto: 'Am. do Sul', nome: 'América do Sul', n: 7, alvo: [-58, -16],
+      foco: ['Brazil', 'Argentina'],
       destaque: ['Melhor nota', 'Cidade de Deus, 9,67'],
-      sub: 'De volta para casa. O Brasil tem a média mais alta (8,85) entre os países com mais de dois filmes',
-      paises: [['Brasil', 6], ['Canadá', 3], ['Argentina', 1], ['México', 1]],
-      fatos: [['Melhor nota', 'Cidade de Deus, 9,67'], ['Os seis do Brasil', 'Tropa de Elite 1 e 2 · Cidade de Deus · Central do Brasil · O Cheiro do Ralo · O Agente Secreto'], ['Argentina', 'El Secreto de Sus Ojos, 8,83'], ['Canadá', 'BlackBerry 8,17 · Eastern Promises · Trick ’r Treat']] }
+      sub: 'O Brasil tem a média mais alta (8,85) entre os países com mais de dois filmes',
+      paises: [['Brasil', 6], ['Argentina', 1]],
+      fatos: [['Melhor nota', 'Cidade de Deus, 9,67'], ['Os seis do Brasil', 'Tropa de Elite 1 e 2 · Cidade de Deus · Central do Brasil · O Cheiro do Ralo · O Agente Secreto'], ['Argentina', 'El Secreto de Sus Ojos, 8,83']] },
+    { id: 'oceania', curto: 'Oceania', nome: 'Oceania', n: 4, alvo: [150, -32],
+      foco: ['Australia', 'New Zealand'],
+      destaque: ['Duas idas à Terra-média', 'O Hobbit e The War of the Rohirrim, da Nova Zelândia'],
+      paises: [['Austrália', 2], ['Nova Zelândia', 2]],
+      fatos: [['Nova Zelândia', 'O Hobbit e The War of the Rohirrim: os dois na Terra-média'], ['Austrália', 'Mad Max e Crocodile Dundee, 8,33']] }
   ];
 
   // filmes vistos por ano e a média das notas daquele ano (2026 vai até novembro)
