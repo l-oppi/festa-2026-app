@@ -82,7 +82,7 @@ window.QUIZ = (() => {
       ['Qual o título do livro que Bilbo escreve?', 'Lá e de Volta Outra Vez', 'There and Back Again.', '', 'livro-bilbo'],
       ['Quem entrega a Aragorn a espada reforjada Andúril?', 'Elrond', '', '', 'elrond-anduril'],
       ['Que animal Sam sempre quis ver?', 'Um olifante', '', '', 'sam-olifante'],
-      ['Em Mordor, Frodo diz que não lembra mais o gosto de quê?', 'Morangos', '', '', 'frodo-morangos'],
+      ['Que nome falso Gandalf manda Frodo usar na viagem?', 'Underhill', '', '', 'frodo-underhill'],
       ['Para onde e quando Gandalf manda Aragorn olhar à espera dele?', 'Para o leste, ao amanhecer do quinto dia', '', '', 'gandalf-quinto-dia', 'Precisa das duas partes.'] ] },
     { t: 'Minas Tirith', pts: 8, kind: 'Pergunta difícil', qs: [
       ['Qual o nome da balsa que os hobbits usam para fugir do Cavaleiro Negro?', 'Balsa de Buqueburgo', 'Bucklebury Ferry.', '', 'balsa-buqueburgo'],
@@ -155,13 +155,35 @@ window.QUIZ = (() => {
     frame: 'frame-publico-' + slug(c[0]) + '.jpg', tempo: 30
   }));
 
+  // outros nomes que também valem (português, inglês, título original ou brasileiro): só o apresentador vê
+  const VALE = {
+    cit2: 'Devoradores de Estrelas', cit3: 'EuroTrip: Passaporte para a Confusão', cit5: 'Uma Batalha Após a Outra',
+    cit6: 'Longlegs: Vínculo Mortal', cit7: 'Vá e Veja', cit8: 'O Abutre',
+    testiculos: 'Cruzada (Kingdom of Heaven) · Tammy e o T-Rex · O Juiz (The Judge)',
+    sin1: 'Os Caçadores da Arca Perdida · Indiana Jones', sin2: 'Tammy e o T-Rex', sin3: '007: Os Diamantes São Eternos',
+    sin4: 'O Farol', sin5: 'City of God', sin6: 'Nascido para Matar', sin7: 'There Will Be Blood', sin8: 'A Lenda do Cavaleiro Verde',
+    hall3: 'O Grande Gatsby', hall4: 'The Rings of Power (a série)',
+    amp1: 'Blade Runner: O Caçador de Androides', amp2: 'Taxi Driver: Motorista de Táxi', amp3: 'Pulp Fiction: Tempo de Violência',
+    amp4: '12 Homens e uma Sentença', amp5: 'Psicose', amp6: 'The Secret Agent', amp7: 'Whiplash: Em Busca da Perfeição', amp8: 'Os Bons Companheiros',
+    pub3: 'O Parque dos Dinossauros', pub4: 'Back to the Future', pub5: 'The Matrix', pub6: 'O Contador de Histórias',
+    pub7: 'Pirates of the Caribbean · A Maldição do Pérola Negra', pub8: 'The Godfather',
+    'sda0-0': 'Fireworks', 'sda0-1': 'Barbárvore = Treebeard', 'sda0-2': 'Strider', 'sda0-3': 'Sting',
+    'sda1-0': 'Mellon = friend', 'sda1-1': 'Shelob', 'sda1-2': 'Witch-king = Rei-Bruxo · Éowyn disfarçada de Dernhelm',
+    'sda1-4': 'Qualquer versão: “Não se entra em Mordor simplesmente”', 'sda1-5': '“Você não vai passar!” · “Não passarás!”',
+    'sda2-0': 'Uruk-hai', 'sda2-1': '“Don’t tell the elf”', 'sda2-2': 'Phial of Galadriel · estrela/luz de Eärendil', 'sda2-4': 'Os faróis · beacons',
+    'sda2-5': 'Lembas = pão élfico', 'sda3-0': 'Smeagol · Deagol', 'sda3-1': 'There and Back Again',
+    'sda3-3': 'Oliphaunt · mûmak · “elefante gigante”', 'sda3-4': 'Mr. Underhill · Sotomonte (tradução do livro)',
+    'sda3-5': 'East, at dawn on the fifth day', 'sda4-0': 'Bucklebury Ferry', 'sda4-5': 'The Mouth of Sauron',
+    desempate3: '“Ninguém” · “ele não aparece”'
+  };
+
   // filme e lugar de cada cena (planilha, aba Banco SdA), na ordem das perguntas: só o apresentador vê, para dar dica
   const S1 = 'A Sociedade do Anel', S2 = 'As Duas Torres', S3 = 'O Retorno do Rei';
   const ONDE = [
     [S1, 'Condado'], [S2, 'Fangorn'], [S1, 'Bree'], [S1, 'Valfenda'], [S1, 'Prólogo'], [S1, 'Condado'],
     [S1, 'Moria'], [S3, 'Cirith Ungol'], [S3, 'Campos de Pelennor'], [S2, 'Rohan'], [S1, 'Valfenda'], [S1, 'Moria'],
     [S1, 'Amon Hen'], [S2, 'Abismo de Helm'], [S1, 'Lothlórien'], [S1, 'Prólogo'], [S3, 'Minas Tirith'], [S3, 'Cirith Ungol'],
-    [S3, 'Prólogo'], [S1, 'Condado'], [S3, 'Dunharrow'], [S2, 'Ithilien'], [S3, 'Mordor'], [S2, 'Abismo de Helm'],
+    [S3, 'Prólogo'], [S1, 'Condado'], [S3, 'Dunharrow'], [S2, 'Ithilien'], [S1, 'Bree'], [S2, 'Abismo de Helm'],
     [S1, 'Condado'], [S2, 'Rohan'], [S2, 'Rohan'], [S2, 'Abismo de Helm'], [S3, 'Senda dos Mortos'], [S3 + ' (estendida)', 'Portão Negro']
   ];
 
@@ -181,11 +203,20 @@ window.QUIZ = (() => {
     nota: 'A Sociedade: cenoura em Bree. As Duas Torres: lança no Abismo de Helm. O Retorno do Rei: pirata atingido por Legolas.', obs: 'Só vale com os três.',
     img: { tipo: 'cena', arq: 'final-cameos-peter-jackson.jpg' }, tempo: 60
   });
-  const des = add({
+  // desempates, em ordem: só entram se o placar estiver empatado; continuando empatado, vem o próximo
+  const des = [add({
     id: 'desempate', round: 5, tipo: 'campainha', mundo: 'monte', vez: 'ambos',
     rotulo: 'Desempate', kind: 'Mais perto ganha',
-    q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000. Conferir antes da noite.', pts: 1, tempo: 45
-  });
+    q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000.', pts: 1, tempo: 45
+  }), add({
+    id: 'desempate2', round: 5, tipo: 'campainha', mundo: 'monte', vez: 'ambos',
+    rotulo: 'Desempate 2', kind: '',
+    q: 'Qual ator do elenco conheceu Tolkien pessoalmente?', a: 'Christopher Lee', nota: 'O Saruman. Era o único do elenco que conheceu o autor.', pts: 1, tempo: 30
+  }), add({
+    id: 'desempate3', round: 5, tipo: 'campainha', mundo: 'monte', vez: 'ambos',
+    rotulo: 'Desempate 3', kind: '',
+    q: 'Que ator interpreta Tom Bombadil?', a: 'Nenhum', nota: 'Tom Bombadil foi cortado: ele não aparece nos filmes.', obs: 'Pegadinha.', pts: 1, tempo: 30
+  })];
 
   // ---------------- múltipla escolha do roubo ----------------
   // Quando o jogador erra, a torcida rival responde escolhendo entre 4 alternativas.
@@ -229,7 +260,9 @@ window.QUIZ = (() => {
   const PROPORCAO = {"frame-blade-runner": 2.393, "frame-publico-forrest-gump": 2.4, "frame-publico-matrix": 2.4, "frame-publico-titanic": 2.353, "frame-pulp-fiction": 2.37};
 
   // nas revelações a imagem é cortada para 2,4:1; aqui dá para escolher a altura do corte (x% y%, 0% = topo)
-  const POSICAO = { 'cena-sda-ents-barbarvore': '50% 15%', 'cena-sda-ferroada': '50% 35%', 'frame-publico-shrek': '50% 25%', 'frame-publico-de-volta-para-o-futuro': '50% 20%', 'frame-12-angry-men': '50% 25%' };
+  const POSICAO = { 'cena-sda-aragorn-brego': '50% 75%', 'cena-sda-boca-de-sauron': '50% 35%', 'cena-sda-senda-dos-mortos': '50% 30%', 'cena-sda-ferroada': '50% 35%', 'frame-publico-shrek': '50% 25%', 'frame-publico-de-volta-para-o-futuro': '50% 20%', 'frame-12-angry-men': '50% 25%' };
+
+  Object.keys(VALE).forEach(id => { if (Q[id]) Q[id].vale = VALE[id]; });
 
   return { posicao: POSICAO, proporcao: PROPORCAO, perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
 })();

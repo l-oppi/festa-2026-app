@@ -187,11 +187,11 @@ window.Telas = (() => {
         <div class="rot ${s.lado} ${s.fim ? 'fim' : ''}" style="left:${s.x}px;top:${s.y}px"><strong>${s.n}</strong></div>`).join('');
     // Sola e Rafa viajam juntos: começam na parada anterior e andam na ponta da linha (animarMapa)
     const ini = STOPS[Math.max(0, et - 1)];
-    const marc = (w, dx) => `<div class="marc ${w}" style="left:${ini.x + dx}px;top:${ini.y - 62}px">${foto(w)}</div>`;
+    const marc = (w, dx) => `<div class="marc ${w}" style="left:${ini.x + dx}px;top:${ini.y - 74}px">${foto(w)}</div>`;
     const tit = STOPS[et];
     return `<section class="tela sda mapa"><img class="fundo" src="mapa.jpg" alt="Mapa da Terra-média">
       <svg viewBox="0 0 1280 720" aria-hidden="true"><path d="${rota(5)}" class="toda"/><path d="${rota(5)}" class="pont"/>${et > 0 ? `<path d="${rota(et - 1)}" class="feita"/><path d="${trecho(et)}" class="nova" id="trilha-nova" style="stroke-dasharray:0 99999"/>` : ''}</svg>
-      ${stops}${marc('sola', -30)}${marc('rafa', 30)}
+      ${stops}${marc('sola', -44)}${marc('rafa', 44)}
       <div class="cartao ${tit.fim ? 'fim' : ''}"><p class="kick">A Jornada</p><h2>${tit.n}</h2></div></section>`;
   }
 
@@ -212,7 +212,7 @@ window.Telas = (() => {
       const e = 0.7 * k + 0.3 * (1 - Math.cos(Math.PI * k)) / 2;   // quase constante, suaviza só nas pontas
       tr.style.strokeDashoffset = L * (1 - e);
       const pt = tr.getPointAtLength(L * e);
-      ms.forEach((m, i) => { m.style.left = (pt.x + (i ? 30 : -30)) + 'px'; m.style.top = (pt.y - 62) + 'px'; });
+      ms.forEach((m, i) => { m.style.left = (pt.x + (i ? 44 : -44)) + 'px'; m.style.top = (pt.y - 74) + 'px'; });
       if (k < 1) viagem.raf = requestAnimationFrame(passo);
     };
     passo(performance.now());

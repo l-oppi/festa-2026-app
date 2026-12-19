@@ -41,7 +41,7 @@ window.Jogo = (() => {
   R.push({ tipo: 'retro', parte: 'livros', titulo: 'Retrospectiva · Livros do clube' });
   R.push({ tipo: 'mapa', etapa: 5, titulo: 'Mapa · Monte da Perdição' });
   R.push({ tipo: 'pergunta', id: Z.fin, titulo: 'Monte da Perdição · pergunta final' });
-  R.push({ tipo: 'pergunta', id: Z.des, titulo: 'Desempate (só se empatar)' });
+  Z.des.forEach((id, n) => R.push({ tipo: 'pergunta', id, titulo: `Desempate ${n + 1} (só se empatar)` }));
   R.push({ tipo: 'coroacao', quem: 'torcida', titulo: 'A torcida campeã' });
   R.push({ tipo: 'coroacao', titulo: 'Coroação' });
 
@@ -106,6 +106,8 @@ window.Jogo = (() => {
     else s.fase = 'pergunta';
   }
   const irPara = (i) => mudar(s => abrirPasso(s, i));
+  // termina o quiz empatado: vai direto para a coroação (pula os desempates que faltam)
+  const terminarEmpate = () => mudar(s => abrirPasso(s, R.findIndex(r => r.tipo === 'coroacao')));
   const voltar = () => mudar(s => abrirPasso(s, s.pos - 1));
   function avancar() {
     const q = pergunta();
@@ -114,9 +116,10 @@ window.Jogo = (() => {
       if (q && s.fase === 'apostas') { s.fase = 'pergunta'; return; }
       if (q && (s.fase === 'pergunta' || s.fase === 'roubo')) { s.fase = 'revelacao'; s.timer.running = false; return; }
       // o desempate só entra na noite se o placar estiver empatado
-      const prox = R[s.pos + 1];
-      const pula = prox && prox.id === Z.des && s.placar.sola !== s.placar.rafa;
-      abrirPasso(s, s.pos + (pula ? 2 : 1));
+      // (se ainda estiver empatado depois de um desempate, vem o próximo; se não, pula os que sobraram)
+      let i = s.pos + 1;
+      if (s.placar.sola !== s.placar.rafa) while (R[i] && Z.des.includes(R[i].id)) i++;
+      abrirPasso(s, i);
     });
   }
 
@@ -292,7 +295,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
-    irPara, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
+    irPara, terminarEmpate, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
     anel, palantir, definirTempo, definirProjetor, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

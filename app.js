@@ -193,9 +193,14 @@ window.App = (() => {
     document.body.innerHTML = '<div id="conexao" class="conexao"></div><main id="ctl" class="ctl"></main><p class="ctl-status" id="status"></p>';
     painelConexao();
     const el = $('#ctl');
-    const desenhar = (S) => { if (el.isConnected) C.renderApresentador(S, el); };
+    // os controles ficam numa seção que abre e fecha; ela continua aberta quando a tela muda
+    const desenhar = (S) => { if (!el.isConnected) return; const ab = [...el.querySelectorAll('details')].map(d => d.open); C.renderApresentador(S, el); el.querySelectorAll('details').forEach((d, i) => { d.open = !!ab[i]; }); };
     J.ouvir(desenhar); desenhar(J.S);
-    setInterval(() => { const t = $('#ap-tempo'); if (t) t.textContent = (J.S.timer.running ? '⏱ ' : '') + Math.ceil(J.restante() / 1000) + 's'; }, 250);
+    el.addEventListener('click', (e) => { const bt = e.target.closest('[data-act]'); if (bt && !bt.disabled) C.agir(bt.dataset.act); });
+    setInterval(() => {
+      const t = $('#ap-tempo'); if (t) t.textContent = (J.S.timer.running ? '⏱ ' : '') + Math.ceil(J.restante() / 1000) + 's';
+      const n = el.querySelector('[data-act="tempo"]'); if (n && J.S.timer.running) n.textContent = 'Pausar tempo · ' + Math.ceil(J.restante() / 1000) + 's';
+    }, 250);
     Y.onStatus(statusCelular);
   }
 
@@ -225,7 +230,7 @@ window.App = (() => {
     document.body.innerHTML = `<main class="escolha"><p>Clube do Filme Sofinha · Quiz de fim de ano</p><h1>Como este aparelho vai ser usado?</h1>
       <div><a href="#tv" class="op"><b>TV</b><span>Notebook ligado à TV. Mostra as telas para a sala.</span></a>
       <a href="#controle" class="op"><b>Controle</b><span>Celular de quem comanda: avança, marca acertos e cuida do placar.</span></a>
-      <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta, sem botões.</span></a></div>
+      <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta; os botões ficam numa seção que abre se precisar.</span></a></div>
       <p class="dica-esc">Abra este mesmo endereço em cada aparelho e escolha o papel dele. Na TV, o botão Conectar celular mostra o código e os QR codes para o Controle e o Apresentador.</p>
       <p class="dica-esc">Preparando a noite? <a href="#imagens">Checagem de imagens</a>: o que falta e onde procurar. <a href="#ampliacao">Editor de ampliação</a>: a parte de cada imagem que aparece primeiro.</p></main>`;
   }

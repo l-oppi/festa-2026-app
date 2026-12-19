@@ -65,7 +65,7 @@ window.Controle = (() => {
           out.push(b('c-' + x + '-1', `${NOME[x]} acertou 1 (+1)`, 'sec ' + x));
         });
         else { out.push(b('c-sola', 'Sola acertou', 'ok sola')); out.push(b('c-rafa', 'Rafa acertou', 'ok rafa')); }
-        if (q.id === 'nota' || q.id === 'desempate') out.push(b('c-empate', 'Empate (1 para cada)', 'sec'));
+        if (q.id === 'nota' || J.Z.des.includes(q.id)) out.push(b('c-empate', 'Empate (1 para cada)', 'sec'));
         out.push(b('c-nada', 'Ninguém acertou', 'err'));
       } else if (q.tipo === 'livre') {
         const r = (S.res[q.id] && S.res[q.id].livre) || { sola: 0, rafa: 0 };
@@ -88,9 +88,14 @@ window.Controle = (() => {
       out.push(b('roubo-nao', 'Encerrar sem ponto', 'err'));
     }
     if (f === 'revelacao') out.push(b('avancar', 'Próxima tela', 'pri'));
+    // empate no fim: o desempate é opcional, dá para encerrar empatado a qualquer momento
+    const empatado = S.placar.sola === S.placar.rafa;
+    if (empatado && (J.Z.des.includes(q.id) || (q.tipo === 'final' && f === 'revelacao'))) out.push(b('fim-empate', 'Terminar empatado (pular desempate)', 'sec'));
     return out.join('');
   }
 
+  // outros nomes que também valem (português ou inglês), para o apresentador decidir
+  const vale = (q) => (q && q.vale ? `<p class="vale">Também vale: ${esc(q.vale)}</p>` : '');
   // Senhor dos Anéis: filme e lugar da cena, numa linha, para dica rápida
   const onde = (q) => (q && q.onde ? `<p class="ap-onde"><b>${esc(q.onde[0])}</b> · ${esc(q.onde[1])}</p>` : '');
 
@@ -98,7 +103,7 @@ window.Controle = (() => {
     const p = J.passo(), q = J.pergunta();
     const prox = J.R[S.pos + 1];
     const fases = { inicio: '', preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
-    const resp = q ? `${onde(q)}<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>` : '';
+    const resp = q ? `${onde(q)}<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${vale(q)}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>` : '';
     el.innerHTML = `
       <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
@@ -131,6 +136,7 @@ window.Controle = (() => {
     if (act === 'avancar') return J.avancar();
     if (act === 'voltar') return J.voltar();
     if (act === 'desfazer') return J.desfazer();
+    if (act === 'fim-empate') return J.terminarEmpate();
     if (act === 'tempo') { const q = J.pergunta(); if (J.S.fase === 'roubo' || (q && q.tipo === 'torcida' && q.opcoes)) return; return J.tempo.alternar(); }
     if (act.startsWith('tg-')) return J.definirTempo(Number(act.slice(3)));
     if (act === 'pj-c') return J.definirProjetor({ contraste: !(J.S.projetor || {}).contraste });
@@ -203,14 +209,18 @@ window.Controle = (() => {
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span>${S.fase === 'roubo' || (q.tipo === 'torcida' && q.opcoes) ? '' : '<span id="ap-tempo"></span>'}</div>
         ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${onde(q)}${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
-        <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k]).join(' ou ') + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>`
+        <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k]).join(' ou ') + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${vale(q)}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'palpite' ? '<p class="ap-fala">Cada torcida dá um palpite: quem escolhe filmes melhores em 2026, Sola ou Rafa? Anote os palpites e avance para revelar.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'revelacao' ? '<p class="ap-fala">Marque a torcida (ou as duas) que acertou o palpite: vale 1 ponto da torcida.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
            : p.tipo === 'torcidas' ? `<p class="ap-fala">Apresente os dois competidores e revele o nome de cada time.</p><p class="ap-perg">${esc(tor('sola'))} × ${esc(tor('rafa'))}</p>`
            : '<p class="ap-perg">Fora das perguntas. Acompanhe a TV.</p>'}
       ${S.atual.anel ? '<p class="ap-fala">O Um Anel está valendo: dobro dos pontos.</p>' : ''}
-      <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>`;
+      <p class="ctl-prox">${J.R[S.pos + 1] ? 'Depois: ' + esc(J.R[S.pos + 1].titulo) : 'Última tela'}</p>
+      <details class="ctl-mais ap-ctl"><summary>Controles (passar tela e marcar quem acertou)</summary>
+        ${q || p.tipo === 'revelacao' ? `<div class="ctl-acoes">${botoes(S)}</div>` : ''}
+        <div class="ctl-nav">${b('voltar', '← Voltar', 'sec')}${b('desfazer', 'Desfazer', 'sec', !J.temHistorico())}${b('avancar', 'Avançar →', 'sec')}</div>
+      </details>`;
   }
 
   // o que o apresentador pode contar em cada tela da retrospectiva

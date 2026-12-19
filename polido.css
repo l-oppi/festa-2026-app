@@ -94,3 +94,6 @@ html.novo .ret-uma h1.longo{white-space:nowrap;font-size:66px}
 .revela.cena-faixa .envelope{min-height:112px;padding:20px 36px 18px}
 .revela.cena-faixa .resp,.revela.cena-faixa .resp.longa{font-size:var(--fs,48px)!important}
 .revela.cena-faixa .corpo{gap:14px}
+/* avatares maiores: competidores e mapa */
+html.polido .pc.apres .foto.g{width:176px;height:176px}
+.marc .foto{width:88px;height:88px}
