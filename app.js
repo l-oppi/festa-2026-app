@@ -80,7 +80,7 @@ window.App = (() => {
   }
   // pré-carregamento: a TV baixa e decodifica todas as imagens do quiz assim que abre,
   // para nenhuma capa ou cena aparecer pela metade na hora da resposta
-  const preCarga = { total: 0, prontas: 0, guardadas: [] };
+  const preCarga = { total: 0, prontas: 0, guardadas: [], prop: {} };   // prop: largura/altura de cada imagem, para o layout das cenas
   function preCarregar() {
     const P = (window.QUIZ && window.QUIZ.perguntas) || {};
     const bases = new Set(['sola', 'rafa']);
@@ -98,7 +98,7 @@ window.App = (() => {
       const base = lista[i++], im = new Image();
       preCarga.guardadas.push(im);   // a referência mantém a imagem decodificada na memória
       const pronto = () => { fim(); proxima(); };
-      im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(pronto);
+      im.onload = () => (preCarga.prop[base] = im.naturalWidth / im.naturalHeight, im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(pronto);
       im.onerror = () => {
         if (!im.dataset.png) { im.dataset.png = '1'; im.src = 'img/' + base + '.png'; } else pronto();   // não existe: segue
       };

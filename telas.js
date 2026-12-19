@@ -26,6 +26,28 @@ window.Telas = (() => {
     // se o arquivo não existir, a TV mostra só uma moldura discreta (o nome do arquivo fica no title, para quem prepara)
     return `<div class="imgbox ${tipo}" ${extra || ''} title="img/${base}.jpg ou .png"><img src="img/${base}.jpg" data-base="${base}" data-caixa="1" alt="" onerror="Telas.alt(this)"><div class="falta">Imagem não encontrada</div></div>`;
   }
+  // cena do Senhor dos Anéis (e a colagem da final): o tamanho sai da proporção da imagem, para o card nunca ficar por cima
+  // larga (cinemascope, 16:9): imagem em cima e o card numa faixa embaixo, da mesma largura
+  // quadrada ou em pé: card à esquerda, imagem à direita
+  const CORPO_W = 1152, CORPO_H = 556, FAIXA = 156, VAO = 16;
+  const propDe = (base) => ((window.App && App.preCarga && App.preCarga.prop) || {})[base];
+  function cenaLayout(r) {
+    if (r >= 1.35) { const h = Math.min(CORPO_H - FAIXA - VAO, CORPO_W / r); return { modo: 'faixa', w: Math.round(h * r), h: Math.round(h) }; }
+    const h = CORPO_H - 48, w = Math.min(Math.round(h * r), CORPO_W - 445 - 40);   // 48: folga para o logo no canto
+    return { modo: 'lado', w, h: Math.round(w / r) };
+  }
+  function cenaEstilo(L) { return `--cw:${L.w}px;--ch:${L.h}px`; }
+  // se a imagem não estava na pré-carga, acerta o layout quando ela chega
+  function mede(el) {
+    const r = el.naturalWidth / el.naturalHeight; if (!r) return;
+    if (window.App && App.preCarga) App.preCarga.prop[el.dataset.base] = r;
+    const sec = el.closest('[data-cena]'); if (!sec || Math.abs(Number(sec.dataset.cena) - r) < 0.02) return;
+    const L = sec.classList.contains('final') ? finLayout(r) : cenaLayout(r);
+    sec.dataset.cena = r; sec.setAttribute('style', cenaEstilo(L));
+    if (!sec.classList.contains('final')) { sec.classList.remove('cena-faixa', 'cena-lado'); sec.classList.add('cena-' + L.modo); }
+  }
+  function finLayout(r) { const h = Math.min(500, 480 / r); return { w: Math.round(h * r), h: Math.round(h) }; }
+
   function cron(S, q) {
     const tot = S.timer.total, r = J.restante();
     const fr = tot ? r / tot : 0, C = 2 * Math.PI * 88;
@@ -238,12 +260,19 @@ window.Telas = (() => {
       // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
       // Senhor dos Anéis: a cena ocupa a tela como na Melhor fotografia, com um leve assentar no lugar do zoom
-      const grande = (q.tipo === 'sda' || q.tipo === 'final') && q.img;   // a colagem dos cameos também
+      const grande = q.tipo === 'sda' && q.img;
       const c = zoom ? ampCfg(q) : null;
       const img = zoom ? `<div class="amp">${imagem(q.frame, 'frame', `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"`)}</div>`
         : grande ? `<div class="amp">${imagem(q.img.arq, 'frame', 'style="--z0:1.06;--foco:50% 50%"')}</div>`
         : q.img ? imagem(q.img.arq, q.img.tipo) : '';
-      const formato = img ? (zoom ? 'frame zoom' : grande ? 'frame zoom grande' : q.img.tipo) : 'sem';
+      if (grande) {
+        const base = String(q.img.arq).replace(/\.(jpe?g|png|webp)$/i, ''), r = propDe(base) || 2.4, L = cenaLayout(r);
+        return `<section class="tela ${mundoCls(q)} revela cena-${L.modo}" data-cena="${r}" style="${cenaEstilo(L)}">${head}
+        <div class="corpo"><div class="cena-img">${imagem(q.img.arq, 'frame').replace('<img ', '<img onload="Telas.mede(this)" ')}</div>
+        <div class="envelope"><i class="lacre" aria-hidden="true"></i><div class="env-txt">${lista.replace('class="resp"', `class="resp${q.a.length > 26 ? ' longa' : ''}"`)}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${selo(S, q)}</div></div>
+        <footer>${ingressos(q)}</footer></section>`;
+      }
+      const formato = img ? (zoom ? 'frame zoom' : q.img.tipo) : 'sem';
       return `<section class="tela ${mundoCls(q)} revela ${formato}">${head}
         <div class="corpo"><div class="envelope"><i class="lacre" aria-hidden="true"></i>${lista}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}${selo(S, q)}</div>${img}</div>
         <footer>${ingressos(q)}</footer></section>`;
@@ -257,9 +286,16 @@ window.Telas = (() => {
         const mostra = f === 'revelacao' || r[w] != null;
         return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? (POL() ? 'Aposta: —' : 'Aposta: ?') : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
       };
-      return `<section class="tela monte final"><p class="kick ac">A aposta</p><h1>Monte da Perdição</h1>
+      const txt = `<p class="kick ac">A aposta</p><h1>Monte da Perdição</h1>
         ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde' + (POL() ? ' a aposta' : '') + '</p>'}
-        <div class="apostas">${card('sola')}${card('rafa')}</div></section>`;
+        <div class="apostas">${card('sola')}${card('rafa')}</div>`;
+      // na revelação, a colagem dos cameos ao lado (se o arquivo não existir, volta ao layout de sempre)
+      if (f === 'revelacao' && q.img) {
+        const base = String(q.img.arq).replace(/\.(jpe?g|png|webp)$/i, ''), r = propDe(base) || 0.92;
+        return `<section class="tela monte final com-img" data-cena="${r}" style="${cenaEstilo(finLayout(r))}"><div class="fin-txt">${txt}</div>
+          <div class="fin-img">${imagem(q.img.arq, 'frame').replace('<img ', '<img onload="Telas.mede(this)" ')}</div></section>`;
+      }
+      return `<section class="tela monte final">${txt}</section>`;
     }
 
     // preparo do Senhor dos Anéis
@@ -389,5 +425,5 @@ window.Telas = (() => {
     if (amp && q && S.fase === 'pergunta') amp.style.setProperty('--z', zoomAgora(q, S).toFixed(3));
   }
 
-  return { render, tique, esc, NOME, alt, torcida, animarMapa, ampCfg };
+  return { render, tique, esc, NOME, alt, mede, torcida, animarMapa, ampCfg };
 })();
