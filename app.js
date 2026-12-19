@@ -131,7 +131,18 @@ window.App = (() => {
     if (!ligadoTV) { ligadoTV = true; J.ouvir(desenharTV); addEventListener('keydown', (e) => { if (app.modo !== 'tv') return; if (e.key.toLowerCase() === 'l' && !e.target.closest('input, textarea')) return trocarTema(); C.teclado(e); }); }
     desenharTV(J.S);
     let parado;
-    addEventListener('mousemove', () => { $('#barra').classList.add('vis'); clearTimeout(parado); parado = setTimeout(() => $('#barra').classList.remove('vis'), 2500); });
+    // a barra só aparece quando o mouse anda de verdade: o navegador também dispara mousemove quando a tela muda
+    // debaixo do cursor parado (animações, troca de tela), e isso deixava a barra sempre visível
+    let mx = null, my = null;
+    addEventListener('mousemove', (e) => {
+      if (mx !== null && Math.abs(e.screenX - mx) + Math.abs(e.screenY - my) < 4) return;
+      mx = e.screenX; my = e.screenY;
+      const br = $('#barra'); if (!br) return;
+      br.classList.add('vis'); clearTimeout(parado);
+      parado = setTimeout(() => { if (!br.matches(':hover')) br.classList.remove('vis'); }, 2500);
+    });
+    // clicou num botão da barra: tira o foco, senão ela fica presa na tela
+    document.addEventListener('click', (e) => { const bt = e.target.closest('#barra button'); if (bt) setTimeout(() => bt.blur(), 0); });
     $('#b-cheia').onclick = () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* sem tela cheia */ } tom([1], 0.01); };
     $('#b-tema').onclick = trocarTema;
     $('#b-ajuda').onclick = () => { const a = $('#ajuda'); a.hidden = !a.hidden; };
