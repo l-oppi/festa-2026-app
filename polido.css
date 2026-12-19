@@ -97,3 +97,8 @@ html.novo .ret-uma h1.longo{white-space:nowrap;font-size:66px}
 /* avatares maiores: competidores e mapa */
 html.polido .pc.apres .foto.g{width:176px;height:176px}
 .marc .foto{width:88px;height:88px}
+/* placar: o avatar de cada um no canto do card */
+.tela.placar .pc{position:relative}
+.tela.placar .pc .pc-foto{position:absolute;top:30px;right:30px;width:150px;height:150px;border-width:6px;border-color:currentColor}
+.tela.placar .pc.sola .foto.pc-foto{border-color:#1F1B16}
+.tela.placar .pc.rafa .foto.pc-foto{border-color:#F3EBDD}

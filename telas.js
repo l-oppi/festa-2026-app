@@ -117,7 +117,7 @@ window.Telas = (() => {
     return `<section class="tela ${p.mundo === 'cin' ? 'gala' : p.mundo} divisor">${cortina}<div class="div-texto">${p.cat ? `<p class="kick">${esc(p.cat)}</p>` : ''}<h1>${esc(p.nome)}</h1>${p.sub ? `<p class="sub">${esc(POL() ? p.sub.replace(/\.$/, '') : p.sub)}</p>` : ''}</div></section>`;
   }
   function placar(S, titulo) {
-    const card = (w) => `<div class="pc ${w}"><h3>${NOME[w]}</h3><b class="grande">${num(S.placar[w])}</b>
+    const card = (w) => `<div class="pc ${w}">${foto(w, 'g pc-foto')}<h3>${NOME[w]}</h3><b class="grande">${num(S.placar[w])}</b>
       <p>${esc(torcida(w))}<span>${S.torcida[w].pts} ${S.torcida[w].pts === 1 ? 'ponto' : 'pontos'} da torcida</span></p></div>`;
     return `<section class="tela gala placar">${logo()}<p class="kick">${esc((s => s.charAt(0).toUpperCase() + s.slice(1))(titulo.replace('Placar · ', '')))}</p><h2>Placar</h2><div class="pcs">${card('sola')}${card('rafa')}</div></section>`;
   }
