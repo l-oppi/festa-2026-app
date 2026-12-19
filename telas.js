@@ -291,7 +291,7 @@ window.Telas = (() => {
         return `<div class="aposta ${w}">${foto(w)}<div><span>${NOME[w]} · ${pontos(S.placar[w])}</span><b>${mostra ? 'Aposta: ' + (a || 0) : a == null ? (POL() ? 'Aposta: —' : 'Aposta: ?') : 'Aposta feita'}</b>${r[w] != null ? `<em class="${r[w] ? 'ok' : 'err'}">${r[w] ? 'Acertou' : 'Errou'}${a ? (r[w] ? ', +' : ', −') + a : ''}</em>` : ''}</div></div>`;
       };
       const txt = `<p class="kick ac">A aposta</p><h1>Monte da Perdição</h1>
-        ${f === 'revelacao' ? `<p class="sub">${esc(q.a)}. ${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde' + (POL() ? ' a aposta' : '') + '</p>'}
+        ${f === 'revelacao' ? `<p class="sub">${esc(q.nota)}</p>` : '<p class="sub">Apostem em segredo quanto quiserem dos seus pontos. Acertou, soma a aposta. Errou, perde' + (POL() ? ' a aposta' : '') + '</p>'}
         <div class="apostas">${card('sola')}${card('rafa')}</div>`;
       // na revelação, a colagem dos cameos ao lado (se o arquivo não existir, volta ao layout de sempre)
       if (f === 'revelacao' && q.img) {

@@ -155,11 +155,21 @@ window.QUIZ = (() => {
     frame: 'frame-publico-' + slug(c[0]) + '.jpg', tempo: 30
   }));
 
+  // filme e lugar de cada cena (planilha, aba Banco SdA), na ordem das perguntas: só o apresentador vê, para dar dica
+  const S1 = 'A Sociedade do Anel', S2 = 'As Duas Torres', S3 = 'O Retorno do Rei';
+  const ONDE = [
+    [S1, 'Condado'], [S2, 'Fangorn'], [S1, 'Bree'], [S1, 'Valfenda'], [S1, 'Prólogo'], [S1, 'Condado'],
+    [S1, 'Moria'], [S3, 'Cirith Ungol'], [S3, 'Campos de Pelennor'], [S2, 'Rohan'], [S1, 'Valfenda'], [S1, 'Moria'],
+    [S1, 'Amon Hen'], [S2, 'Abismo de Helm'], [S1, 'Lothlórien'], [S1, 'Prólogo'], [S3, 'Minas Tirith'], [S3, 'Cirith Ungol'],
+    [S3, 'Prólogo'], [S1, 'Condado'], [S3, 'Dunharrow'], [S2, 'Ithilien'], [S3, 'Mordor'], [S2, 'Abismo de Helm'],
+    [S1, 'Condado'], [S2, 'Rohan'], [S2, 'Rohan'], [S2, 'Abismo de Helm'], [S3, 'Senda dos Mortos'], [S3 + ' (estendida)', 'Portão Negro']
+  ];
+
   const r4 = jornada.map((e, ei) => ({
     etapa: ei, t: e.t, pts: e.pts,
     ids: e.qs.map((c, j) => add({
       id: 'sda' + ei + '-' + j, round: 4, tipo: 'sda', mundo: 'sda', etapa: ei, vez: j % 2 ? 'rafa' : 'sola',
-      rotulo: 'O Senhor dos Anéis · ' + e.t, kind: '', q: c[0], a: c[1], nota: c[2], dica: c[3], obs: c[5] || '', pts: e.pts,
+      rotulo: 'O Senhor dos Anéis · ' + e.t, kind: '', onde: ONDE[ei * 6 + j] || null, q: c[0], a: c[1], nota: c[2], dica: c[3], obs: c[5] || '', pts: e.pts,
       img: c[4] ? { tipo: 'cena', arq: 'cena-sda-' + c[4] + '.jpg' } : null, tempo: 30
     }))
   }));
@@ -168,13 +178,13 @@ window.QUIZ = (() => {
     id: 'final', round: 5, tipo: 'final', mundo: 'monte', vez: 'ambos',
     rotulo: 'Monte da Perdição', kind: 'Pergunta final',
     q: 'Descreva os três cameos de Peter Jackson na trilogia estendida, um por filme.', a: 'Cenoura · lança · pirata',
-    nota: 'A Sociedade: cenoura em Bree. As Duas Torres: lança no Abismo de Helm. O Retorno do Rei: pirata atingido por Legolas. Só vale com os três.',
+    nota: 'A Sociedade: cenoura em Bree. As Duas Torres: lança no Abismo de Helm. O Retorno do Rei: pirata atingido por Legolas.', obs: 'Só vale com os três.',
     img: { tipo: 'cena', arq: 'final-cameos-peter-jackson.jpg' }, tempo: 60
   });
   const des = add({
     id: 'desempate', round: 5, tipo: 'campainha', mundo: 'monte', vez: 'ambos',
     rotulo: 'Desempate', kind: 'Mais perto ganha',
-    q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000. Conferir antes da noite.', pts: 1, rodape: 'Só se houver empate', tempo: 45
+    q: 'Quantos dias durou a filmagem principal da trilogia?', a: 'Cerca de 274 dias', nota: 'De outubro de 1999 a dezembro de 2000. Conferir antes da noite.', pts: 1, tempo: 45
   });
 
   // ---------------- múltipla escolha do roubo ----------------

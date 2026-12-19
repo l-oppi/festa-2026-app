@@ -91,11 +91,14 @@ window.Controle = (() => {
     return out.join('');
   }
 
+  // Senhor dos Anéis: filme e lugar da cena, numa linha, para dica rápida
+  const onde = (q) => (q && q.onde ? `<p class="ap-onde"><b>${esc(q.onde[0])}</b> · ${esc(q.onde[1])}</p>` : '');
+
   function render(S, el) {
     const p = J.passo(), q = J.pergunta();
     const prox = J.R[S.pos + 1];
     const fases = { inicio: '', preparo: 'Antes da pergunta', pergunta: 'Pergunta na tela', roubo: 'Roubo da torcida', revelacao: 'Resposta na tela', apostas: 'Apostas' };
-    const resp = q ? `<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>` : '';
+    const resp = q ? `${onde(q)}<div class="gab"><span>Resposta</span><b>${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>` : '';
     el.innerHTML = `
       <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
@@ -199,7 +202,7 @@ window.Controle = (() => {
       <div class="ctl-top"><div><small>${S.pos + 1} de ${J.R.length}${fases[S.fase] ? ' · ' + fases[S.fase] : ''}</small><h1>${esc(p.titulo)}</h1></div>
         <div class="mini"><span class="sola">Sola ${S.placar.sola}</span><span class="rafa">Rafa ${S.placar.rafa}</span></div></div>
       ${q ? `<div class="ap-meta"><span class="${q.vez === 'ambos' ? '' : J.vezAtual()}">${esc(vez)}</span><span>${esc(pts)}</span>${S.fase === 'roubo' || (q.tipo === 'torcida' && q.opcoes) ? '' : '<span id="ap-tempo"></span>'}</div>
-        ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
+        ${fala}<p class="ap-perg">${esc(q.q || q.kind)}</p>${onde(q)}${q.itens ? `<ol class="ap-itens">${q.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : ''}
         <div class="gab"><span>Resposta</span><b>${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k]).join(' ou ') + ') ' : ''}${esc(q.a)}</b>${q.nota ? `<p>${esc(q.nota)}</p>` : ''}${q.obs ? `<p class="d">Só para você: ${esc(q.obs)}</p>` : ''}</div>`
            : p.tipo === 'retro' ? roteiroRetro(p)
            : p.tipo === 'palpite' ? '<p class="ap-fala">Cada torcida dá um palpite: quem escolhe filmes melhores em 2026, Sola ou Rafa? Anote os palpites e avance para revelar.</p><p class="ap-perg">Resposta: Sola, média 8,46 contra 7,92 do Rafa</p>'
