@@ -29,13 +29,11 @@ window.Telas = (() => {
   // cena do Senhor dos Anéis (e a colagem da final): o tamanho sai da proporção da imagem, para o card nunca ficar por cima
   // larga (cinemascope, 16:9): imagem em cima e o card numa faixa embaixo, da mesma largura
   // quadrada ou em pé: card à esquerda, imagem à direita
-  const CORPO_W = 1152, CORPO_H = 556, FAIXA = 156, VAO = 16;
+  const CENA_W = 976, CENA_H = 407;   // 976 = até onde o logo deixa (canto de baixo à direita)
   const propDe = (base) => (J.Z.proporcao || {})[base] || ((window.App && App.preCarga && App.preCarga.prop) || {})[base];
-  function cenaLayout(r) {
-    if (r >= 1.35) { const h = Math.min(CORPO_H - FAIXA - VAO, CORPO_W / r); return { modo: 'faixa', w: Math.round(h * r), h: Math.round(h) }; }
-    const h = CORPO_H - 48, w = Math.min(Math.round(h * r), CORPO_W - 445 - 40);   // 48: folga para o logo no canto
-    return { modo: 'lado', w, h: Math.round(w / r) };
-  }
+  // todas as cenas com o mesmo tamanho: 2,4:1 (cinemascope), o maior que cabe com a faixa embaixo e sem encostar no logo.
+  // imagens mais altas (16:9, 4:3) são cortadas em cima e embaixo; o ponto do corte pode ser ajustado em POSICAO (conteudo.js)
+  function cenaLayout() { return { modo: 'faixa', w: CENA_W, h: CENA_H }; }
   function cenaEstilo(L) { return `--cw:${L.w}px;--ch:${L.h}px`; }
   // se a imagem não estava na pré-carga, acerta o layout quando ela chega
   function mede(el) {
@@ -271,10 +269,11 @@ window.Telas = (() => {
       if (grande || zoom) {
         const arq = zoom ? q.frame : q.img.arq;
         const base = String(arq).replace(/\.(jpe?g|png|webp)$/i, ''), r = propDe(base) || (zoom ? 16 / 9 : 2.4), L = cenaLayout(r);
-        const abre = zoom ? `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"` : '';
+        const pos = (J.Z.posicao || {})[base] || '50% 50%';
+        const abre = `style="--pos:${pos};${zoom ? `--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%` : ''}"`;
         return `<section class="tela ${mundoCls(q)} revela cena-${L.modo}" data-cena="${r}" style="${cenaEstilo(L)}">${head}
         <div class="corpo"><div class="cena-img${zoom ? ' abre' : ''}">${imagem(arq, 'frame', abre).replace('<img ', '<img onload="Telas.mede(this)" ')}</div>
-        <div class="envelope"><i class="lacre" aria-hidden="true"></i><div class="env-txt">${lista.replace('class="resp"', `class="resp${q.a.length * 27 > L.w - 330 ? ' longa' : ''}"`)}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${selo(S, q)}</div></div>
+        <div class="envelope"><i class="lacre" aria-hidden="true"></i><div class="env-txt">${lista.replace('class="resp"', `class="resp" style="--fs:${Math.round(Math.max(30, Math.min(48, 600 / (q.a.length * 0.47))))}px"`)}${q.nota ? `<p class="nota">${esc(q.nota)}</p>` : ''}</div>${selo(S, q)}</div></div>
         <footer>${ingressos(q)}</footer></section>`;
       }
       const formato = img ? (zoom ? 'frame zoom' : q.img.tipo) : 'sem';

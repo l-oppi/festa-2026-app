@@ -218,5 +218,8 @@ window.QUIZ = (() => {
   // proporção útil dos frames que vieram com tarja preta (gerado por sim/barras.py): a revelação corta as tarjas
   const PROPORCAO = {"frame-blade-runner": 2.393, "frame-publico-forrest-gump": 2.4, "frame-publico-matrix": 2.4, "frame-publico-titanic": 2.353, "frame-pulp-fiction": 2.37};
 
-  return { proporcao: PROPORCAO, perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
+  // nas revelações a imagem é cortada para 2,4:1; aqui dá para escolher a altura do corte (x% y%, 0% = topo)
+  const POSICAO = { 'cena-sda-ents-barbarvore': '50% 15%', 'cena-sda-ferroada': '50% 35%', 'frame-publico-shrek': '50% 25%', 'frame-publico-de-volta-para-o-futuro': '50% 20%' };
+
+  return { posicao: POSICAO, proporcao: PROPORCAO, perguntas: Q, r1, r2, rh, rp, r3, r4, fin, des, etapas: jornada.map(e => ({ t: e.t, pts: e.pts })) };
 })();
