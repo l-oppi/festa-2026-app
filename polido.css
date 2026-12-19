@@ -25,3 +25,15 @@ html.polido .perg-g.cit::before{height:72px;margin-bottom:12px}
 html.polido .pergunta.roubo .perg-g.cit::before{font-size:112px;height:56px;margin-bottom:8px}
 html.polido .pc.apres .foto.g{flex:none;width:136px;height:136px}
 html.polido .pc.apres{gap:24px;padding:32px}
+/* logo do clube: canto de baixo à direita, na altura da fileira de ingressos (18/12) */
+.logo-canto{position:absolute;right:64px;bottom:26px;max-width:140px;max-height:52px;object-fit:contain;z-index:6;pointer-events:none}
+/* globo com mais contraste para o projetor (18/12): grade e fronteiras visíveis, mesma paleta */
+html.polido .gl-mar{fill:#1E1B18}
+html.polido .gl-grade{stroke:rgba(239,233,222,.2);stroke-width:1}
+html.polido .gl-terra path{fill:#3A342D;stroke:rgba(239,233,222,.32);stroke-width:.9}
+html.polido .gl-terra .l1,html.polido .gl-terra .l2,html.polido .gl-terra .l3,html.polido .gl-terra .l4,html.polido .gl-terra .l5{stroke:#141210;stroke-width:1.1}
+html.polido .gl-terra .foco{stroke:var(--veludo);stroke-width:1.8}
+html.polido .gl-borda{stroke:rgba(201,169,98,.75);stroke-width:2}
+/* com o logo no canto, os cartões do placar e dos competidores param acima dele; no mapa da jornada (tela cheia) ele não aparece */
+#palco:has(.logo-canto) .tela.placar{padding-bottom:92px}
+#palco:has(.tela.mapa) .logo-canto{display:none}

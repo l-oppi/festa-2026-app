@@ -44,7 +44,8 @@ window.Telas = (() => {
     const p = tot ? Math.min(1, Math.max(0, 1 - r / tot)) : 0;
     return Math.pow(c.z, 1 - p);
   }
-  const logo = () => (window.App && App.logo ? `<img class="logo" src="${App.logo}" alt="">` : '');
+  // o logo do clube agora fica no canto de baixo à direita de todas as telas (app.js põe por cima do palco)
+  const logo = () => '';
 
   // estatueta simples, dourada
   const estatueta = `<svg class="estatueta" viewBox="0 0 60 150" aria-hidden="true"><circle cx="30" cy="14" r="9"/><path d="M22 26h16l-3 44 5 4-4 34h-12l-4-34 5-4z"/><rect x="14" y="112" width="32" height="10" rx="2"/><rect x="8" y="124" width="44" height="22" rx="3"/></svg>`;
@@ -233,7 +234,7 @@ window.Telas = (() => {
       const datada = q.respostaItens && Array.isArray(q.respostaItens[0]);
       const lista = datada ? `<ul class="resp-datas">${q.respostaItens.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`
         : q.respostaItens ? `<ol class="resp-lista">${q.respostaItens.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`
-        : `<h2 class="resp">${q.tipo === 'torcida' && q.opcoes ? (q.certas || [q.certa]).map(k => 'ABCD'[k] + ' · ' + esc(q.opcoes[k])).join(' e ') : esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
+        : `<h2 class="resp">${esc(q.a)}</h2>${q.visto ? `<p class="visto">Visto em ${esc(q.visto)}</p>` : ''}`;
       // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
       // Senhor dos Anéis: a cena ocupa a tela como na Melhor fotografia, com um leve assentar no lugar do zoom
@@ -348,7 +349,7 @@ window.Telas = (() => {
     }
     if (p.parte === 'recordes') {
       // três destaques e nada mais; a lista completa fica com o apresentador
-      const top = [['A maratona de fevereiro de 2023', 'Todo Mundo em Pânico 1 a 5'], ['O mais antigo', 'E o Vento Levou, de 1939'], ['Quem mais escolheu', 'Rafa 90 × Sola 89']];
+      const top = [['Maior maratona', 'Todo Mundo em Pânico 1 a 5, em fevereiro de 2023'], ['O mais antigo', 'E o Vento Levou, de 1939'], ['Nota 10 nas seis notas', 'O Grande Lebowski, Hot Fuzz, Snatch e EuroTrip']];
       return `<section class="tela gala retro-rec"><p class="kick">Retrospectiva · recordes</p><h2>Os recordes do clube</h2>
         <div class="rec3">${top.map(r => `<div><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}</div></section>`;
     }

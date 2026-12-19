@@ -11,7 +11,7 @@ window.QUIZ = (() => {
   const citacoes = [
     [1, 1, '“CEO… Co-CEO.”', 'BlackBerry', ''],
     [1, 1, '“Fist my Bump! 🤜🤛”', 'Project Hail Mary', ''],
-    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', 'Um dos quatro filmes com 10 nas seis notas.'],
+    [2, 2, '“Flüggåɘnk∂€čhiœβølʃên”', 'EuroTrip', ''],
     [2, 2, '“Daddy! That gross guy is back again!”', 'Longlegs', ''],
     [3, 3, '“My ma will be so glad.”', 'Come and See', ''],
     [3, 3, '“I was once raped in reverse… I believe she was a sperm thief.”', 'One Battle After Another', ''],
@@ -47,7 +47,7 @@ window.QUIZ = (() => {
   const hall = [
     // Hall da Fama: rodada das torcidas. A 1 é de chutar um número; as outras têm 4 alternativas (ALT, mais abaixo)
     ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
-    ['Quatro alternativas', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', 'Os outros três: O Grande Lebowski, Hot Fuzz e Snatch.', 'EuroTrip'],
+    ['Quatro alternativas', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', '', 'EuroTrip'],
     ['Quatro alternativas', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
     ['Quatro alternativas', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
     ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Gui e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
@@ -110,7 +110,7 @@ window.QUIZ = (() => {
     q: 'Quatro frases da planilha falam de testículos. De que filme é cada uma?',
     itens: ['“I once fought two days with an arrow on my testicle.”', '“What we’ve got here is one of them testicular stand offs.”', '“Where were you two when they were distribuiting testicles ?”', '“At the age of 14, a Zoroastrian named Vilma ritualistically shaved my testicles.”'],
     a: 'Kingdom of Heaven · Tammy and the T-Rex · The Judge · Austin Powers', respostaItens: ['Kingdom of Heaven', 'Tammy and the T-Rex', 'The Judge', 'Austin Powers'],
-    nota: 'Campainha: cada filme certo vale 1 ponto.', pts: 1, tempo: 60
+    nota: '', pts: 1, tempo: 60
   }));
 
   const r2 = [];

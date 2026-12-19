@@ -9,7 +9,6 @@ window.Jogo = (() => {
   // ---------------- roteiro: a sequência de telas da noite ----------------
   const R = [];
   R.push({ tipo: 'abertura', titulo: 'Abertura' });
-  R.push({ tipo: 'regras', titulo: 'Regras da noite' });
   R.push({ tipo: 'torcidas', titulo: 'Competidores e times' });
   // título no controle: a categoria e a posição da pergunta dentro dela
   const tit = (id, k, a) => P[id].rotulo + ' · ' + (k + 1) + ' de ' + a.length;
@@ -21,12 +20,12 @@ window.Jogo = (() => {
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Sinopse ruim' });
   R.push({ tipo: 'divisor', titulo: 'Homenagem · Hall da Fama', round: 'hall', cat: 'Só para as torcidas', nome: 'Hall da Fama', sub: 'Os recordes do clube desde 2022', mundo: 'cin' });
   Z.rh.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
-  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Quebrando a quarta parede.', mundo: 'cin' });
-  Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
-  R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
   R.push({ tipo: 'divisor', titulo: 'Categoria · Melhor fotografia', round: 3, nome: 'Melhor fotografia', sub: '', mundo: 'cin' });
   Z.r3.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
   R.push({ tipo: 'placar', titulo: 'Placar · depois de Melhor fotografia' });
+  R.push({ tipo: 'divisor', titulo: 'Rodada das torcidas · Prêmio do Público', round: 'publico', cat: 'Só para as torcidas', nome: 'Prêmio do Público', sub: 'Quebrando a quarta parede.', mundo: 'cin' });
+  Z.rp.forEach((id, k, a) => R.push({ tipo: 'pergunta', id, titulo: tit(id, k, a) }));
+  R.push({ tipo: 'placar', titulo: 'Placar · depois do Prêmio do Público' });
   R.push({ tipo: 'divisor', titulo: 'Categoria especial · O Senhor dos Anéis', round: 4, nome: 'O Senhor dos Anéis', sub: 'Do Condado ao Monte da Perdição', mundo: 'sda' });
   Z.r4.forEach(e => {
     R.push({ tipo: 'mapa', etapa: e.etapa, titulo: 'Mapa · ' + e.t });

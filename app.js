@@ -47,6 +47,8 @@ window.App = (() => {
   function desenharTV(S) {
     const palco = $('#palco'); if (!palco) return;
     palco.innerHTML = T.render(S);
+    // logo do clube no canto de baixo à direita, em todas as telas (carregado só neste navegador)
+    if (app.logo) palco.insertAdjacentHTML('beforeend', `<img class="logo-canto" src="${app.logo}" alt="">`);
     const pj = S.projetor || {};   // correção de cor do projetor (filtros no index.html)
     palco.dataset.proj = pj.cor || 0; palco.classList.toggle('proj-contraste', !!pj.contraste);
     if (window.Globo) Globo.montar(palco); // a retrospectiva gira o globo; nas outras telas só para a animação
