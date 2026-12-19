@@ -45,3 +45,4 @@ html.polido .gl-borda{stroke:rgba(201,169,98,.75);stroke-width:2}
 #palco:has(.logo-canto) .retro .ret-card{margin-bottom:120px}
 /* globo: sem mapa de calor; só o continente da parada aceso em creme */
 html.polido .gl-terra path.foco,html.polido .gl-hk.foco{fill:var(--creme);stroke:var(--veludo);stroke-width:1.2}
+html.novo .ret-uma h1.longo{white-space:nowrap;font-size:66px}

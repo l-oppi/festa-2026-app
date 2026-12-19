@@ -53,43 +53,44 @@ window.QUIZ = (() => {
     ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Gui e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
   ];
 
-  // [pergunta, resposta, nota do card, dica do Palantír, cena (img/cena-sda-<nome>.jpg), só para o apresentador]
+  // ordem, etapas e pontos da planilha (Banco SdA, 19/12)
+  // [pergunta, resposta, nota do card, (dica antiga, sem uso), cena (img/cena-sda-<nome>.jpg), só para o apresentador]
   const jornada = [
     { t: 'O Condado', pts: 1, kind: 'Pergunta fácil', qs: [
-      ['O que Merry e Pippin roubam de Gandalf na festa do Bilbo?', 'Fogos de artifício', 'O grande dragão, que explode sobre a festa.', 'Faz barulho e ilumina o céu.', 'merry-pippin-fogos'],
-      ['Quantos anos Bilbo completa na festa do começo?', '111', 'Eleventy-one, como dizem os hobbits.', 'Mais de 110.', 'festa-bilbo'],
-      ['Quem corta o Um Anel da mão de Sauron, no prólogo?', 'Isildur', '', 'Filho do rei Elendil.', 'isildur-sauron'],
-      ['Como o povo de Bree chama Aragorn?', 'Passolargo (Strider)', '', 'Tem a ver com o jeito de andar.', 'aragorn-bree'],
-      ['Que espada Bilbo dá a Frodo, e o que ela faz perto de orcs?', 'Ferroada (Sting): brilha azul', '', 'O nome lembra um inseto.', 'ferroada', 'Precisa das duas partes.'],
-      ['Que frase Boromir diz no Conselho de Elrond sobre entrar em Mordor? Só vale imitando.', '“One does not simply walk into Mordor”', '', 'Virou meme na internet.', 'boromir-conselho', 'A sala julga a imitação.'] ] },
+      ['O que Merry e Pippin roubam de Gandalf na festa do Bilbo?', 'Fogos de artifício', 'O grande dragão, que explode sobre a festa.', '', 'merry-pippin-fogos'],
+      ['Que gigantes em forma de árvore ajudam Merry e Pippin?', 'Os Ents', '', '', 'ents-barbarvore', 'Barbárvore é o que carrega os dois.'],
+      ['Como o povo de Bree chama Aragorn?', 'Passolargo (Strider)', '', '', 'aragorn-bree'],
+      ['Que espada Bilbo dá a Frodo, e o que ela faz perto de orcs?', 'Ferroada (Sting): brilha azul', '', '', 'ferroada', 'Precisa das duas partes.'],
+      ['Quem corta o Um Anel da mão de Sauron, no prólogo?', 'Isildur', '', '', 'isildur-sauron'],
+      ['Quantos anos Bilbo completa na festa do começo?', '111', 'Eleventy-one, como dizem os hobbits.', '', 'festa-bilbo'] ] },
     { t: 'Valfenda', pts: 2, kind: 'Pergunta fácil', qs: [
-      ['O que Gandalf grita para o Balrog na ponte? Só vale imitando.', '“You shall not pass!”', '', 'São quatro palavras, em inglês.', 'gandalf-balrog-ponte', 'A sala julga a imitação.'],
-      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', '', 'É só dizer “amigo” em élfico.', 'portas-de-moria', 'Precisa dizer a palavra e o significado.'],
-      ['Que gigantes em forma de árvore ajudam Merry e Pippin?', 'Os Ents', '', 'Os pastores das árvores.', 'ents-barbarvore', 'Barbárvore é o que carrega os dois.'],
-      ['Quem é o rei de Rohan?', 'Théoden', '', 'Tio de Éowyn e Éomer.', 'theoden'],
-      ['Quem mata o Rei-Bruxo de Angmar?', 'Éowyn, com a ajuda de Merry', '“I am no man!”', '“Nenhum homem pode matá-lo.”', 'eowyn-rei-bruxo'],
-      ['Qual o nome da aranha gigante que ataca Frodo?', 'Laracna (Shelob)', '', 'Mora no caminho de Cirith Ungol.', 'laracna'] ] },
+      ['Qual palavra abre as portas de Moria, e o que ela significa?', '“Mellon”: amigo', '', '', 'portas-de-moria', 'Precisa dizer a palavra e o significado.'],
+      ['Qual o nome da aranha gigante que ataca Frodo?', 'Laracna (Shelob)', '', '', 'laracna'],
+      ['Quem mata o Rei-Bruxo de Angmar?', 'Éowyn, com a ajuda de Merry', '“I am no man!”', '', 'eowyn-rei-bruxo'],
+      ['Quem é o rei de Rohan?', 'Théoden', '', '', 'theoden'],
+      ['Que frase Boromir diz no Conselho de Elrond sobre entrar em Mordor? Só vale imitando.', '“One does not simply walk into Mordor”', '', '', 'boromir-conselho', 'A sala julga a imitação.'],
+      ['O que Gandalf grita para o Balrog na ponte? Só vale imitando.', '“You shall not pass!”', '', '', 'gandalf-balrog-ponte', 'A sala julga a imitação.'] ] },
     { t: 'Moria', pts: 3, kind: 'Pergunta média', qs: [
-      ['Quantos anéis de poder foram forjados ao todo?', '20', 'Três para os Elfos, sete para os Anões, nove para os Homens e o Um Anel.', 'Some 3 + 7 + 9 e não esqueça de um.', 'prologo-aneis'],
-      ['Quem mata Boromir?', 'Lurtz, com três flechas', '', 'O líder dos Uruk-hai de Saruman.', 'boromir-lurtz', 'Vale “um Uruk-hai”.'],
-      ['Que presente Galadriel dá a Frodo?', 'Um frasco com a luz de Eärendil', '', 'Serve para iluminar lugares escuros.', 'frasco-galadriel'],
-      ['Quem arremessa Gimli na batalha do Abismo de Helm, e o que Gimli pede antes?', 'Aragorn; “não conte ao elfo”', '', 'Gimli tem vergonha de pedir ajuda.', 'gimli-arremesso', 'Precisa das duas partes.'],
-      ['O que Pippin acende em Minas Tirith para pedir ajuda a Rohan?', 'O farol', 'Os faróis de Gondor vão se acendendo, montanha após montanha, até Rohan.', 'Fogo no alto da cidade.', 'farois-gondor'],
-      ['O que Gollum faz com o último lembas, para jogar Frodo contra Sam?', 'Joga do penhasco e põe a culpa no Sam', '', 'Diz que Sam comeu escondido.', 'gollum-lembas'] ] },
+      ['Quem mata Boromir?', 'Lurtz, com três flechas', '', '', 'boromir-lurtz', 'Vale “um Uruk-hai”.'],
+      ['Quem arremessa Gimli na batalha do Abismo de Helm, e o que Gimli pede antes?', 'Aragorn; “não conte ao elfo”', '', '', 'gimli-arremesso', 'Precisa das duas partes.'],
+      ['Que presente Galadriel dá a Frodo?', 'Um frasco com a luz de Eärendil', '', '', 'frasco-galadriel'],
+      ['Quantos anéis de poder foram forjados ao todo?', '20', 'Três para os Elfos, sete para os Anões, nove para os Homens e o Um Anel.', '', 'prologo-aneis', 'O filme nunca diz o total: é preciso somar.'],
+      ['O que Pippin acende em Minas Tirith para pedir ajuda a Rohan?', 'O farol', 'Os faróis de Gondor vão se acendendo, montanha após montanha, até Rohan.', '', 'farois-gondor'],
+      ['O que Gollum faz com o último lembas, para jogar Frodo contra Sam?', 'Joga do penhasco e põe a culpa no Sam', '', '', 'gollum-lembas'] ] },
     { t: 'Abismo de Helm', pts: 5, kind: 'Pergunta média', qs: [
-      ['Complete a fala de Théoden: “Onde estava Gondor quando ___ caiu?”', 'O Westfold', '', 'Uma região do próprio reino de Rohan.', 'theoden-westfold', 'Especialista confirma a fala exata.'],
-      ['Qual o título do livro que Bilbo escreve?', 'Lá e de Volta Outra Vez', 'There and Back Again.', 'Fala de ir e voltar.', 'livro-bilbo'],
-      ['Qual o nome verdadeiro de Gollum, e quem ele mata para ficar com o Anel?', 'Sméagol; o primo Déagol', '', 'Os dois nomes são quase iguais.', 'smeagol-deagol', 'Precisa das duas partes.'],
-      ['Enquanto Pippin canta para Denethor e Faramir cavalga para Osgiliath, o que Denethor faz?', 'Come', '', 'Está sentado à mesa.', 'denethor-pippin'],
-      ['Em Mordor, Frodo diz que não lembra mais o gosto de quê?', 'Morangos', '', 'Uma fruta vermelha.', 'frodo-morangos'],
-      ['O que Viggo Mortensen quebrou ao chutar o elmo orc, quando Aragorn acha que Merry e Pippin morreram?', 'Dois dedos do pé', '', 'Foi no pé.', 'aragorn-chute-elmo', 'O grito na cena é de dor real.'] ] },
+      ['Qual o nome verdadeiro de Gollum, e quem ele mata para ficar com o Anel?', 'Sméagol; o primo Déagol', '', '', 'smeagol-deagol', 'Precisa das duas partes.'],
+      ['Qual o título do livro que Bilbo escreve?', 'Lá e de Volta Outra Vez', 'There and Back Again.', '', 'livro-bilbo'],
+      ['Quem entrega a Aragorn a espada reforjada Andúril?', 'Elrond', '', '', 'elrond-anduril'],
+      ['Que animal Sam sempre quis ver?', 'Um olifante', '', '', 'sam-olifante'],
+      ['Em Mordor, Frodo diz que não lembra mais o gosto de quê?', 'Morangos', '', '', 'frodo-morangos'],
+      ['Para onde e quando Gandalf manda Aragorn olhar à espera dele?', 'Para o leste, ao amanhecer do quinto dia', '', '', 'gandalf-quinto-dia', 'Precisa das duas partes.'] ] },
     { t: 'Minas Tirith', pts: 8, kind: 'Pergunta difícil', qs: [
-      ['Ao fim da batalha do Abismo de Helm, Gimli diz estar com quantos inimigos abatidos?', '43', 'Legolas empata ao flechar o Uruk em que Gimli está sentado.', 'Mais de 40.', 'gimli-legolas-contagem', 'Especialista confere a contagem.'],
-      ['Quantos anos Aragorn diz a Éowyn que tem?', '87', '', 'Mais de 80.', 'aragorn-eowyn'],
-      ['Que personagem, só na versão estendida, sai do Portão Negro para negociar e é decapitado por Aragorn?', 'A Boca de Sauron', '', 'O mensageiro de Sauron, sem nome próprio.', 'boca-de-sauron', 'Só existe na versão estendida.'],
-      ['Que cavalo encontra Aragorn desacordado na beira do rio?', 'Brego', '', 'Era o cavalo de Théodred, o filho de Théoden.', 'aragorn-brego'],
-      ['Que elfo de Lothlórien morre no Abismo de Helm?', 'Haldir', '', 'Comanda os elfos que chegam para ajudar.', 'haldir'],
-      ['O que Gimli faz com as mãos fantasmas na Senda dos Mortos?', 'Sopra nelas', '', 'Usa a boca.', 'senda-dos-mortos'] ] }
+      ['Qual o nome da balsa que os hobbits usam para fugir do Cavaleiro Negro?', 'Balsa de Buqueburgo', 'Bucklebury Ferry.', '', 'balsa-buqueburgo'],
+      ['Qual o nome do cavalo que encontra Aragorn desacordado na beira do rio?', 'Brego', '', '', 'aragorn-brego'],
+      ['Quantos anos Aragorn diz a Éowyn que tem?', '87', '', '', 'aragorn-eowyn'],
+      ['Que elfo de Lothlórien morre no Abismo de Helm?', 'Haldir', '', '', 'haldir'],
+      ['O que Gimli faz com as mãos fantasmas na Senda dos Mortos?', 'Sopra nelas', '', '', 'senda-dos-mortos'],
+      ['Que personagem, só na versão estendida, sai do Portão Negro para negociar e é decapitado por Aragorn?', 'A Boca de Sauron', '', '', 'boca-de-sauron', 'Só existe na versão estendida.'] ] }
   ];
 
   // quando o clube viu cada filme (planilha Movie_Sofinha, aba Tabela Filmes), pelo nome em slug
@@ -168,7 +169,7 @@ window.QUIZ = (() => {
     rotulo: 'Monte da Perdição', kind: 'Pergunta final',
     q: 'Descreva os três cameos de Peter Jackson na trilogia estendida, um por filme.', a: 'Cenoura · lança · pirata',
     nota: 'A Sociedade: cenoura em Bree. As Duas Torres: lança no Abismo de Helm. O Retorno do Rei: pirata atingido por Legolas. Só vale com os três.',
-    img: { tipo: 'cena', arq: 'cena-sda-cameo-peter-jackson.jpg' }, tempo: 60
+    img: { tipo: 'cena', arq: 'final-cameos-peter-jackson.jpg' }, tempo: 60
   });
   const des = add({
     id: 'desempate', round: 5, tipo: 'campainha', mundo: 'monte', vez: 'ambos',

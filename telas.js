@@ -238,7 +238,7 @@ window.Telas = (() => {
       // cena ampliada: a imagem continua grande e termina de abrir; o card fica por cima, no canto de baixo
       const zoom = q.tipo === 'ampliada' || q.tipo === 'publico';
       // Senhor dos Anéis: a cena ocupa a tela como na Melhor fotografia, com um leve assentar no lugar do zoom
-      const grande = q.tipo === 'sda' && q.img;
+      const grande = (q.tipo === 'sda' || q.tipo === 'final') && q.img;   // a colagem dos cameos também
       const c = zoom ? ampCfg(q) : null;
       const img = zoom ? `<div class="amp">${imagem(q.frame, 'frame', `style="--z0:${zoomAgora(q, S).toFixed(3)};--foco:${c.ox}% ${c.oy}%"`)}</div>`
         : grande ? `<div class="amp">${imagem(q.img.arq, 'frame', 'style="--z0:1.06;--foco:50% 50%"')}</div>`
@@ -324,7 +324,7 @@ window.Telas = (() => {
     if (p.parte === 'parada') {
       const pa = RT.paradas[p.i];
       return `<section class="tela gala retro">${globo({ luz: RT.filmes, foco: pa.foco, alvo: pa.alvo })}
-        <div class="ret-card ret-uma"><h1>${esc(pa.nome)}</h1>
+        <div class="ret-card ret-uma"><h1${pa.nome.length > 14 ? ' class="longo"' : ''}>${esc(pa.nome)}</h1>
           <p class="ret-n"><b>${pa.n}</b><span>${pa.n === 1 ? 'filme' : 'filmes'}</span></p>
           ${fatos([pa.destaque])}${rotaRetro(p.i)}</div></section>`;
     }
