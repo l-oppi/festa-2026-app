@@ -227,7 +227,7 @@ window.App = (() => {
   // ---------------- escolha do modo ----------------
   function escolher() {
     document.body.className = 'modo-escolha';
-    document.body.innerHTML = `<main class="escolha"><p>Clube do Filme Sofinha · Quiz de fim de ano</p><h1>Como este aparelho vai ser usado?</h1>
+    document.body.innerHTML = `<main class="escolha"><p>Sofinha Co. Productions · Quiz Sofinha</p><h1>Como este aparelho vai ser usado?</h1>
       <div><a href="#tv" class="op"><b>TV</b><span>Notebook ligado à TV. Mostra as telas para a sala.</span></a>
       <a href="#controle" class="op"><b>Controle</b><span>Celular de quem comanda: avança, marca acertos e cuida do placar.</span></a>
       <a href="#apresentador" class="op"><b>Apresentador</b><span>Celular de quem lê as perguntas. Mostra pergunta e resposta; os botões ficam numa seção que abre se precisar.</span></a></div>

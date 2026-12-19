@@ -92,7 +92,7 @@ window.Telas = (() => {
     return `<section class="tela gala capa"><div class="cortina e"></div><div class="cortina d"></div>${logo()}
       <div class="letreiro"><div class="lamp topo">${lampadas(22)}</div><div class="lamp base">${lampadas(22)}</div>
         <div class="lamp lado e">${lampadas(7)}</div><div class="lamp lado d">${lampadas(7)}</div>
-        <div class="let-texto"><p>Clube do Filme Sofinha apresenta</p><h1>Quiz de<br>fim de ano</h1></div></div>
+        <div class="let-texto"><p>Sofinha Co. Productions apresenta</p><h1>Quiz<br>Sofinha</h1></div></div>
       <p class="duelo"><span class="sola">Sola</span><em>×</em><span class="rafa">Rafa</span></p>
       <p class="data">19 de dezembro de 2026</p></section>`;
   }
