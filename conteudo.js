@@ -46,11 +46,11 @@ window.QUIZ = (() => {
 
   const hall = [
     // Hall da Fama: rodada das torcidas. A 1 é de chutar um número; as outras têm 4 alternativas (ALT, mais abaixo)
-    ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '181', 'Só em 2026 foram 37.'],
+    ['Mais perto ganha', 'Quantos filmes o clube já assistiu desde 2022?', '184', 'Só em 2026 foram 40.'],
     ['Quatro alternativas', 'Quatro filmes levaram 10 nas seis notas. Qual deles foi em 2026?', 'EuroTrip', '', 'EuroTrip'],
     ['Quatro alternativas', 'Qual é o filme com a pior média da história do clube?', 'The Great Gatsby', 'Média 2,83. Também foi o primeiro livro lido pelo clube.', 'The Great Gatsby'],
     ['Quatro alternativas', 'Qual é o único título que já levou uma nota zero?', 'Anéis do Poder', 'Zero na categoria Personagens.', 'Aneis do Poder 1 2', 'Quem deu o zero foi o Rafa.'],
-    ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Empate: Gui e Dimitri', 'Sete sessões cada. Todas as do Dimitri foram em 2026.']
+    ['Quatro alternativas', 'Que convidado mais apareceu nas sessões do clube?', 'Dimitri', 'Dez sessões, todas em 2026. O Gui vem logo atrás, com sete.']
   ];
 
   // ordem, etapas e pontos da planilha (Banco SdA, 19/12)
@@ -241,7 +241,7 @@ window.QUIZ = (() => {
     hall2: { e: ['Taxi Driver', '12 Angry Men', 'Full Metal Jacket'] },
     hall3: { e: ['Saw X', 'Blade II', 'Blade'] },
     hall4: { e: ['O Hobbit: Uma Jornada Inesperada', 'Saw X', 'Blade II'] },
-    hall5: { fixo: ['Smith', 'Gui', 'João', 'Dimitri'], certas: [1, 3] }   // empate: B e D valem
+    hall5: { fixo: ['Smith', 'Gui', 'João', 'Dimitri'], certas: [3] }   // Dimitri (10) passou o Gui (7) na planilha de 19/12
   };
   // o card da resposta diz quando o clube viu o filme
   Object.values(Q).forEach(q => { if (q.filme && VISTO[slug(q.filme)]) q.visto = VISTO[slug(q.filme)]; });
