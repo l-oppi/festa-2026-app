@@ -8,8 +8,9 @@ window.App = (() => {
   window.App = app;
   let ligadoTV = false, ligadoCtl = false;
 
-  // logo do clube: fica só neste navegador, nunca é enviado
-  try { app.logo = localStorage.getItem('quiz2026-logo'); } catch (e) { app.logo = null; }
+  // logo do clube (img/logo-clube.png), fixo em todas as telas
+  app.logo = 'img/logo-clube.png';
+  try { localStorage.removeItem('quiz2026-logo'); } catch (e) { /* ok */ }   // a versão antiga guardava aqui
   // ampliações escolhidas no Editor neste navegador valem antes das do arquivo ampliacoes.js
   try { window.AMP_LOCAL = JSON.parse(localStorage.getItem('quiz2026-ampliacoes') || 'null'); } catch (e) { window.AMP_LOCAL = null; }
   // tema da TV: escuro (padrão) ou claro. Guardado neste navegador; ?tema=claro na URL também liga
@@ -47,7 +48,7 @@ window.App = (() => {
   function desenharTV(S) {
     const palco = $('#palco'); if (!palco) return;
     palco.innerHTML = T.render(S);
-    // logo do clube no canto de baixo à direita, em todas as telas (carregado só neste navegador)
+    // logo do clube no canto de baixo à direita, em todas as telas
     if (app.logo) palco.insertAdjacentHTML('beforeend', `<img class="logo-canto" src="${app.logo}" alt="">`);
     const pj = S.projetor || {};   // correção de cor do projetor (filtros no index.html)
     palco.dataset.proj = pj.cor || 0; palco.classList.toggle('proj-contraste', !!pj.contraste);
@@ -122,8 +123,6 @@ window.App = (() => {
         <button type="button" id="b-cheia">Tela cheia</button>
         <button type="button" id="b-ctl">Controle neste computador</button>
         ${Y.podeCelular() ? '<button type="button" id="b-cel">Conectar celular</button>' : ''}
-        <label class="arq">Logo do clube<input type="file" id="b-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
-        ${app.logo ? '<button type="button" id="b-semlogo">Tirar logo</button>' : ''}
         <button type="button" id="b-tema">${app.tema === 'claro' ? 'Modo escuro' : 'Modo claro'}</button>
         <button type="button" id="b-ajuda">Atalhos</button></div>
       <div class="painel-cel" id="painel-cel" hidden></div>
@@ -139,13 +138,6 @@ window.App = (() => {
     $('#b-ctl').onclick = () => { try { window.open(location.href.split('#')[0] + '#controle', 'controle-quiz', 'width=460,height=860'); } catch (e) { /* bloqueado */ } };
     const bc = $('#b-cel'); if (bc) bc.onclick = () => { const p = $('#painel-cel'); p.hidden = !p.hidden; if (!p.hidden) painelCelular(); };
     if (Y.podeCelular()) Y.abrirSalaTV();
-    $('#b-logo').onchange = (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { app.logo = r.result; try { localStorage.setItem('quiz2026-logo', app.logo); } catch (er) { /* grande demais */ } iniciarTV(); };
-      r.readAsDataURL(f);
-    };
-    const sl = $('#b-semlogo'); if (sl) sl.onclick = () => { app.logo = null; try { localStorage.removeItem('quiz2026-logo'); } catch (e) { /* ok */ } iniciarTV(); };
     Y.onStatus(s => { const el = $('#status'); if (el) el.textContent = s.texto; const p = $('#painel-cel'); if (p && !p.hidden) painelCelular(); });
   }
 
