@@ -103,5 +103,5 @@ html.polido .pc.apres .foto.g{width:176px;height:176px}
 .tela.placar .pc.sola .foto.pc-foto{border-color:#1F1B16}
 .tela.placar .pc.rafa .foto.pc-foto{border-color:#F3EBDD}
 /* a inicial só aparece quando não há foto */
-.foto:has(img) > span{display:none}
+.foto img ~ span{display:none}
 .pc .foto > span{font:600 64px var(--serifa)!important;color:var(--texto,#F3EBDD)!important;text-transform:none;letter-spacing:0;margin:0}

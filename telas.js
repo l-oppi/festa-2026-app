@@ -12,13 +12,15 @@ window.Telas = (() => {
   const torcida = (w) => { const n = J.S.nomes && J.S.nomes[w]; return n || 'Torcida do ' + NOME[w]; };
 
   // ---------------- peças ----------------
-  const foto = (w, cls) => `<div class="foto ${w} ${cls || ''}"><img src="img/${w}.jpg" data-base="${w}" alt="" onerror="Telas.alt(this)"><span>${NOME[w][0]}</span></div>`;
+  // a inicial do nome só entra quando a foto não existe (Telas.alt coloca no lugar da imagem)
+  const foto = (w, cls) => `<div class="foto ${w} ${cls || ''}"><img src="img/${w}.jpg" data-base="${w}" data-ini="${NOME[w][0]}" alt="" onerror="Telas.alt(this)"></div>`;
   // aceita a imagem em .jpg, .png, .jpeg ou .webp: tenta uma extensão depois da outra
   const EXTS = ['jpg', 'png', 'jpeg', 'webp'];
   function alt(el) {
     const i = Number(el.dataset.i || 0) + 1;
     if (i < EXTS.length) { el.dataset.i = i; el.src = 'img/' + el.dataset.base + '.' + EXTS[i]; return; }
     if (el.dataset.caixa) el.parentNode.classList.add('vazio');
+    if (el.dataset.ini) { const sp = document.createElement('span'); sp.textContent = el.dataset.ini; el.parentNode.appendChild(sp); }
     el.remove();
   }
   function imagem(arq, tipo, extra) {
