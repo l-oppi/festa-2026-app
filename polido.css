@@ -27,7 +27,7 @@ html.polido .pc.apres .foto.g{flex:none;width:136px;height:136px}
 html.polido .pc.apres{gap:24px;padding:32px}
 /* logo do clube: canto de baixo à direita, na altura da fileira de ingressos (18/12) */
 .logo-canto{position:absolute;right:64px;bottom:24px;width:var(--logo);height:var(--logo);object-fit:contain;object-position:right bottom;z-index:6;pointer-events:none}
-#palco{--logo:88px}   /* tamanho do brasão no canto (18/12): 88 px de 720, pensado para o telão */
+.palco{--logo:88px}   /* tamanho do brasão no canto (18/12): 88 px de 720, pensado para o telão */
 /* globo com mais contraste para o projetor (18/12): grade e fronteiras visíveis, mesma paleta */
 html.polido .gl-mar{fill:#1E1B18}
 html.polido .gl-grade{stroke:rgba(239,233,222,.2);stroke-width:1}
@@ -36,13 +36,13 @@ html.polido .gl-terra .l1,html.polido .gl-terra .l2,html.polido .gl-terra .l3,ht
 html.polido .gl-terra .foco{stroke:var(--veludo);stroke-width:1.8}
 html.polido .gl-borda{stroke:rgba(201,169,98,.75);stroke-width:2}
 /* com o logo no canto, os cartões do placar e dos competidores param acima dele; no mapa da jornada (tela cheia) ele não aparece */
-#palco:has(.logo-canto) .tela.placar{padding-bottom:132px}
+.palco:has(.logo-canto) .tela.placar{padding-bottom:132px}
 /* com o brasão no canto: frames de filme um pouco menores, capas um pouco mais altas, gráfico do ano a ano acima dele */
-#palco:has(.logo-canto) .revela.zoom .amp{height:calc(100% - 48px)}
-#palco:has(.logo-canto) .revela .imgbox.poster{width:347px;height:520px;margin:-88px 0 48px}
-#palco:has(.logo-canto) .retro-anos{padding-bottom:132px}
-#palco:has(.tela.mapa) .logo-canto{display:none}
-#palco:has(.logo-canto) .retro .ret-card{margin-bottom:120px}
+.palco:has(.logo-canto) .revela.zoom .amp{height:calc(100% - 48px)}
+.palco:has(.logo-canto) .revela .imgbox.poster{width:347px;height:520px;margin:-88px 0 48px}
+.palco:has(.logo-canto) .retro-anos{padding-bottom:132px}
+.palco:has(.tela.mapa) .logo-canto{display:none}
+.palco:has(.logo-canto) .retro .ret-card{margin-bottom:120px}
 /* globo: sem mapa de calor; só o continente da parada aceso em creme */
 html.polido .gl-terra path.foco,html.polido .gl-hk.foco{fill:var(--creme);stroke:var(--veludo);stroke-width:1.2}
 html.novo .ret-uma h1.longo{white-space:nowrap;font-size:66px}

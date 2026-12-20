@@ -220,6 +220,17 @@ window.Telas = (() => {
     passo(performance.now());
   }
 
+  // a linha da jornada já no fim, sem animar (exportação em PDF)
+  function fixarMapa(raiz) {
+    const tr = raiz.querySelector('#trilha-nova');
+    const ms = [...raiz.querySelectorAll('.mapa .marc')];
+    if (!tr || !ms.length) return;
+    const L = tr.getTotalLength();
+    tr.style.strokeDasharray = L + ' ' + L; tr.style.strokeDashoffset = 0;
+    const pt = tr.getPointAtLength(L);
+    ms.forEach((m, i) => { m.style.left = (pt.x + (i ? 44 : -44)) + 'px'; m.style.top = (pt.y - 74) + 'px'; });
+  }
+
   // ---------------- perguntas ----------------
   // o resultado, escrito na base do envelope, com um ponto na cor de quem levou
   function selo(S, q) {
@@ -431,5 +442,5 @@ window.Telas = (() => {
     if (amp && q && S.fase === 'pergunta') amp.style.setProperty('--z', zoomAgora(q, S).toFixed(3));
   }
 
-  return { render, tique, esc, NOME, alt, mede, torcida, animarMapa, ampCfg };
+  return { render, tique, esc, NOME, alt, mede, torcida, animarMapa, fixarMapa, ampCfg };
 })();

@@ -22,7 +22,7 @@ window.Globo = (() => {
   const nivel = (n) => (n > 30 ? 5 : n >= 10 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1);
   const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function montar(raiz) {
+  function montar(raiz, op) {   // op.estatico: desenha já na posição final, sem animar (exportação)
     cancelAnimationFrame(raf);
     const svg = raiz && raiz.querySelector('svg.globo');
     if (!svg || !window.d3 || !d3.geoOrthographic || !paises()) return;
@@ -64,6 +64,7 @@ window.Globo = (() => {
       }
     }
 
+    if (op && op.estatico) { rot = alvo ? alvo.slice() : [-40, 20]; desenhar(); return; }
     const de = rot.slice(), t0 = performance.now(), dur = 1900;
     const dLon = alvo ? ((alvo[0] - de[0]) % 360 + 540) % 360 - 180 : 0;
     const dLat = alvo ? alvo[1] - de[1] : 0;

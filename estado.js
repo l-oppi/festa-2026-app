@@ -273,6 +273,8 @@ window.Jogo = (() => {
   }
   const trocarVez = () => { const q = pergunta(); if (!q || ['ambos'].includes(q.vez)) return; mudar(s => { s.atual.vez = outro(s.atual.vez || q.vez); }); };
   const som = () => mudar(s => { s.som = !s.som; }, true);
+  // exportação em PDF: troca o estado só na memória, sem avisar ninguém, sem histórico e sem salvar
+  function vitrine(s) { S = s; }
   function desfazer() { const h = hist.pop(); if (!h) return; h.rev = (S.rev || 0) + 1; aplicar(h, 'local'); }
   function reiniciar() { hist.length = 0; const n = novo(); n.rev = (S.rev || 0) + 1; n.tempoGeral = S.tempoGeral || null; n.projetor = S.projetor || n.projetor; aplicar(n, 'local'); }
   // ajuste de cor do projetor: vale para a TV inteira e continua depois de reiniciar o quiz
@@ -295,7 +297,7 @@ window.Jogo = (() => {
 
   return {
     R, P, Z, get S() { return S; }, passo, pergunta, vezAtual, outro, restante,
-    irPara, terminarEmpate, voltar, avancar, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
+    irPara, terminarEmpate, voltar, avancar, vitrine, tempo, acertou, errou, roubo, vezRoubo, campainha, palpite, publico, livre, ampAcertou, ampErrou,
     anel, palantir, definirTempo, definirProjetor, aposta, resultadoFinal, ajuste, batizar, trocarVez, som, desfazer, reiniciar, campeao,
     snapshot, aplicarRemoto: (s) => { if ((s.rev || 0) > (S.rev || 0)) aplicar(s, 'remoto'); },
     carregar: (s) => { if (s && s.v === 1) aplicar(s, 'carregado'); },

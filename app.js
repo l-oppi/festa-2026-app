@@ -124,7 +124,8 @@ window.App = (() => {
         <button type="button" id="b-ctl">Controle neste computador</button>
         ${Y.podeCelular() ? '<button type="button" id="b-cel">Conectar celular</button>' : ''}
         <button type="button" id="b-tema">${app.tema === 'claro' ? 'Modo escuro' : 'Modo claro'}</button>
-        <button type="button" id="b-ajuda">Atalhos</button></div>
+        <button type="button" id="b-ajuda">Atalhos</button>
+        <button type="button" id="b-extrair" title="Gera o PDF da apresentação, limpa ou com os resultados da noite">Extrair</button></div>
       <div class="painel-cel" id="painel-cel" hidden></div>
       <div class="ajuda" id="ajuda" hidden><b>Atalhos do teclado</b><p>→ avançar · ← voltar · espaço inicia ou pausa o tempo · A acertou · E errou · T troca a vez · U desfaz · L modo claro ou escuro · na campainha: 1 Sola, 2 Rafa, 0 ninguém · no roubo: 1 a 4 é a alternativa que a torcida escolheu</p></div>`;
     aplicarTema(); escalar(); addEventListener('resize', escalar);
@@ -146,6 +147,7 @@ window.App = (() => {
     $('#b-cheia').onclick = () => { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) { /* sem tela cheia */ } tom([1], 0.01); };
     $('#b-tema').onclick = trocarTema;
     $('#b-ajuda').onclick = () => { const a = $('#ajuda'); a.hidden = !a.hidden; };
+    $('#b-extrair').onclick = () => { try { window.open(location.href.split('#')[0] + '#extrair', 'extrair-quiz'); } catch (e) { /* bloqueado */ } };
     $('#b-ctl').onclick = () => { try { window.open(location.href.split('#')[0] + '#controle', 'controle-quiz', 'width=460,height=860'); } catch (e) { /* bloqueado */ } };
     const bc = $('#b-cel'); if (bc) bc.onclick = () => { const p = $('#painel-cel'); p.hidden = !p.hidden; if (!p.hidden) painelCelular(); };
     if (Y.podeCelular()) Y.abrirSalaTV();
@@ -249,6 +251,7 @@ window.App = (() => {
     const h = location.hash.replace('#', '');
     if (h === 'ampliacao' || h.startsWith('ampliacao-')) { app.modo = 'editor'; return Editor.iniciar(); }
     if (h === 'imagens') { app.modo = 'imagens'; return Imagens.iniciar(); }
+    if (h === 'extrair') { app.modo = 'extrair'; return Exportar.iniciar(); }
     app.modo = h === 'tv' ? 'tv' : (h === 'controle' || /^controle-[A-Za-z]{4}$/.test(h)) ? 'controle' : (h === 'apresentador' || /^apresentador-[A-Za-z]{4}$/.test(h)) ? 'apresentador' : null;
     if (app.modo === 'tv') iniciarTV(); else if (app.modo === 'controle') iniciarControle(); else if (app.modo === 'apresentador') iniciarApresentador(); else escolher();
   }

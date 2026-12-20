@@ -32,6 +32,31 @@ body{font:16px/1.5 var(--corpo);background:#000;color:var(--texto)}
 *,*::before,*::after{font-feature-settings:"lnum" 1!important}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- exportação em PDF (#extrair) ---------- */
+.modo-extrair{overflow:auto;background:#141210;color:#F3EBDD;font-family:Arial,sans-serif}
+.estatico *,.estatico *::before,.estatico *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+.extrair-topo{max-width:1100px;margin:0 auto;padding:32px 24px 8px}
+.extrair-topo h1{font-size:30px;margin:4px 0 8px}.extrair-topo p{margin:6px 0;line-height:1.45}
+.ex-kick{opacity:.7;font-size:13px;letter-spacing:.04em}
+.ex-botoes{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+.ex-botoes button{font:600 16px Arial,sans-serif;padding:12px 18px;border-radius:8px;border:0;background:#E9C46A;color:#1F1B16;cursor:pointer}
+.ex-botoes button.sec{background:#3A342D;color:#F3EBDD}.ex-botoes button:disabled{opacity:.45;cursor:default}
+.ex-dica{font-size:14px;opacity:.8}.ex-aviso{font-weight:600}.ex-nota,.ex-sem{color:#F4C095}
+.folhas{display:flex;flex-direction:column;align-items:center;gap:28px;padding:24px 0 60px}
+.folha{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;zoom:.62}
+.folha .palco{position:absolute;left:0;top:0;transform:none}
+.folha-nome{position:absolute;left:0;top:-30px;margin:0;font-size:16px;opacity:.7}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body,.modo-extrair{background:#000!important;overflow:visible!important;height:auto!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .extrair-topo{display:none!important}
+  .folhas{display:block;padding:0;gap:0}
+  .folha{zoom:1;margin:0;break-after:page;page-break-after:always}
+  .folha:last-child{break-after:auto;page-break-after:auto}
+  .folha-nome{display:none}
+}
 </style>
 <style>
 /* ---------- escolha do modo ---------- */
@@ -539,16 +564,17 @@ html.claro .gl-borda{stroke:rgba(148,116,42,.6)}
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/mundo-110m.js"></script>
-<script src="conteudo.js?v=202612191519"></script>
-<script src="ampliacoes.js?v=202612191519"></script>
-<script src="retrospectiva.js?v=202612191519"></script>
-<script src="estado.js?v=202612191519"></script>
-<script src="globo.js?v=202612191519"></script>
-<script src="telas.js?v=202612191519"></script>
-<script src="controle.js?v=202612191519"></script>
-<script src="editor.js?v=202612191519"></script>
-<script src="imagens.js?v=202612191519"></script>
-<script src="sincronia.js?v=202612191519"></script>
-<script src="app.js?v=202612191519"></script>
+<script src="conteudo.js?v=202612201247"></script>
+<script src="ampliacoes.js?v=202612201247"></script>
+<script src="retrospectiva.js?v=202612201247"></script>
+<script src="estado.js?v=202612201247"></script>
+<script src="globo.js?v=202612201247"></script>
+<script src="telas.js?v=202612201247"></script>
+<script src="controle.js?v=202612201247"></script>
+<script src="editor.js?v=202612201247"></script>
+<script src="exportar.js?v=202612201247"></script>
+<script src="imagens.js?v=202612201247"></script>
+<script src="sincronia.js?v=202612201247"></script>
+<script src="app.js?v=202612201247"></script>
 </body>
 </html>
