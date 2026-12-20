@@ -152,8 +152,8 @@ window.Exportar = (() => {
       ${dif ? `<p class="ex-nota">Houve correções feitas à mão no placar durante a noite. Os placares do meio do jogo mostram só o que veio das perguntas (Sola ${fim.sola} × Rafa ${fim.rafa} no fim); a coroação mostra o placar final de verdade.</p>` : ''}`;
   }
 
-  function iniciar() {
-    salvo = copia(J.S);
+  function iniciar() { salvo = copia(J.S); iniciarTela(); }
+  function iniciarTela() {
     document.body.className = 'modo-extrair estatico';
     document.documentElement.classList.add('estatico');
     document.body.innerHTML = `<header class="extrair-topo">
@@ -164,13 +164,34 @@ window.Exportar = (() => {
           <button type="button" id="b-ex-noite" ${temResultados(salvo) ? '' : 'disabled'}>PDF com os resultados da noite</button>
           <button type="button" id="b-ex-pdf" class="sec" hidden>Abrir a impressão de novo</button>
         </div>
-        <p class="ex-dica">Na impressão: destino <b>Salvar como PDF</b>, margens <b>Nenhuma</b> e <b>Gráficos de plano de fundo</b> ligado. Funciona melhor no Chrome ou no Edge.</p>
+        <div class="ex-botoes ex-arquivo">
+          <button type="button" id="b-ex-baixar" class="sec" ${temResultados(salvo) ? '' : 'disabled'}>Baixar o jogo da noite (.json)</button>
+          <label class="sec">Abrir um jogo salvo (.json)<input type="file" id="i-ex-abrir" accept=".json,application/json" hidden></label>
+        </div>
+        <p class="ex-dica">Na impressão (Chrome ou Edge): destino <b>Salvar como PDF</b>, margens <b>Nenhuma</b>, <b>Cabeçalhos e rodapés</b> desmarcado e <b>Gráficos de plano de fundo</b> marcado (os dois ficam em "Mais configurações"). No Firefox e no Safari o PDF sai com bordas brancas.</p>
+        <p class="ex-dica">Sem Chrome por perto? Baixe o jogo da noite em .json e abra o arquivo aqui em outro computador: o PDF com os resultados sai igual.</p>
         <p id="ex-aviso" class="ex-aviso" aria-live="polite"></p>
       </header>
       <main id="folhas" class="folhas"></main>`;
     $('#b-ex-limpa').onclick = () => gerar(false);
     $('#b-ex-noite').onclick = () => gerar(true);
     $('#b-ex-pdf').onclick = () => window.print();
+    // o jogo da noite em arquivo: dá para gerar o PDF em outro computador (nada é gravado neste navegador)
+    $('#b-ex-baixar').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(salvo)], { type: 'application/json' }));
+      a.download = 'quiz-sofinha-noite.json'; document.body.appendChild(a); a.click(); a.remove();
+    };
+    $('#i-ex-abrir').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      f.text().then(t => {
+        let s; try { s = JSON.parse(t); } catch (er) { s = null; }
+        if (!s || s.v !== 1 || !s.res) { $('#ex-aviso').textContent = 'Esse arquivo não é um jogo salvo do Quiz Sofinha.'; return; }
+        salvo = s; J.vitrine(copia(salvo));
+        iniciarTela();
+        $('#ex-aviso').textContent = 'Jogo aberto do arquivo: ' + f.name;
+      });
+    };
   }
 
   return { iniciar, slides, placarAte };
