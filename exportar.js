@@ -122,10 +122,17 @@ window.Exportar = (() => {
 
   const esperarImagens = (raiz) => Promise.all([...raiz.querySelectorAll('img')].map(im => (im.complete ? 1 : new Promise(ok => { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); setTimeout(ok, 8000); }))));
 
-  async function gerar(comRes) {
+  // carrega uma biblioteca só quando ela for usada (o PDF direto)
+  const carregar = (src) => new Promise((ok, falha) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = falha; document.head.appendChild(sc);
+  });
+
+  let ultimo = false;   // qual versão foi montada por último (para o botão de imprimir de novo)
+
+  async function montar(comRes) {
     const alvo = $('#folhas'), aviso = $('#ex-aviso');
     alvo.innerHTML = ''; aviso.textContent = 'Montando os slides…';
-    document.querySelectorAll('.ex-botoes button').forEach(b => { b.disabled = true; });
     const lista = slides(comRes);
     // monta em blocos para a página não travar
     for (let k = 0; k < lista.length; k++) {
@@ -135,12 +142,57 @@ window.Exportar = (() => {
     J.vitrine(copia(salvo));   // volta o estado da memória para o jogo salvo
     aviso.textContent = `Carregando as imagens dos ${lista.length} slides…`;
     await esperarImagens(alvo);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     await new Promise(r => setTimeout(r, 400));
-    document.querySelectorAll('.ex-botoes button').forEach(b => { b.disabled = false; });
-    $('#b-ex-pdf').hidden = false;
+    ultimo = comRes;
     document.title = comRes ? 'Quiz Sofinha 2026 — com os resultados' : 'Quiz Sofinha 2026 — apresentação';
-    aviso.textContent = `${lista.length} slides prontos. Na janela que abrir, escolha "Salvar como PDF".`;
-    window.print();
+    return lista.length;
+  }
+
+  const travar = (sim) => document.querySelectorAll('.ex-botoes button').forEach(b => { b.disabled = sim || (b.dataset.precisaRes === '1' && !temResultados(salvo)); });
+
+  // PDF pela janela de impressão do navegador (bom no computador, com Chrome ou Edge)
+  async function imprimir(comRes) {
+    travar(true);
+    try {
+      const n = await montar(comRes);
+      $('#ex-aviso').textContent = `${n} slides prontos. Na janela que abrir, escolha "Salvar como PDF".`;
+      $('#b-ex-pdf').hidden = false;
+      window.print();
+    } finally { travar(false); }
+  }
+
+  // PDF montado aqui mesmo e baixado direto: cada página tem o tamanho exato do slide,
+  // sem borda branca, sem cabeçalho e sem depender da impressão (funciona no celular)
+  async function baixarPdf(comRes) {
+    const aviso = $('#ex-aviso');
+    travar(true);
+    try {
+      await Promise.all([carregar('lib/jspdf.umd.min.js'), carregar('lib/modern-screenshot.js')]);
+      const n = await montar(comRes);
+      document.body.classList.add('capturando');
+      const palcos = [...document.querySelectorAll('#folhas .palco')];
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540], compress: true });
+      const ctx = await modernScreenshot.createContext(palcos[0], { width: 1280, height: 720, scale: 1, quality: 0.88, backgroundColor: '#000', type: 'image/jpeg' });
+      for (let k = 0; k < palcos.length; k++) {
+        aviso.textContent = `Gerando o PDF… slide ${k + 1} de ${n}`;
+        ctx.node = palcos[k];
+        const jpg = await modernScreenshot.domToJpeg(ctx);
+        if (k > 0) pdf.addPage([960, 540], 'landscape');
+        pdf.addImage(jpg, 'JPEG', 0, 0, 960, 540, undefined, 'FAST');
+        await new Promise(r => setTimeout(r, 0));
+      }
+      modernScreenshot.destroyContext(ctx);
+      document.body.classList.remove('capturando');
+      const nome = comRes ? 'Quiz Sofinha 2026 - com os resultados.pdf' : 'Quiz Sofinha 2026 - apresentacao.pdf';
+      pdf.save(nome);
+      aviso.textContent = `Pronto: ${nome} (${n} slides) foi baixado.`;
+    } catch (e) {
+      document.body.classList.remove('capturando');
+      console.error(e);
+      aviso.textContent = 'Não consegui gerar o PDF aqui. Tente "Imprimir / salvar como PDF" num computador com Chrome.';
+    } finally { travar(false); }
   }
 
   function resumo() {
@@ -160,21 +212,28 @@ window.Exportar = (() => {
         <div><p class="ex-kick">Sofinha Co. Productions · Quiz Sofinha</p><h1>Exportar a apresentação em PDF</h1>
         <p>Cada pergunta sai na ordem da noite: pergunta → roubo do público → resposta.</p>${resumo()}</div>
         <div class="ex-botoes">
-          <button type="button" id="b-ex-limpa">PDF limpo</button>
-          <button type="button" id="b-ex-noite" ${temResultados(salvo) ? '' : 'disabled'}>PDF com os resultados da noite</button>
+          <button type="button" id="b-ex-limpa">Baixar PDF limpo</button>
+          <button type="button" id="b-ex-noite" data-precisa-res="1" ${temResultados(salvo) ? '' : 'disabled'}>Baixar PDF com os resultados da noite</button>
+        </div>
+        <p class="ex-dica">O PDF é montado aqui mesmo e baixado direto, com cada página do tamanho do slide: sem bordas brancas e sem cabeçalho. Funciona no celular. Com quase 200 slides, leva um ou dois minutos.</p>
+        <div class="ex-botoes ex-arquivo">
+          <button type="button" id="b-ex-imp-limpa" class="sec">Imprimir / salvar como PDF (limpo)</button>
+          <button type="button" id="b-ex-imp-noite" class="sec" data-precisa-res="1" ${temResultados(salvo) ? '' : 'disabled'}>Imprimir / salvar como PDF (com os resultados)</button>
           <button type="button" id="b-ex-pdf" class="sec" hidden>Abrir a impressão de novo</button>
         </div>
         <div class="ex-botoes ex-arquivo">
-          <button type="button" id="b-ex-baixar" class="sec" ${temResultados(salvo) ? '' : 'disabled'}>Baixar o jogo da noite (.json)</button>
+          <button type="button" id="b-ex-baixar" class="sec" data-precisa-res="1" ${temResultados(salvo) ? '' : 'disabled'}>Baixar o jogo da noite (.json)</button>
           <label class="sec">Abrir um jogo salvo (.json)<input type="file" id="i-ex-abrir" accept=".json,application/json" hidden></label>
         </div>
-        <p class="ex-dica">Na impressão (Chrome ou Edge): destino <b>Salvar como PDF</b>, margens <b>Nenhuma</b>, <b>Cabeçalhos e rodapés</b> desmarcado e <b>Gráficos de plano de fundo</b> marcado (os dois ficam em "Mais configurações"). No Firefox e no Safari o PDF sai com bordas brancas.</p>
+        <p class="ex-dica">Pela impressão (só no computador, Chrome ou Edge): destino <b>Salvar como PDF</b>, margens <b>Nenhuma</b>, <b>Cabeçalhos e rodapés</b> desmarcado e <b>Gráficos de plano de fundo</b> marcado (os dois ficam em "Mais configurações"). No Firefox e no Safari o PDF sai com bordas brancas.</p>
         <p class="ex-dica">Sem Chrome por perto? Baixe o jogo da noite em .json e abra o arquivo aqui em outro computador: o PDF com os resultados sai igual.</p>
         <p id="ex-aviso" class="ex-aviso" aria-live="polite"></p>
       </header>
       <main id="folhas" class="folhas"></main>`;
-    $('#b-ex-limpa').onclick = () => gerar(false);
-    $('#b-ex-noite').onclick = () => gerar(true);
+    $('#b-ex-limpa').onclick = () => baixarPdf(false);
+    $('#b-ex-noite').onclick = () => baixarPdf(true);
+    $('#b-ex-imp-limpa').onclick = () => imprimir(false);
+    $('#b-ex-imp-noite').onclick = () => imprimir(true);
     $('#b-ex-pdf').onclick = () => window.print();
     // o jogo da noite em arquivo: dá para gerar o PDF em outro computador (nada é gravado neste navegador)
     $('#b-ex-baixar').onclick = () => {
